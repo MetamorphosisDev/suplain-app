@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../utils/token_storage.dart';
+
 import 'package:http/http.dart' as http;
 
 class APIClient {
@@ -82,5 +84,10 @@ class APIClient {
     );
 
     return _handleResponse(response);
+  }
+
+  // token
+  static Future<String?> getToken() async {
+    return TokenStorage.getToken();
   }
 }
