@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../styles/style.dart';
 import '../../utils/token_storage.dart';
 import '../../components/app_bar.dart';
-import '../../components/home_page/menu_card.dart';
 import '../../components/home_page/welcome_cart.dart';
-import '../../components/home_page/product_section.dart';
+// import '../../components/home_page/services/category_section.dart';
+import '../../components/home_page/services/product_section.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -16,6 +16,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   String? token;
+  // String? selectedCategoryId;
 
   @override
   void initState() {
@@ -47,62 +48,45 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       backgroundColor: AppStyle.background,
-
       appBar: const PreferredSize(
         preferredSize: Size.fromHeight(56),
         child: Appbar(),
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Welcome
-            Text('Selamat Datang!', style: AppStyle.heading),
-
+            Text('Welcome!', style: AppStyle.heading),
             const SizedBox(height: 8),
-
             Text(
-              'Temukan bahan baku dan kelola kebutuhan UMKM kamu dengan lebih mudah.',
+              'Find raw materials and manage your business needs more easily.',
               style: AppStyle.caption,
             ),
-
             const SizedBox(height: 28),
 
             const WelcomeCard(),
 
             const SizedBox(height: 28),
 
-            // Menu
-            Text('Mulai Sekarang', style: AppStyle.heading),
-
+            // Categories
+            Text('Categories', style: AppStyle.title),
             const SizedBox(height: 16),
-
-            Row(
-              children: [
-                const Expanded(
-                  child: MenuCard(
-                    icon: Icons.inventory_2_outlined,
-                    title: 'Produk',
-                    subtitle: 'Cari bahan baku',
-                  ),
-                ),
-
-                const SizedBox(width: 16),
-
-                const Expanded(
-                  child: MenuCard(
-                    icon: Icons.shopping_bag_outlined,
-                    title: 'Pesanan',
-                    subtitle: 'Lihat pesanan',
-                  ),
-                ),
-              ],
-            ),
+            // CategorySection(
+            //   onCategorySelected: (categoryId) {
+            //     setState(() {
+            //       selectedCategoryId = categoryId;
+            //     });
+            //   },
+            // ),
 
             const SizedBox(height: 28),
 
+            // Products
+            Text('New', style: AppStyle.title),
+            const SizedBox(height: 16),
+            // ProductSection(categoryId: selectedCategoryId),
             ProductSection(),
           ],
         ),

@@ -20,7 +20,7 @@ class WelcomeCard extends StatelessWidget {
           const Icon(Icons.storefront_outlined, color: Colors.white, size: 36),
           const SizedBox(height: 20),
           const Text(
-            'Suplain untuk UMKM',
+            'Suplain for Small Businesses',
             style: TextStyle(
               color: Colors.white,
               fontSize: 20,
@@ -29,7 +29,7 @@ class WelcomeCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Hubungkan kebutuhan usaha kamu dengan pemasok bahan baku.',
+            'Connect your business needs with raw material suppliers.',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.85),
               fontSize: 14,
