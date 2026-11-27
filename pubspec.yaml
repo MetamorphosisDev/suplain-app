@@ -41,6 +41,7 @@ dependencies:
   toggle_switch: ^2.3.0
   cached_network_image: ^4.0.7
   delightful_toast: ^1.1.0
+  shimmer: ^4.0.0
 
 dev_dependencies:
   flutter_test:
