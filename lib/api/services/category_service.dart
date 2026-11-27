@@ -2,10 +2,10 @@ import '../client/api_client.dart';
 
 class CategoriesService {
   static Future<dynamic> getAllCategories() async {
-    return APIClient.get('/product-units');
+    return APIClient.get('/categories');
   }
 
   static Future<dynamic> getCategoryById(String id) async {
-    return APIClient.get('/product-units/$id');
+    return APIClient.get('/categories/$id');
   }
 }
