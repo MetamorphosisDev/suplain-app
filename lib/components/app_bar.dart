@@ -42,7 +42,7 @@ class Appbar extends StatelessWidget {
                 );
                 Navigator.pushNamedAndRemoveUntil(
                   context,
-                  AppRoutes.login,
+                  AppRoutes.welcome,
                   (route) => false,
                 );
               },

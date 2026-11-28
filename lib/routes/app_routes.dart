@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../pages/auth/welcome_page.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/dashboard/home_page.dart';
 
 class AppRoutes {
+  static const welcome = '/welcome';
   static const login = '/login';
   static const register = '/register';
   static const home = '/home';
 
   static final Map<String, WidgetBuilder> routes = {
+    welcome: (context) => const WelcomeScreenPage(),
     login: (context) => const LoginPage(),
     register: (context) => const RegisterPage(),
     home: (context) => const HomePage(),
