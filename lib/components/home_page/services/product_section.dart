@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../api/services/product_service.dart';
+import '../../../api/services/category_service.dart';
+import '../../../api/services/product_units_service.dart';
+
 import '../../../styles/style.dart';
 import '../../skeleton_loading.dart';
 
+import '../../../utils/formatter_number.dart';
+
 class ProductSection extends StatefulWidget {
   final String? categoryId;
+  final int? limit;
 
-  const ProductSection({super.key, this.categoryId});
+  const ProductSection({super.key, this.categoryId, this.limit});
 
   @override
   State<ProductSection> createState() => _ProductSectionState();
@@ -16,6 +22,9 @@ class ProductSection extends StatefulWidget {
 
 class _ProductSectionState extends State<ProductSection> {
   List products = [];
+  List categories = [];
+  List product_units = [];
+
   bool isLoading = true;
   String? errorMessage;
 
@@ -34,7 +43,6 @@ class _ProductSectionState extends State<ProductSection> {
     }
   }
 
-  // Get products from API
   Future<void> getProducts() async {
     setState(() {
       isLoading = true;
@@ -42,41 +50,60 @@ class _ProductSectionState extends State<ProductSection> {
     });
 
     try {
-      final response;
+      final productResponse = widget.categoryId == null
+          ? await ProductService.getAllProducts()
+          : await ProductService.getProductsByCategory(widget.categoryId!);
 
-      if (widget.categoryId == null) {
-        response = await ProductService.getAllProducts();
-      } else {
-        response = await ProductService.getProductsByCategory(
-          widget.categoryId!,
-        );
-      }
+      final categoryResponse = await CategoriesService.getAllCategories();
+      final productunitResponse =
+          await ProductunitsService.getAllProductUnits();
 
       if (!mounted) return;
 
       setState(() {
-        if (response is List) {
-          products = response;
-        } else {
-          products = response['data'] ?? [];
-        }
+        products = productResponse is List
+            ? productResponse
+            : productResponse['data'] ?? [];
+
+        categories = categoryResponse is List
+            ? categoryResponse
+            : categoryResponse['data'] ?? [];
+
+        product_units = productunitResponse is List
+            ? productunitResponse
+            : productunitResponse['data'] ?? [];
       });
     } catch (error) {
       if (!mounted) return;
-
-      setState(() {
-        errorMessage = 'Failed to load products.';
-      });
+      errorMessage = 'Failed to load products.';
     } finally {
       if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
+        setState(() => isLoading = false);
       }
     }
   }
 
-  // Build page
+  // Get product unit name
+  String getProductUnitName(dynamic productUnitId) {
+    for (final product_unit in product_units) {
+      if (product_unit['id'].toString() == productUnitId.toString()) {
+        return product_unit['abbreviation'] ?? '';
+      }
+    }
+    return '';
+  }
+
+  // Get category name
+  String getCategoryName(dynamic categoryId) {
+    for (final category in categories) {
+      if (category['id'].toString() == categoryId.toString()) {
+        return category['name'] ?? 'Unknown category';
+      }
+    }
+
+    return 'Unknown category';
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -91,18 +118,18 @@ class _ProductSectionState extends State<ProductSection> {
           childAspectRatio: 0.75,
         ),
         itemBuilder: (context, index) {
-          return Column(
+          return const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SkeletonLoading(
+              SkeletonLoading(
                 height: 140,
                 width: double.infinity,
                 borderRadius: 16,
               ),
-              const SizedBox(height: 10),
-              const SkeletonLoading(height: 12, width: 120),
-              const SizedBox(height: 8),
-              const SkeletonLoading(height: 12, width: 80),
+              SizedBox(height: 10),
+              SkeletonLoading(height: 12, width: 120),
+              SizedBox(height: 8),
+              SkeletonLoading(height: 12, width: 80),
             ],
           );
         },
@@ -120,26 +147,32 @@ class _ProductSectionState extends State<ProductSection> {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: products.length,
+      itemCount: widget.limit == null
+          ? products.length
+          : products.length > widget.limit!
+          ? widget.limit!
+          : products.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.75,
+        childAspectRatio: 0.68,
       ),
       itemBuilder: (context, index) {
         final product = products[index];
 
-        final name = product['name'];
-        final price = product['price'];
+        final name = product['name'] ?? 'Unnamed product';
+        final price = product['price'] ?? 0;
+        final stock = product['stock'] ?? 0;
         final image = product['image_url'];
+        final category = getCategoryName(product['category_id']);
+        final unit = getProductUnitName(product['unit_id']);
 
-        // Product card
         return Container(
           decoration: BoxDecoration(
-            color: AppStyle.background,
+            color: AppStyle.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppStyle.border),
+            border: Border.all(color: AppStyle.background),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,25 +188,14 @@ class _ProductSectionState extends State<ProductSection> {
                     child: image != null && image.toString().isNotEmpty
                         ? CachedNetworkImage(
                             imageUrl: image.toString(),
-                            width: double.infinity,
                             fit: BoxFit.cover,
-                            placeholder: (context, url) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            },
-                            errorWidget: (context, url, error) {
-                              return const Center(
-                                child: Icon(
-                                  Icons.image_not_supported_outlined,
-                                  size: 32,
-                                ),
-                              );
-                            },
+                            placeholder: (context, url) => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.image_not_supported_outlined),
                           )
-                        : const Center(
-                            child: Icon(Icons.inventory_2_outlined, size: 32),
-                          ),
+                        : const Icon(Icons.inventory_2_outlined),
                   ),
                 ),
               ),
@@ -184,19 +206,43 @@ class _ProductSectionState extends State<ProductSection> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Category
+                    Text(
+                      category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppStyle.caption.copyWith(
+                        color: AppStyle.secondary,
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    // Name
                     Text(
                       name.toString(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppStyle.body,
                     ),
+
                     const SizedBox(height: 8),
+
+                    // Price
                     Text(
-                      'Rp $price',
+                      NumberFormat.rupiahFormat(price),
                       style: AppStyle.caption.copyWith(
                         color: AppStyle.primary,
                         fontWeight: FontWeight.bold,
                       ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    // Stock
+                    Text(
+                      'Stock: ${NumberFormat.formatStock(stock)} $unit',
+                      style: AppStyle.caption,
                     ),
                   ],
                 ),
