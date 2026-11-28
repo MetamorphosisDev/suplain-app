@@ -170,7 +170,7 @@ class _ProductSectionState extends State<ProductSection> {
 
         return Container(
           decoration: BoxDecoration(
-            color: AppStyle.white,
+            color: AppStyle.background,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppStyle.background),
           ),

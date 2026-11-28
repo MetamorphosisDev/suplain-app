@@ -56,7 +56,7 @@ class WelcomeScreenPage extends StatelessWidget {
                 flex: 5,
                 child: ClipRect(
                   child: Transform.scale(
-                    scale: 1.4,
+                    scale: 1.3,
                     child: Lottie.asset(
                       'assets/animations/truck.json',
                       width: double.infinity,
