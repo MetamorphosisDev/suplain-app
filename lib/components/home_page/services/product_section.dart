@@ -189,8 +189,11 @@ class _ProductSectionState extends State<ProductSection> {
                         ? CachedNetworkImage(
                             imageUrl: image.toString(),
                             fit: BoxFit.cover,
-                            placeholder: (context, url) => const Center(
-                              child: CircularProgressIndicator(),
+                            placeholder: (context, url) =>
+                                const SkeletonLoading(
+                              height: double.infinity,
+                              width: double.infinity,
+                              borderRadius: 16,
                             ),
                             errorWidget: (context, url, error) =>
                                 const Icon(Icons.image_not_supported_outlined),

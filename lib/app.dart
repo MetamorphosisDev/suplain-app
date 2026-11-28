@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api/client/api_client.dart';
+import 'components/dashboard_skeleton.dart';
 import 'routes/app_routes.dart';
 import 'pages/auth/welcome_page.dart';
 import 'pages/dashboard/home_page.dart';
@@ -18,9 +19,7 @@ class SuplainApp extends StatelessWidget {
         future: APIClient.getToken(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
+            return const Scaffold(body: DashboardHomeSkeleton());
           }
 
           if (snapshot.hasError) {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:suplain_application/styles/style.dart';
 
+import '../skeleton_loading.dart';
+
 class CarouselBar extends StatefulWidget {
   const CarouselBar({super.key});
 
@@ -41,17 +43,10 @@ class _CarouselBarState extends State<CarouselBar> {
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) return child;
 
-                    return Container(
-                      color: Colors.grey.shade100,
-                      alignment: Alignment.center,
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppStyle.textPrimary,
-                        ),
-                      ),
+                    return const SkeletonLoading(
+                      height: 180,
+                      width: double.infinity,
+                      borderRadius: 20,
                     );
                   },
                   errorBuilder: (context, error, stackTrace) {

@@ -4,6 +4,7 @@ import '../../styles/style.dart';
 import '../../utils/token_storage.dart';
 import '../../components/app_bar.dart';
 import '../../components/navigation_menu.dart';
+import '../../components/dashboard_skeleton.dart';
 import '../../components/_pages/home_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -50,7 +51,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (token == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: DashboardHomeSkeleton());
     }
 
     return Scaffold(
