@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../api/services/product_service.dart';
 import '../../../api/services/category_service.dart';
@@ -7,23 +6,47 @@ import '../../../api/services/product_units_service.dart';
 
 import '../../../styles/style.dart';
 import '../../skeleton_loading.dart';
+import '../../products/product_card.dart';
 
-import '../../../utils/formatter_number.dart';
-
+/// A reusable product catalog section.
+///
+/// Used on both the Home page (limited set) and the Products page (full catalog).
+/// Products are fetched from the API once and rendered as tappable cards that
+/// open [ProductDetailPage] via [onProductTap].
 class ProductSection extends StatefulWidget {
+  /// Optional category id to filter products by.
   final String? categoryId;
+
+  /// Optional pre-fetched categories (avoids a duplicate request when the
+  /// parent already loaded them, e.g. for category chips).
+  final List<dynamic>? categories;
+
+  /// Maximum number of products to show.
   final int? limit;
 
-  const ProductSection({super.key, this.categoryId, this.limit});
+  /// Optional search query used to filter the already-loaded products locally.
+  final String? searchQuery;
+
+  /// Called when a product card is tapped, with the tapped product as argument.
+  final void Function(dynamic product)? onProductTap;
+
+  const ProductSection({
+    super.key,
+    this.categoryId,
+    this.categories,
+    this.limit,
+    this.searchQuery,
+    this.onProductTap,
+  });
 
   @override
   State<ProductSection> createState() => _ProductSectionState();
 }
 
 class _ProductSectionState extends State<ProductSection> {
-  List products = [];
-  List categories = [];
-  List product_units = [];
+  List<dynamic> products = [];
+  List<dynamic> categories = [];
+  List<dynamic> productUnits = [];
 
   bool isLoading = true;
   String? errorMessage;
@@ -31,7 +54,7 @@ class _ProductSectionState extends State<ProductSection> {
   @override
   void initState() {
     super.initState();
-    getProducts();
+    loadData();
   }
 
   @override
@@ -39,43 +62,63 @@ class _ProductSectionState extends State<ProductSection> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.categoryId != widget.categoryId) {
-      getProducts();
+      loadData();
     }
   }
 
-  Future<void> getProducts() async {
+  // Load categories (only when not provided by the parent).
+  Future<void> loadCategories() async {
+    if (widget.categories != null) {
+      if (mounted) {
+        setState(() {
+          categories = List<dynamic>.from(widget.categories!);
+        });
+      }
+      return;
+    }
+
+    try {
+      final response = await CategoriesService.getAllCategories();
+      if (!mounted) return;
+      setState(() {
+        categories = _asList(response);
+      });
+    } catch (error) {
+      // Ignore; category labels simply stay empty.
+    }
+  }
+
+  // Load product units.
+  Future<void> loadProductUnits() async {
+    try {
+      final response = await ProductunitsService.getAllProductUnits();
+      if (!mounted) return;
+      setState(() {
+        productUnits = _asList(response);
+      });
+    } catch (error) {
+      // Ignore; unit labels simply stay empty.
+    }
+  }
+
+  // Load products and their supporting lookups.
+  Future<void> loadData() async {
     setState(() {
       isLoading = true;
       errorMessage = null;
     });
 
     try {
-      final productResponse = widget.categoryId == null
-          ? await ProductService.getAllProducts()
-          : await ProductService.getProductsByCategory(widget.categoryId!);
-
-      final categoryResponse = await CategoriesService.getAllCategories();
-      final productunitResponse =
-          await ProductunitsService.getAllProductUnits();
-
-      if (!mounted) return;
-
-      setState(() {
-        products = productResponse is List
-            ? productResponse
-            : productResponse['data'] ?? [];
-
-        categories = categoryResponse is List
-            ? categoryResponse
-            : categoryResponse['data'] ?? [];
-
-        product_units = productunitResponse is List
-            ? productunitResponse
-            : productunitResponse['data'] ?? [];
-      });
+      await Future.wait([
+        loadCategories(),
+        loadProductUnits(),
+        _loadProducts(),
+      ]);
     } catch (error) {
       if (!mounted) return;
-      errorMessage = 'Failed to load products.';
+      setState(() {
+        errorMessage = 'Failed to load products.';
+      });
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -83,9 +126,20 @@ class _ProductSectionState extends State<ProductSection> {
     }
   }
 
-  // Get product unit name
+  Future<void> _loadProducts() async {
+    final productResponse = widget.categoryId == null
+        ? await ProductService.getAllProducts()
+        : await ProductService.getProductsByCategory(widget.categoryId!);
+
+    if (!mounted) return;
+    setState(() {
+      products = _asList(productResponse);
+    });
+  }
+
+  // Get product unit abbreviation from the units list.
   String getProductUnitName(dynamic productUnitId) {
-    for (final product_unit in product_units) {
+    for (final product_unit in productUnits) {
       if (product_unit['id'].toString() == productUnitId.toString()) {
         return product_unit['abbreviation'] ?? '';
       }
@@ -93,19 +147,39 @@ class _ProductSectionState extends State<ProductSection> {
     return '';
   }
 
-  // Get category name
+  // Get category name from the categories list.
   String getCategoryName(dynamic categoryId) {
     for (final category in categories) {
       if (category['id'].toString() == categoryId.toString()) {
         return category['name'] ?? 'Unknown category';
       }
     }
-
     return 'Unknown category';
+  }
+
+  // Filter the loaded products by the search query (local, no extra request).
+  List<dynamic> _filteredProducts() {
+    final query = (widget.searchQuery ?? '').trim();
+    if (query.isEmpty) return products;
+
+    final lower = query.toLowerCase();
+    return products.where((product) {
+      final name = (product['name'] ?? '').toString().toLowerCase();
+      return name.contains(lower);
+    }).toList();
+  }
+
+  // Helper: unwrap API response into a list.
+  List<dynamic> _asList(dynamic response) {
+    if (response is List) return response;
+    if (response is Map) return (response['data'] ?? []) as List<dynamic>;
+    return <dynamic>[];
   }
 
   @override
   Widget build(BuildContext context) {
+    final items = _filteredProducts();
+
     if (isLoading) {
       return GridView.builder(
         shrinkWrap: true,
@@ -137,121 +211,73 @@ class _ProductSectionState extends State<ProductSection> {
     }
 
     if (errorMessage != null) {
-      return Text(errorMessage!);
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 48,
+              color: AppStyle.error.withAlpha(120),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              errorMessage!,
+              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
     }
 
-    if (products.isEmpty) {
-      return const Text('No products available.');
+    if (items.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 48,
+              color: AppStyle.textSecondary.withAlpha(120),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              widget.searchQuery != null && widget.searchQuery!.isNotEmpty
+                  ? 'No products match your search.'
+                  : 'No products available.',
+              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
     }
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: widget.limit == null
-          ? products.length
-          : products.length > widget.limit!
+          ? items.length
+          : items.length > widget.limit!
           ? widget.limit!
-          : products.length,
+          : items.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.68,
+        childAspectRatio: 0.72,
       ),
       itemBuilder: (context, index) {
-        final product = products[index];
+        final product = items[index];
 
-        final name = product['name'] ?? 'Unnamed product';
-        final price = product['price'] ?? 0;
-        final stock = product['stock'] ?? 0;
-        final image = product['image_url'];
-        final category = getCategoryName(product['category_id']);
-        final unit = getProductUnitName(product['unit_id']);
-
-        return Container(
-          decoration: BoxDecoration(
-            color: AppStyle.background,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppStyle.background),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Product image
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(16),
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: image != null && image.toString().isNotEmpty
-                        ? CachedNetworkImage(
-                            imageUrl: image.toString(),
-                            fit: BoxFit.cover,
-                            placeholder: (context, url) =>
-                                const SkeletonLoading(
-                                  height: double.infinity,
-                                  width: double.infinity,
-                                  borderRadius: 16,
-                                ),
-                            errorWidget: (context, url, error) =>
-                                const Icon(Icons.image_not_supported_outlined),
-                          )
-                        : const Icon(Icons.inventory_2_outlined),
-                  ),
-                ),
-              ),
-
-              // Product information
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Category
-                    Text(
-                      category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppStyle.caption.copyWith(
-                        color: AppStyle.secondary,
-                      ),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    // Name
-                    Text(
-                      name.toString(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppStyle.body,
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    // Price
-                    Text(
-                      NumberFormat.rupiahFormat(price),
-                      style: AppStyle.caption.copyWith(
-                        color: AppStyle.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    // Stock
-                    Text(
-                      'Stock: ${NumberFormat.formatStock(stock)} $unit',
-                      style: AppStyle.caption,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        return ProductCard(
+          product: product,
+          productUnits: productUnits,
+          categories: categories,
+          onTap: () {
+            widget.onProductTap?.call(product);
+          },
         );
       },
     );

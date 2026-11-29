@@ -7,11 +7,9 @@ import '../../components/app_bar.dart';
 import '../../components/navigation_menu.dart';
 import '../../components/dashboard_skeleton.dart';
 import '../../components/skeleton_loading.dart';
-import '../../components/products/product_card.dart';
+import '../../components/home_page/services/product_section.dart';
 
-import '../../api/services/product_service.dart';
 import '../../api/services/category_service.dart';
-import '../../api/services/product_units_service.dart';
 
 import '../../routes/app_routes.dart';
 
@@ -28,13 +26,9 @@ class _ProductsPageState extends State<ProductsPage> {
   // Navigation
   int selectedIndex = 0;
 
-  // Product data
-  List<dynamic> products = [];
+  // Category filter state
   List<dynamic> categories = [];
-  List<dynamic> productUnits = [];
   String? selectedCategoryId;
-  bool isLoading = true;
-  String? errorMessage;
 
   // Search
   final _searchController = TextEditingController();
@@ -45,8 +39,6 @@ class _ProductsPageState extends State<ProductsPage> {
     super.initState();
     checkToken();
     loadCategories();
-    loadProductUnits();
-    loadProducts();
   }
 
   @override
@@ -84,56 +76,8 @@ class _ProductsPageState extends State<ProductsPage> {
         categories = _asList(response);
       });
     } catch (error) {
-      // Ignore; the catalog still works without category names.
+      // Ignore; chips will simply show only "All".
     }
-  }
-
-  // Load product units from API
-  Future<void> loadProductUnits() async {
-    try {
-      final response = await ProductunitsService.getAllProductUnits();
-      if (!mounted) return;
-      setState(() {
-        productUnits = _asList(response);
-      });
-    } catch (error) {
-      // Ignore; unit labels simply stay empty.
-    }
-  }
-
-  // Load products from API
-  Future<void> loadProducts() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
-
-    try {
-      final response = selectedCategoryId == null
-          ? await ProductService.getAllProducts()
-          : await ProductService.getProductsByCategory(selectedCategoryId!);
-
-      if (!mounted) return;
-
-      setState(() {
-        products = _asList(response);
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        products = [];
-        errorMessage = 'Failed to load products. Please check your connection.';
-      });
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
-    }
-  }
-
-  // Refresh the catalog
-  Future<void> _onRefresh() async {
-    await loadProducts();
   }
 
   // Apply the selected category
@@ -143,8 +87,6 @@ class _ProductsPageState extends State<ProductsPage> {
     setState(() {
       selectedCategoryId = categoryId;
     });
-
-    loadProducts();
   }
 
   // Handle search input
@@ -152,23 +94,6 @@ class _ProductsPageState extends State<ProductsPage> {
     setState(() {
       searchQuery = value;
     });
-  }
-
-  // Handle search submit
-  void _onSearchSubmitted() {
-    // Filtering is done locally against the already-loaded list.
-  }
-
-  // Filter products by the search query
-  List<dynamic> _filterProducts() {
-    if (searchQuery.isEmpty) return products;
-
-    final query = searchQuery.toLowerCase();
-
-    return products.where((product) {
-      final name = (product['name'] ?? '').toString().toLowerCase();
-      return name.contains(query);
-    }).toList();
   }
 
   // Helper: unwrap the API response into a list.
@@ -205,12 +130,16 @@ class _ProductsPageState extends State<ProductsPage> {
     setState(() => selectedIndex = index);
   }
 
+  // Open the product detail page for the tapped product.
+  void _openProductDetail(dynamic product) {
+    Navigator.pushNamed(context, AppRoutes.productDetail, arguments: product);
+  }
+
   // Search bar
   Widget _buildSearchBar() {
     return TextField(
       controller: _searchController,
       onChanged: _onSearchChanged,
-      onSubmitted: (value) => _onSearchSubmitted(),
       style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
       decoration: InputDecoration(
         hintText: 'Search products...',
@@ -293,141 +222,11 @@ class _ProductsPageState extends State<ProductsPage> {
     );
   }
 
-  // Product grid
-  Widget _buildProductGrid(List<dynamic> items) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: items.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.68,
-      ),
-      itemBuilder: (context, index) {
-        final product = items[index];
-
-        return ProductCard(
-          product: product,
-          productUnits: productUnits,
-          categories: categories,
-          onTap: () {
-            Navigator.pushNamed(
-              context,
-              AppRoutes.productDetail,
-              arguments: product,
-            );
-          },
-        );
-      },
-    );
-  }
-
-  // Loading state
-  Widget _buildLoading() {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 4,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.75,
-      ),
-      itemBuilder: (context, index) {
-        return const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SkeletonLoading(
-              height: 140,
-              width: double.infinity,
-              borderRadius: 16,
-            ),
-            SizedBox(height: 10),
-            SkeletonLoading(height: 12, width: 120),
-            SizedBox(height: 8),
-            SkeletonLoading(height: 12, width: 80),
-          ],
-        );
-      },
-    );
-  }
-
-  // Empty state
-  Widget _buildEmpty() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.inventory_2_outlined,
-              size: 56,
-              color: AppStyle.textSecondary.withAlpha(120),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              searchQuery.isNotEmpty
-                  ? 'No products match your search.'
-                  : 'No products available.',
-              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Error state
-  Widget _buildError() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 56,
-              color: AppStyle.error.withAlpha(120),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              errorMessage ?? 'Failed to load products.',
-              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: loadProducts,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppStyle.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-              ),
-              child: const Text('Try Again'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     if (token == null) {
       return const Scaffold(body: DashboardHomeSkeleton());
     }
-
-    final filtered = _filterProducts();
 
     return Scaffold(
       backgroundColor: AppStyle.background,
@@ -438,10 +237,14 @@ class _ProductsPageState extends State<ProductsPage> {
       ),
 
       body: RefreshIndicator(
-        onRefresh: _onRefresh,
         color: AppStyle.primary,
+        onRefresh: () async {
+          await loadCategories();
+          setState(() {});
+        },
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
+          physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -459,21 +262,19 @@ class _ProductsPageState extends State<ProductsPage> {
               const SizedBox(height: 16),
 
               // Category filter
-              if (isLoading && categories.isEmpty)
+              if (categories.isEmpty)
                 const SkeletonLoading(height: 44, borderRadius: 12)
               else
                 _buildCategoryChips(),
               const SizedBox(height: 20),
 
-              // Product list
-              if (isLoading)
-                _buildLoading()
-              else if (errorMessage != null)
-                _buildError()
-              else if (filtered.isEmpty)
-                _buildEmpty()
-              else
-                _buildProductGrid(filtered),
+              // Product catalog (reused component)
+              ProductSection(
+                categoryId: selectedCategoryId,
+                categories: categories,
+                searchQuery: searchQuery,
+                onProductTap: _openProductDetail,
+              ),
             ],
           ),
         ),

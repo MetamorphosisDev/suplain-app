@@ -27,7 +27,7 @@ class ProductCard extends StatelessWidget {
   String _getUnitName(dynamic unitId) {
     for (final unit in productUnits) {
       if (unit['id'].toString() == unitId.toString()) {
-        return unit['abbreviation'] ?? '';
+        return unit['abbreviation'].toString();
       }
     }
     return '';
@@ -37,24 +37,26 @@ class ProductCard extends StatelessWidget {
   String _getCategoryName(dynamic categoryId) {
     for (final category in categories) {
       if (category['id'].toString() == categoryId.toString()) {
-        return category['name'] ?? 'Unknown category';
+        return category['name'].toString();
       }
     }
-    return 'Unknown category';
+    return '';
   }
 
   @override
   Widget build(BuildContext context) {
-    final name = product['name'] ?? 'Unnamed product';
+    final name = (product['name'] ?? 'Unnamed product').toString();
     final price = product['price'] ?? 0;
     final stock = product['stock'] ?? 0;
     final image = product['image_url'];
     final unit = _getUnitName(product['unit_id']);
     final category = _getCategoryName(product['category_id']);
+    final outOfStock = int.tryParse(stock.toString()) == 0;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        margin: const EdgeInsets.only(bottom: 4),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -79,19 +81,10 @@ class ProductCard extends StatelessWidget {
                           width: double.infinity,
                           borderRadius: 0,
                         ),
-                        errorWidget: (context, url, error) => const Center(
-                          child: Icon(
-                            Icons.image_not_supported_outlined,
-                            color: AppStyle.textSecondary,
-                          ),
-                        ),
+                        errorWidget: (context, url, error) =>
+                            const _ImagePlaceholder(),
                       )
-                    : const Center(
-                        child: Icon(
-                          Icons.inventory_2_outlined,
-                          color: AppStyle.textSecondary,
-                        ),
-                      ),
+                    : const _ImagePlaceholder(),
               ),
             ),
 
@@ -102,21 +95,22 @@ class ProductCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Category
-                  Text(
-                    category,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppStyle.caption.copyWith(
-                      color: AppStyle.secondary,
-                      fontWeight: FontWeight.w600,
+                  if (category.isNotEmpty) ...[
+                    Text(
+                      category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppStyle.caption.copyWith(
+                        color: AppStyle.secondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-
-                  const SizedBox(height: 6),
+                    const SizedBox(height: 6),
+                  ],
 
                   // Name
                   Text(
-                    name.toString(),
+                    name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppStyle.body.copyWith(
@@ -127,27 +121,28 @@ class ProductCard extends StatelessWidget {
 
                   const SizedBox(height: 8),
 
-                  // Price and stock
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        NumberFormat.rupiahFormat(price),
-                        style: AppStyle.caption.copyWith(
-                          color: AppStyle.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      if (unit.isNotEmpty)
-                        Flexible(
-                          child: Text(
-                            'Stock: $stock $unit',
-                            style: AppStyle.caption,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
+                  // Price
+                  Text(
+                    NumberFormat.rupiahFormat(price),
+                    style: AppStyle.body.copyWith(
+                      color: AppStyle.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 4),
+
+                  // Stock
+                  Text(
+                    outOfStock
+                        ? 'Out of stock'
+                        : 'Stock: ${NumberFormat.formatStock(stock)}'
+                              '${unit.isNotEmpty ? ' $unit' : ''}',
+                    style: AppStyle.caption.copyWith(
+                      color: outOfStock
+                          ? AppStyle.error
+                          : AppStyle.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -155,6 +150,17 @@ class ProductCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Icon(Icons.inventory_2_outlined, color: AppStyle.textSecondary),
     );
   }
 }
