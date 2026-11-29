@@ -3,10 +3,6 @@ import 'package:flutter/material.dart';
 import '../styles/style.dart';
 import 'skeleton_loading.dart';
 
-/// Skeleton layout for the dashboard home screen.
-///
-/// Mirrors the real home screen structure so that no visible layout shift
-/// occurs once the actual content (carousel, sections, products) loads.
 class DashboardHomeSkeleton extends StatelessWidget {
   const DashboardHomeSkeleton({super.key});
 

@@ -191,10 +191,10 @@ class _ProductSectionState extends State<ProductSection> {
                             fit: BoxFit.cover,
                             placeholder: (context, url) =>
                                 const SkeletonLoading(
-                              height: double.infinity,
-                              width: double.infinity,
-                              borderRadius: 16,
-                            ),
+                                  height: double.infinity,
+                                  width: double.infinity,
+                                  borderRadius: 16,
+                                ),
                             errorWidget: (context, url, error) =>
                                 const Icon(Icons.image_not_supported_outlined),
                           )
