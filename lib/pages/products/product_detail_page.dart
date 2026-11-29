@@ -12,20 +12,24 @@ import '../../utils/formatter_number.dart';
 import '../../api/services/category_service.dart';
 import '../../api/services/product_units_service.dart';
 
+/// Displays a single product.
+///
+/// The [product] map is passed directly through the constructor (rather than
+/// read from route arguments inside initState) to avoid calling
+/// context-dependent APIs before initState completes.
 class ProductDetailPage extends StatefulWidget {
-  const ProductDetailPage({super.key});
+  final dynamic product;
+
+  const ProductDetailPage({super.key, required this.product});
 
   @override
   State<ProductDetailPage> createState() => _ProductDetailPageState();
 }
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
-  late dynamic _product;
-
   // Lookups
   List<dynamic> categories = [];
   List<dynamic> productUnits = [];
-  bool isLoadingLookups = true;
 
   // Quantity
   int _quantity = 1;
@@ -33,20 +37,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   @override
   void initState() {
     super.initState();
-
-    final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is Map && args.isNotEmpty) {
-      _product = args;
-    } else {
-      // No product passed; fall back to the code/id in arguments.
-      _product = <String, dynamic>{
-        'code': args?.toString(),
-        'id': args?.toString(),
-      };
-    }
-
-    _quantity = _parseInt(_product['minimum_order_quantity']);
-
+    _quantity = _parseInt(widget.product['minimum_order_quantity']);
     loadLookups();
   }
 
@@ -64,10 +55,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       });
     } catch (error) {
       // Ignore; lookups simply stay empty.
-    } finally {
-      if (mounted) {
-        setState(() => isLoadingLookups = false);
-      }
     }
   }
 
@@ -83,17 +70,17 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return parsed ?? 1;
   }
 
+  dynamic get _product => widget.product;
+
   // Look up category name.
   String _getCategoryName() {
     final categoryId = _product['category_id'];
     for (final category in categories) {
       if (category['id'].toString() == categoryId.toString()) {
-        return category['name'] ?? 'Unknown category';
+        return category['name'].toString();
       }
     }
-    return categoryId?.toString().isNotEmpty == true
-        ? 'Unknown category'
-        : 'Uncategorized';
+    return 'Uncategorized';
   }
 
   // Look up unit abbreviation.
@@ -157,49 +144,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           width: double.infinity,
           placeholder: (context, url) =>
               SkeletonLoading(height: 300, width: double.infinity),
-          errorWidget: (context, url, error) => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.image_not_supported_outlined,
-                  size: 48,
-                  color: AppStyle.textSecondary,
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Image unavailable',
-                  style: AppStyle.caption.copyWith(
-                    color: AppStyle.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          errorWidget: (context, url, error) => const _ImagePlaceholder(),
         ),
       );
     }
 
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.inventory_2_outlined,
-              size: 48,
-              color: AppStyle.textSecondary,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'No image',
-              style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
+    return const AspectRatio(aspectRatio: 4 / 3, child: _ImagePlaceholder());
   }
 
   // An information row (label + value)
@@ -328,10 +278,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final name = _product['name'] ?? 'Product';
+    final name = (_product['name'] ?? 'Product').toString();
     final price = _product['price'] ?? 0;
     final stock = _product['stock'] ?? 0;
-    final description = _product['description'] ?? '';
+    final description = (_product['description'] ?? '').toString();
     final supplier =
         _product['supplier_name'] ??
         _product['business_name'] ??
@@ -369,7 +319,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(name.toString(), style: AppStyle.heading),
+              Text(name, style: AppStyle.heading),
 
               const SizedBox(height: 16),
 
@@ -395,11 +345,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               const SizedBox(height: 20),
 
               // Description
-              if (description.toString().isNotEmpty) ...[
+              if (description.isNotEmpty) ...[
                 Text('Description', style: AppStyle.title),
                 const SizedBox(height: 8),
                 Text(
-                  description.toString(),
+                  description,
                   style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
                 ),
                 const SizedBox(height: 20),
@@ -467,7 +417,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     ),
                   ),
                   child: Text(
-                    'Proceed to Order — ${NumberFormat.rupiahFormat(_subtotal())}',
+                    'Proceed to Order — '
+                    '${NumberFormat.rupiahFormat(_subtotal())}',
                     style: AppStyle.body.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
@@ -478,6 +429,31 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.image_not_supported_outlined,
+            size: 48,
+            color: AppStyle.textSecondary,
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Image unavailable',
+            style: TextStyle(fontSize: 12, color: AppStyle.textSecondary),
+          ),
+        ],
       ),
     );
   }
