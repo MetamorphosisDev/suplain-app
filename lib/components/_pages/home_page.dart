@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../styles/style.dart';
+import '../../../routes/app_routes.dart';
 import '../home_page/carousel_bar.dart';
 import '../home_page/services/product_section.dart';
 import '../home_page/business_profile_section.dart';
@@ -28,7 +29,17 @@ class HomeContent extends StatelessWidget {
           const SizedBox(height: 28),
 
           // New Products
-          Text('New', style: AppStyle.title),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('New', style: AppStyle.title),
+              TextButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.products),
+                child: const Text('View all'),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           ProductSection(limit: 6),
 

@@ -5,6 +5,8 @@ import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/dashboard/home_page.dart';
 import '../pages/products/products_page.dart';
+import '../pages/products/product_detail_page.dart';
+import '../pages/notifications/notifications_page.dart';
 
 class AppRoutes {
   static const welcome = '/welcome';
@@ -12,6 +14,8 @@ class AppRoutes {
   static const register = '/register';
   static const home = '/home';
   static const products = '/products';
+  static const productDetail = '/product-detail';
+  static const notifications = '/notifications';
 
   static final Map<String, WidgetBuilder> routes = {
     welcome: (context) => const WelcomeScreenPage(),
@@ -19,5 +23,7 @@ class AppRoutes {
     register: (context) => const RegisterPage(),
     home: (context) => const HomePage(),
     products: (context) => const ProductsPage(),
+    productDetail: (context) => const ProductDetailPage(),
+    notifications: (context) => const NotificationsPage(),
   };
 }

@@ -69,9 +69,8 @@ class _HomePageState extends State<HomePage> {
         break;
 
       case 3:
-        setState(() {
-          selectedIndex = 2;
-        });
+        // Notifications
+        Navigator.pushReplacementNamed(context, AppRoutes.notifications);
         break;
 
       case 4:
