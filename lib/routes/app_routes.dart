@@ -23,7 +23,13 @@ class AppRoutes {
     register: (context) => const RegisterPage(),
     home: (context) => const HomePage(),
     products: (context) => const ProductsPage(),
-    productDetail: (context) => const ProductDetailPage(),
+    // Product detail receives its product via route arguments (the tapped
+    // product map) and passes it through the page constructor.
+    productDetail: (context) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      final product = (args is Map && args.isNotEmpty) ? args : {};
+      return ProductDetailPage(product: product);
+    },
     notifications: (context) => const NotificationsPage(),
   };
 }

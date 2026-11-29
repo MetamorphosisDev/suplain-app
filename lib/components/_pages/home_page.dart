@@ -41,7 +41,16 @@ class HomeContent extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          ProductSection(limit: 6),
+          ProductSection(
+            limit: 6,
+            onProductTap: (product) {
+              Navigator.pushNamed(
+                context,
+                AppRoutes.productDetail,
+                arguments: product,
+              );
+            },
+          ),
 
           const SizedBox(height: 28),
 
