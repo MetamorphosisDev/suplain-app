@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../styles/style.dart';
 import '../home_page/carousel_bar.dart';
 import '../home_page/services/product_section.dart';
+import '../home_page/business_profile_section.dart';
 
 class HomeContent extends StatelessWidget {
   const HomeContent({super.key});
@@ -26,10 +27,41 @@ class HomeContent extends StatelessWidget {
 
           const SizedBox(height: 28),
 
+          // New Products
           Text('New', style: AppStyle.title),
           const SizedBox(height: 16),
-
           ProductSection(limit: 6),
+
+          const SizedBox(height: 28),
+
+          // Business Profiles
+          Text('Business', style: AppStyle.title),
+          const SizedBox(height: 16),
+          const BusinessProfileSection(),
+
+          const SizedBox(height: 28),
+
+          ClipRRect(
+            borderRadius: BorderRadiusGeometry.circular(12),
+            child: Image.network(
+              'https://res.cloudinary.com/epka1kuf/image/upload/v1795903881/c6e7a3c9-334c-4c30-80c3-0910c8d58cd9.png',
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          const SizedBox(height: 28),
+
+          Divider(color: Colors.grey.shade200, thickness: 1),
+
+          Center(
+            child: Text(
+              '© 2026 Suplain. All rights reserved.',
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+            ),
+          ),
+
+          const SizedBox(height: 16),
         ],
       ),
     );
