@@ -46,45 +46,38 @@ class _ProductSectionState extends State<ProductSection> {
   void didUpdateWidget(covariant ProductSection oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.categoryId != widget.categoryId) {
+    if (oldWidget.categoryId != widget.categoryId ||
+        oldWidget.categories != widget.categories) {
       loadData();
     }
   }
 
   Future<void> loadCategories() async {
     if (widget.categories != null) {
-      if (mounted) {
-        setState(() {
-          categories = List<dynamic>.from(widget.categories!);
-        });
-      }
+      categories = List<dynamic>.from(widget.categories!);
       return;
     }
 
     try {
       final response = await CategoriesService.getAllCategories();
       if (!mounted) return;
-      setState(() {
-        categories = _asList(response);
-      });
-    } catch (error) {
-      // Ignore category lookup failure.
-    }
+
+      categories = _asList(response);
+    } catch (_) {}
   }
 
   Future<void> loadProductUnits() async {
     try {
       final response = await ProductunitsService.getAllProductUnits();
       if (!mounted) return;
-      setState(() {
-        productUnits = _asList(response);
-      });
-    } catch (error) {
-      // Ignore unit lookup failure.
-    }
+
+      productUnits = _asList(response);
+    } catch (_) {}
   }
 
   Future<void> loadData() async {
+    if (!mounted) return;
+
     setState(() {
       isLoading = true;
       errorMessage = null;
@@ -96,11 +89,10 @@ class _ProductSectionState extends State<ProductSection> {
         loadProductUnits(),
         _loadProducts(),
       ]);
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
-      setState(() {
-        errorMessage = 'Failed to load products.';
-      });
+
+      errorMessage = 'Failed to load products.';
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -109,20 +101,19 @@ class _ProductSectionState extends State<ProductSection> {
   }
 
   Future<void> _loadProducts() async {
-    final productResponse = widget.categoryId == null
+    final response = widget.categoryId == null
         ? await ProductService.getAllProducts()
         : await ProductService.getProductsByCategory(widget.categoryId!);
 
     if (!mounted) return;
-    setState(() {
-      products = _asList(productResponse);
-    });
+
+    products = _asList(response);
   }
 
   String getProductUnitName(dynamic productUnitId) {
-    for (final product_unit in productUnits) {
-      if (product_unit['id'].toString() == productUnitId.toString()) {
-        return product_unit['abbreviation'] ?? '';
+    for (final productUnit in productUnits) {
+      if (productUnit['id'].toString() == productUnitId.toString()) {
+        return productUnit['abbreviation'] ?? '';
       }
     }
     return '';
@@ -138,25 +129,32 @@ class _ProductSectionState extends State<ProductSection> {
   }
 
   List<dynamic> _filteredProducts() {
-    final query = (widget.searchQuery ?? '').trim();
+    final query = (widget.searchQuery ?? '').trim().toLowerCase();
+
     if (query.isEmpty) return products;
 
-    final lower = query.toLowerCase();
     return products.where((product) {
       final name = (product['name'] ?? '').toString().toLowerCase();
-      return name.contains(lower);
+      return name.contains(query);
     }).toList();
   }
 
   List<dynamic> _asList(dynamic response) {
     if (response is List) return response;
-    if (response is Map) return (response['data'] ?? []) as List<dynamic>;
-    return <dynamic>[];
+
+    if (response is Map && response['data'] is List) {
+      return response['data'];
+    }
+
+    return [];
   }
 
   @override
   Widget build(BuildContext context) {
     final items = _filteredProducts();
+    final displayedCount = widget.limit == null
+        ? items.length
+        : items.length.clamp(0, widget.limit!);
 
     if (isLoading) {
       return GridView.builder(
@@ -166,22 +164,24 @@ class _ProductSectionState extends State<ProductSection> {
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 0.75,
+          mainAxisSpacing: 16,
+          childAspectRatio: 0.58,
         ),
         itemBuilder: (context, index) {
           return const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SkeletonLoading(
-                height: 140,
+                height: 170,
                 width: double.infinity,
                 borderRadius: 16,
               ),
-              SizedBox(height: 10),
-              SkeletonLoading(height: 12, width: 120),
+              SizedBox(height: 12),
+              SkeletonLoading(height: 14, width: double.infinity),
               SizedBox(height: 8),
-              SkeletonLoading(height: 12, width: 80),
+              SkeletonLoading(height: 14, width: 100),
+              SizedBox(height: 10),
+              SkeletonLoading(height: 16, width: 80),
             ],
           );
         },
@@ -221,7 +221,8 @@ class _ProductSectionState extends State<ProductSection> {
             ),
             const SizedBox(height: 12),
             Text(
-              widget.searchQuery != null && widget.searchQuery!.isNotEmpty
+              widget.searchQuery != null &&
+                      widget.searchQuery!.trim().isNotEmpty
                   ? 'No products match your search.'
                   : 'No products available.',
               style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
@@ -235,16 +236,12 @@ class _ProductSectionState extends State<ProductSection> {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: widget.limit == null
-          ? items.length
-          : items.length > widget.limit!
-          ? widget.limit!
-          : items.length,
+      itemCount: displayedCount,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.72,
+        mainAxisSpacing: 16,
+        childAspectRatio: 0.58,
       ),
       itemBuilder: (context, index) {
         final product = items[index];
@@ -253,9 +250,7 @@ class _ProductSectionState extends State<ProductSection> {
           product: product,
           productUnits: productUnits,
           categories: categories,
-          onTap: () {
-            widget.onProductTap?.call(product);
-          },
+          onTap: () => widget.onProductTap?.call(product),
         );
       },
     );
