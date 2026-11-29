@@ -5,10 +5,6 @@ import '../../styles/style.dart';
 import '../../components/skeleton_loading.dart';
 import '../../utils/formatter_number.dart';
 
-/// A reusable product card used in the product catalog.
-///
-/// Displays the product image, category, name, price and stock.
-/// Tapping the card notifies the parent via [onTap].
 class ProductCard extends StatelessWidget {
   final dynamic product;
   final List productUnits;
@@ -23,7 +19,6 @@ class ProductCard extends StatelessWidget {
     required this.onTap,
   });
 
-  // Get product unit abbreviation from the units list.
   String _getUnitName(dynamic unitId) {
     for (final unit in productUnits) {
       if (unit['id'].toString() == unitId.toString()) {
@@ -33,7 +28,6 @@ class ProductCard extends StatelessWidget {
     return '';
   }
 
-  // Get category name from the categories list.
   String _getCategoryName(dynamic categoryId) {
     for (final category in categories) {
       if (category['id'].toString() == categoryId.toString()) {
@@ -65,7 +59,6 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Product image
             Expanded(
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(
@@ -88,13 +81,11 @@ class ProductCard extends StatelessWidget {
               ),
             ),
 
-            // Product information
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Category
                   if (category.isNotEmpty) ...[
                     Text(
                       category,
@@ -108,7 +99,6 @@ class ProductCard extends StatelessWidget {
                     const SizedBox(height: 6),
                   ],
 
-                  // Name
                   Text(
                     name,
                     maxLines: 2,
@@ -121,7 +111,6 @@ class ProductCard extends StatelessWidget {
 
                   const SizedBox(height: 8),
 
-                  // Price
                   Text(
                     NumberFormat.rupiahFormat(price),
                     style: AppStyle.body.copyWith(
@@ -132,7 +121,6 @@ class ProductCard extends StatelessWidget {
 
                   const SizedBox(height: 4),
 
-                  // Stock
                   Text(
                     outOfStock
                         ? 'Out of stock'

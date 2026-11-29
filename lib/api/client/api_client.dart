@@ -8,7 +8,6 @@ import '../../utils/token_storage.dart';
 class APIClient {
   static const String _baseUrl = 'https://suplain-api-two.vercel.app/api';
 
-  // Handle response
   static dynamic _handleResponse(http.Response response) {
     final body = response.body.isNotEmpty ? jsonDecode(response.body) : null;
 
@@ -23,7 +22,6 @@ class APIClient {
     throw Exception(message);
   }
 
-  // Handle connection error
   static Exception _connectionError(dynamic error) {
     if (error is SocketException || error is http.ClientException) {
       return Exception(
@@ -34,7 +32,6 @@ class APIClient {
     return Exception(error);
   }
 
-  // Headers
   static Future<Map<String, String>> _headers() async {
     final token = await TokenStorage.getToken();
 
@@ -45,7 +42,6 @@ class APIClient {
     };
   }
 
-  // GET
   static Future<dynamic> get(String endpoint) async {
     try {
       final response = await http.get(
@@ -59,7 +55,6 @@ class APIClient {
     }
   }
 
-  // POST
   static Future<dynamic> post(
     String endpoint,
     Map<String, dynamic> data,
@@ -77,7 +72,6 @@ class APIClient {
     }
   }
 
-  // PUT
   static Future<dynamic> put(String endpoint, Map<String, dynamic> data) async {
     try {
       final response = await http.put(
@@ -92,7 +86,6 @@ class APIClient {
     }
   }
 
-  // PATCH
   static Future<dynamic> patch(
     String endpoint,
     Map<String, dynamic> data,
@@ -110,7 +103,6 @@ class APIClient {
     }
   }
 
-  // DELETE
   static Future<dynamic> delete(String endpoint) async {
     try {
       final response = await http.delete(
@@ -124,7 +116,6 @@ class APIClient {
     }
   }
 
-  // Token
   static Future<String?> getToken() async {
     return TokenStorage.getToken();
   }

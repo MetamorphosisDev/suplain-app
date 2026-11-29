@@ -38,7 +38,6 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  // Register
   Future<void> register() async {
     final name = nameController.text.trim();
     final email = emailController.text.trim();
@@ -46,7 +45,6 @@ class _RegisterPageState extends State<RegisterPage> {
     final password = passwordController.text;
     final confirmPassword = confirmPasswordController.text;
 
-    // Basic validation
     if (name.isEmpty ||
         email.isEmpty ||
         phone.isEmpty ||
@@ -74,7 +72,6 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() => isLoading = true);
 
     try {
-      // Send data to API
       await AuthService.register({
         'name': name,
         'email': email,
@@ -123,7 +120,6 @@ class _RegisterPageState extends State<RegisterPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Heading
               Text(
                 'Create Account',
                 style: AppStyle.heading,
@@ -140,7 +136,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 32),
 
-              // Name
               CustomTextField(
                 label: 'Full Name',
                 hintText: 'Enter your full name',
@@ -151,7 +146,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 20),
 
-              // Email
               CustomTextField(
                 label: 'Email',
                 hintText: 'Enter your email',
@@ -163,7 +157,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 20),
 
-              // Phone
               CustomTextField(
                 label: 'Phone Number',
                 hintText: 'Enter your phone number',
@@ -175,7 +168,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 20),
 
-              // Role
               Text('Register As', style: AppStyle.body),
               const SizedBox(height: 10),
 
@@ -206,7 +198,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 20),
 
-              // Password
               CustomTextField(
                 label: 'Password',
                 hintText: 'Enter your password',
@@ -230,7 +221,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 20),
 
-              // Confirm Password
               CustomTextField(
                 label: 'Confirm Password',
                 hintText: 'Re-enter your password',
@@ -254,7 +244,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 28),
 
-              // Register Button
               SizedBox(
                 height: 54,
                 child: ElevatedButton(
@@ -275,7 +264,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 20),
 
-              // Login
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

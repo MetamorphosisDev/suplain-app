@@ -41,7 +41,6 @@ class _CategorySectionState extends State<CategorySection> {
     getCategories();
   }
 
-  // Get categories from API
   Future<void> getCategories() async {
     try {
       final response = await CategoriesService.getAllCategories();
@@ -70,7 +69,6 @@ class _CategorySectionState extends State<CategorySection> {
     }
   }
 
-  // Build page
   @override
   Widget build(BuildContext context) {
     if (isLoading) {

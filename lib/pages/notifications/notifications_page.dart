@@ -23,10 +23,8 @@ class NotificationsPage extends StatefulWidget {
 class _NotificationsPageState extends State<NotificationsPage> {
   String? token;
 
-  // Navigation
   int selectedIndex = 3;
 
-  // Notifications data
   List<dynamic> notifications = [];
   bool isLoading = true;
   String? errorMessage;
@@ -38,7 +36,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     loadNotifications();
   }
 
-  // Check token
   Future<void> checkToken() async {
     final savedToken = await TokenStorage.getToken();
 
@@ -58,7 +55,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     });
   }
 
-  // Load notifications from API
   Future<void> loadNotifications() async {
     setState(() {
       isLoading = true;
@@ -87,46 +83,38 @@ class _NotificationsPageState extends State<NotificationsPage> {
     }
   }
 
-  // Refresh
   Future<void> _onRefresh() async {
     await loadNotifications();
   }
 
-  // Helper: unwrap the API response into a list.
   List<dynamic> _asList(dynamic response) {
     if (response is List) return response;
     if (response is Map) return (response['data'] ?? []) as List<dynamic>;
     return <dynamic>[];
   }
 
-  // Navigation
   void onNavigationTap(int index) {
     switch (index) {
       case 0:
-        // Products
         Navigator.pushReplacementNamed(context, AppRoutes.products);
         break;
 
       case 2:
-        // Home
         Navigator.pushReplacementNamed(context, AppRoutes.home);
         break;
 
       case 3:
-        // Already on Notifications
         break;
 
       case 1:
       case 4:
       default:
-        // Orders / Profile (future phases) — stay on Notifications
         break;
     }
 
     setState(() => selectedIndex = index);
   }
 
-  // Loading state
   Widget _buildLoading() {
     return ListView.builder(
       shrinkWrap: true,
@@ -156,7 +144,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  // Empty state
   Widget _buildEmpty() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 40),
@@ -179,7 +166,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  // Error state
   Widget _buildError() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 40),
@@ -260,10 +246,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   (notification) => NotificationItem(
                     notification: notification,
                     onTap: () {
-                      // Navigate to a relevant destination only when
-                      // the notification carries a valid, supported
-                      // reference. Orders / Payments are future phases,
-                      // so we only support the destinations that exist.
                       final data = notification['data'];
                       if (data is Map && data['id'] != null) {
                         Navigator.pushNamed(

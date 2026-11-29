@@ -28,7 +28,6 @@ class _CarouselBarState extends State<CarouselBar> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Carousel
         CarouselSlider(
           carouselController: carouselController,
           items: images.map((image) {
@@ -83,7 +82,6 @@ class _CarouselBarState extends State<CarouselBar> {
 
         const SizedBox(height: 14),
 
-        // Animated Indicators
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(images.length, (index) {

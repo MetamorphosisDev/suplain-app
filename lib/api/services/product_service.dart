@@ -1,7 +1,6 @@
 import '../client/api_client.dart';
 
 class ProductService {
-  // Product catalog
   static Future<dynamic> getAllProducts() async {
     return APIClient.get('/products');
   }
@@ -14,17 +13,14 @@ class ProductService {
     return APIClient.get('/products/supplier/$supplierId');
   }
 
-  // Product detail
   static Future<dynamic> getProductById(String code) async {
     return APIClient.get('/products/$code');
   }
 
-  // My products
   static Future<dynamic> getMyProducts() async {
     return APIClient.get('/products/my');
   }
 
-  // Product management
   static Future<dynamic> createProduct(Map<String, dynamic> data) async {
     return APIClient.post('/products', data);
   }

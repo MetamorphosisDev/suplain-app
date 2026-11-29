@@ -8,26 +8,11 @@ import '../../../styles/style.dart';
 import '../../skeleton_loading.dart';
 import '../../products/product_card.dart';
 
-/// A reusable product catalog section.
-///
-/// Used on both the Home page (limited set) and the Products page (full catalog).
-/// Products are fetched from the API once and rendered as tappable cards that
-/// open [ProductDetailPage] via [onProductTap].
 class ProductSection extends StatefulWidget {
-  /// Optional category id to filter products by.
   final String? categoryId;
-
-  /// Optional pre-fetched categories (avoids a duplicate request when the
-  /// parent already loaded them, e.g. for category chips).
   final List<dynamic>? categories;
-
-  /// Maximum number of products to show.
   final int? limit;
-
-  /// Optional search query used to filter the already-loaded products locally.
   final String? searchQuery;
-
-  /// Called when a product card is tapped, with the tapped product as argument.
   final void Function(dynamic product)? onProductTap;
 
   const ProductSection({
@@ -66,7 +51,6 @@ class _ProductSectionState extends State<ProductSection> {
     }
   }
 
-  // Load categories (only when not provided by the parent).
   Future<void> loadCategories() async {
     if (widget.categories != null) {
       if (mounted) {
@@ -84,11 +68,10 @@ class _ProductSectionState extends State<ProductSection> {
         categories = _asList(response);
       });
     } catch (error) {
-      // Ignore; category labels simply stay empty.
+      // Ignore category lookup failure.
     }
   }
 
-  // Load product units.
   Future<void> loadProductUnits() async {
     try {
       final response = await ProductunitsService.getAllProductUnits();
@@ -97,11 +80,10 @@ class _ProductSectionState extends State<ProductSection> {
         productUnits = _asList(response);
       });
     } catch (error) {
-      // Ignore; unit labels simply stay empty.
+      // Ignore unit lookup failure.
     }
   }
 
-  // Load products and their supporting lookups.
   Future<void> loadData() async {
     setState(() {
       isLoading = true;
@@ -137,7 +119,6 @@ class _ProductSectionState extends State<ProductSection> {
     });
   }
 
-  // Get product unit abbreviation from the units list.
   String getProductUnitName(dynamic productUnitId) {
     for (final product_unit in productUnits) {
       if (product_unit['id'].toString() == productUnitId.toString()) {
@@ -147,7 +128,6 @@ class _ProductSectionState extends State<ProductSection> {
     return '';
   }
 
-  // Get category name from the categories list.
   String getCategoryName(dynamic categoryId) {
     for (final category in categories) {
       if (category['id'].toString() == categoryId.toString()) {
@@ -157,7 +137,6 @@ class _ProductSectionState extends State<ProductSection> {
     return 'Unknown category';
   }
 
-  // Filter the loaded products by the search query (local, no extra request).
   List<dynamic> _filteredProducts() {
     final query = (widget.searchQuery ?? '').trim();
     if (query.isEmpty) return products;
@@ -169,7 +148,6 @@ class _ProductSectionState extends State<ProductSection> {
     }).toList();
   }
 
-  // Helper: unwrap API response into a list.
   List<dynamic> _asList(dynamic response) {
     if (response is List) return response;
     if (response is Map) return (response['data'] ?? []) as List<dynamic>;

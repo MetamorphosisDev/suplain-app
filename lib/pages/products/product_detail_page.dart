@@ -12,11 +12,6 @@ import '../../utils/formatter_number.dart';
 import '../../api/services/category_service.dart';
 import '../../api/services/product_units_service.dart';
 
-/// Displays a single product.
-///
-/// The [product] map is passed directly through the constructor (rather than
-/// read from route arguments inside initState) to avoid calling
-/// context-dependent APIs before initState completes.
 class ProductDetailPage extends StatefulWidget {
   final dynamic product;
 
@@ -27,11 +22,9 @@ class ProductDetailPage extends StatefulWidget {
 }
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
-  // Lookups
   List<dynamic> categories = [];
   List<dynamic> productUnits = [];
 
-  // Quantity
   int _quantity = 1;
 
   @override
@@ -41,7 +34,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     loadLookups();
   }
 
-  // Load category + unit lookups (for names).
   Future<void> loadLookups() async {
     try {
       final categoryResponse = await CategoriesService.getAllCategories();
@@ -54,11 +46,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         productUnits = _asList(unitResponse);
       });
     } catch (error) {
-      // Ignore; lookups simply stay empty.
+      // Ignore lookup failure.
     }
   }
 
-  // Helper: unwrap API response into a list.
   List<dynamic> _asList(dynamic response) {
     if (response is List) return response;
     if (response is Map) return (response['data'] ?? []) as List<dynamic>;
@@ -72,7 +63,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   dynamic get _product => widget.product;
 
-  // Look up category name.
   String _getCategoryName() {
     final categoryId = _product['category_id'];
     for (final category in categories) {
@@ -83,7 +73,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return 'Uncategorized';
   }
 
-  // Look up unit abbreviation.
   String _getUnitName() {
     final unitId = _product['unit_id'];
     for (final unit in productUnits) {
@@ -94,13 +83,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return '';
   }
 
-  // Compute the subtotal for the selected quantity.
   double _subtotal() {
     final price = double.tryParse((_product['price'] ?? 0).toString()) ?? 0;
     return price * _quantity;
   }
 
-  // Change quantity within minimum order and stock limits.
   void _changeQuantity(int delta) {
     final stock = _parseInt(_product['stock']);
     final minOrder = _parseInt(_product['minimum_order_quantity']);
@@ -131,7 +118,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     }
   }
 
-  // Product image widget
   Widget _buildImage() {
     final image = _product['image_url'];
 
@@ -152,7 +138,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return const AspectRatio(aspectRatio: 4 / 3, child: _ImagePlaceholder());
   }
 
-  // An information row (label + value)
   Widget _infoRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -177,7 +162,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  // Quantity stepper
   Widget _buildQuantityStepper() {
     final minOrder = _parseInt(_product['minimum_order_quantity']);
     final stockInt = _parseInt(_product['stock']);
@@ -211,20 +195,17 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Minus
               _quantityButton(
                 icon: Icons.remove,
                 enabled: _quantity > 1,
                 onPressed: () => _changeQuantity(-1),
               ),
 
-              // Value
               Text(
                 '$_quantity',
                 style: AppStyle.title.copyWith(color: AppStyle.primary),
               ),
 
-              // Plus
               _quantityButton(
                 icon: Icons.add,
                 enabled: stockInt > 0 ? _quantity < stockInt : false,
@@ -302,7 +283,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Product image
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: _buildImage(),
@@ -310,7 +290,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
               const SizedBox(height: 20),
 
-              // Category + name
               Text(
                 _getCategoryName(),
                 style: AppStyle.caption.copyWith(
@@ -323,7 +302,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
               const SizedBox(height: 16),
 
-              // Price + unit
               Row(
                 children: [
                   Text(
@@ -344,7 +322,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
               const SizedBox(height: 20),
 
-              // Description
               if (description.isNotEmpty) ...[
                 Text('Description', style: AppStyle.title),
                 const SizedBox(height: 8),
@@ -355,7 +332,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 const SizedBox(height: 20),
               ],
 
-              // Details
               Text('Details', style: AppStyle.title),
               const SizedBox(height: 8),
               Container(
@@ -389,14 +365,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
               const SizedBox(height: 20),
 
-              // Quantity selection
               Text('Order quantity', style: AppStyle.title),
               const SizedBox(height: 8),
               _buildQuantityStepper(),
 
               const SizedBox(height: 24),
 
-              // Purchase button — prepared as a future entry point.
               SizedBox(
                 width: double.infinity,
                 height: 52,

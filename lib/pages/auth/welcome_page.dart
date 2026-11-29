@@ -51,7 +51,6 @@ class WelcomeScreenPage extends StatelessWidget {
                 ),
               ),
 
-              // Animation
               Expanded(
                 flex: 5,
                 child: ClipRect(
@@ -67,7 +66,6 @@ class WelcomeScreenPage extends StatelessWidget {
                 ),
               ),
 
-              // Heading
               Column(
                 children: [
                   Text(
@@ -97,7 +95,6 @@ class WelcomeScreenPage extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Description
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Text(
@@ -114,7 +111,6 @@ class WelcomeScreenPage extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              // Login Button
               SizedBox(
                 width: double.infinity,
                 height: 54,
@@ -145,7 +141,6 @@ class WelcomeScreenPage extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Register Button
               SizedBox(
                 width: double.infinity,
                 height: 54,
@@ -176,7 +171,6 @@ class WelcomeScreenPage extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              // Footer
               Text(
                 '© 2026 Suplain. All rights reserved.',
                 style: GoogleFonts.plusJakartaSans(

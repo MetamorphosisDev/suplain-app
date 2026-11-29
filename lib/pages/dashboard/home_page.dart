@@ -20,7 +20,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   String? token;
 
-  // Navigation
   int selectedIndex = 2;
 
   @override
@@ -29,7 +28,6 @@ class _HomePageState extends State<HomePage> {
     checkToken();
   }
 
-  // Check token
   Future<void> checkToken() async {
     final savedToken = await TokenStorage.getToken();
 
@@ -49,7 +47,6 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  // Navigation
   void onNavigationTap(int index) {
     switch (index) {
       case 0:
@@ -69,7 +66,6 @@ class _HomePageState extends State<HomePage> {
         break;
 
       case 3:
-        // Notifications
         Navigator.pushReplacementNamed(context, AppRoutes.notifications);
         break;
 

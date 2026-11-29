@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../styles/style.dart';
 
-/// A single notification row.
-///
-/// Shows an icon (by type), title, message, a relative/absolute time,
-/// and a read / unread indicator.
 class NotificationItem extends StatelessWidget {
   final dynamic notification;
   final VoidCallback onTap;
@@ -16,7 +12,6 @@ class NotificationItem extends StatelessWidget {
     required this.onTap,
   });
 
-  // Icon based on the notification type.
   IconData _getIcon(dynamic type) {
     switch (type) {
       case 'order':
@@ -33,7 +28,6 @@ class NotificationItem extends StatelessWidget {
     }
   }
 
-  // Color for the icon container by type.
   Color _getColor(dynamic type) {
     switch (type) {
       case 'order':
@@ -48,7 +42,6 @@ class NotificationItem extends StatelessWidget {
     }
   }
 
-  // Format the created_at timestamp into a friendly string.
   String _getTimestamp(dynamic value) {
     if (value == null) return '';
 
@@ -102,7 +95,6 @@ class NotificationItem extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Type icon
             Container(
               width: 44,
               height: 44,
@@ -115,7 +107,6 @@ class NotificationItem extends StatelessWidget {
 
             const SizedBox(width: 12),
 
-            // Title + message + time
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

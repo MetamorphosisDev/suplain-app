@@ -23,14 +23,11 @@ class ProductsPage extends StatefulWidget {
 class _ProductsPageState extends State<ProductsPage> {
   String? token;
 
-  // Navigation
   int selectedIndex = 0;
 
-  // Category filter state
   List<dynamic> categories = [];
   String? selectedCategoryId;
 
-  // Search
   final _searchController = TextEditingController();
   String searchQuery = '';
 
@@ -47,7 +44,6 @@ class _ProductsPageState extends State<ProductsPage> {
     super.dispose();
   }
 
-  // Check token
   Future<void> checkToken() async {
     final savedToken = await TokenStorage.getToken();
 
@@ -67,7 +63,6 @@ class _ProductsPageState extends State<ProductsPage> {
     });
   }
 
-  // Load categories from API
   Future<void> loadCategories() async {
     try {
       final response = await CategoriesService.getAllCategories();
@@ -76,11 +71,10 @@ class _ProductsPageState extends State<ProductsPage> {
         categories = _asList(response);
       });
     } catch (error) {
-      // Ignore; chips will simply show only "All".
+      // Ignore category load failure.
     }
   }
 
-  // Apply the selected category
   void _onCategorySelected(String? categoryId) {
     if (selectedCategoryId == categoryId) return;
 
@@ -89,53 +83,44 @@ class _ProductsPageState extends State<ProductsPage> {
     });
   }
 
-  // Handle search input
   void _onSearchChanged(String value) {
     setState(() {
       searchQuery = value;
     });
   }
 
-  // Helper: unwrap the API response into a list.
   List<dynamic> _asList(dynamic response) {
     if (response is List) return response;
     if (response is Map) return (response['data'] ?? []) as List<dynamic>;
     return <dynamic>[];
   }
 
-  // Navigation
   void onNavigationTap(int index) {
     switch (index) {
       case 0:
-        // Already on Products
         break;
 
       case 2:
-        // Home
         Navigator.pushReplacementNamed(context, AppRoutes.home);
         break;
 
       case 3:
-        // Notifications
         Navigator.pushReplacementNamed(context, AppRoutes.notifications);
         break;
 
       case 1:
       case 4:
       default:
-        // Orders / Profile (future phases) — stay on Products
         break;
     }
 
     setState(() => selectedIndex = index);
   }
 
-  // Open the product detail page for the tapped product.
   void _openProductDetail(dynamic product) {
     Navigator.pushNamed(context, AppRoutes.productDetail, arguments: product);
   }
 
-  // Search bar
   Widget _buildSearchBar() {
     return TextField(
       controller: _searchController,
@@ -173,7 +158,6 @@ class _ProductsPageState extends State<ProductsPage> {
     );
   }
 
-  // Category chips row
   Widget _buildCategoryChips() {
     return SizedBox(
       height: 44,
@@ -248,7 +232,6 @@ class _ProductsPageState extends State<ProductsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Text('Products', style: AppStyle.heading),
               const SizedBox(height: 8),
               Text(
@@ -257,18 +240,15 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
               const SizedBox(height: 20),
 
-              // Search bar
               _buildSearchBar(),
               const SizedBox(height: 16),
 
-              // Category filter
               if (categories.isEmpty)
                 const SkeletonLoading(height: 44, borderRadius: 12)
               else
                 _buildCategoryChips(),
               const SizedBox(height: 20),
 
-              // Product catalog (reused component)
               ProductSection(
                 categoryId: selectedCategoryId,
                 categories: categories,

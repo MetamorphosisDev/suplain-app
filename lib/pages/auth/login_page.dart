@@ -27,7 +27,6 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  // Login
   Future<void> login() async {
     final email = emailController.text.trim();
     final password = passwordController.text;
@@ -91,7 +90,6 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Heading
                   Text(
                     'Welcome Back',
                     style: AppStyle.heading,
@@ -108,7 +106,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 32),
 
-                  // Email
                   CustomTextField(
                     label: 'Email',
                     hintText: 'Enter your email',
@@ -120,7 +117,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 20),
 
-                  // Password
                   CustomTextField(
                     label: 'Password',
                     hintText: 'Enter your password',
@@ -144,7 +140,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 28),
 
-                  // Login Button
                   SizedBox(
                     height: 54,
                     child: ElevatedButton(
@@ -165,7 +160,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 20),
 
-                  // Register
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

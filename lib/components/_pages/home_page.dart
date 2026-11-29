@@ -28,7 +28,6 @@ class HomeContent extends StatelessWidget {
 
           const SizedBox(height: 28),
 
-          // New Products
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -54,7 +53,6 @@ class HomeContent extends StatelessWidget {
 
           const SizedBox(height: 28),
 
-          // Business Profiles
           Text('Business', style: AppStyle.title),
           const SizedBox(height: 16),
           const BusinessProfileSection(),

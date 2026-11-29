@@ -1,7 +1,6 @@
 import '../client/api_client.dart';
 
 class OrderService {
-  // Orders
   static Future<dynamic> getOrders() async {
     return APIClient.get('/orders');
   }
@@ -32,7 +31,6 @@ class OrderService {
     return APIClient.patch('/orders/$id/cancel', {});
   }
 
-  // Order items
   static Future<dynamic> getOrderItems(String id) async {
     return APIClient.get('/orders/$id/items');
   }
@@ -55,7 +53,6 @@ class OrderService {
     return APIClient.delete('/orders/items/$itemId');
   }
 
-  // Order status history
   static Future<dynamic> getOrderStatusHistories(String id) async {
     return APIClient.get('/orders/$id/status-history');
   }
