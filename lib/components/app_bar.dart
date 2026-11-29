@@ -5,11 +5,14 @@ import '../api/services/auth_service.dart';
 import '../routes/app_routes.dart';
 import '../components/toast_notification.dart';
 
-class Appbar extends StatelessWidget {
+class Appbar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
   final bool logout;
 
   const Appbar({super.key, this.showBack = false, this.logout = false});
+
+  @override
+  Size get preferredSize => const Size.fromHeight(35);
 
   @override
   Widget build(BuildContext context) {
