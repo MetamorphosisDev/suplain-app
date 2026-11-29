@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../styles/style.dart';
+import '../../../styles/style.dart';
+import '../../../components/app_bar.dart';
+import '../../../components/toast_notification.dart';
+import '../../../utils/formatter_number.dart';
 
-import '../../components/app_bar.dart';
-import '../../components/skeleton_loading.dart';
-import '../../components/toast_notification.dart';
+import '../../../api/services/category_service.dart';
+import '../../../api/services/product_units_service.dart';
+import '../../../api/services/business_service.dart';
 
-import '../../utils/formatter_number.dart';
-
-import '../../api/services/category_service.dart';
-import '../../api/services/product_units_service.dart';
+import '../../components/products/product_detail/product_header.dart';
+import '../../components/products/product_detail/product_description.dart';
+import '../../components/products/product_detail/product_information.dart';
+import '../../components/products/product_detail/product_order_section.dart';
+import '../../components/products/product_detail/bottom_action_bar.dart';
 
 class ProductDetailPage extends StatefulWidget {
   final dynamic product;
@@ -25,25 +28,31 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   List<dynamic> categories = [];
   List<dynamic> productUnits = [];
 
-  int _quantity = 1;
+  String supplierName = '';
+
+  double _quantity = 1;
 
   @override
   void initState() {
     super.initState();
-    _quantity = _parseInt(widget.product['minimum_order_quantity']);
+    _quantity = _minOrder;
     loadLookups();
   }
 
   Future<void> loadLookups() async {
     try {
       final categoryResponse = await CategoriesService.getAllCategories();
+
       final unitResponse = await ProductunitsService.getAllProductUnits();
+
+      final businessResponse = await ApiBusiness.getBusinessProfileInHome();
 
       if (!mounted) return;
 
       setState(() {
         categories = _asList(categoryResponse);
         productUnits = _asList(unitResponse);
+        supplierName = _getBusinessName(businessResponse);
       });
     } catch (error) {
       // Ignore lookup failure.
@@ -52,382 +61,201 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   List<dynamic> _asList(dynamic response) {
     if (response is List) return response;
-    if (response is Map) return (response['data'] ?? []) as List<dynamic>;
-    return <dynamic>[];
+
+    if (response is Map) {
+      final data = response['data'];
+
+      if (data is List) return data;
+      if (data is Map) return [data];
+    }
+
+    return [];
   }
 
-  int _parseInt(dynamic value) {
-    final parsed = int.tryParse(value.toString());
-    return parsed ?? 1;
+  String _getBusinessName(dynamic response) {
+    if (response is Map) {
+      if (response['business_name'] != null) {
+        return response['business_name'].toString();
+      }
+
+      final data = response['data'];
+
+      if (data is Map) {
+        return data['business_name']?.toString() ?? '';
+      }
+
+      if (data is List && data.isNotEmpty) {
+        return data.first['business_name']?.toString() ?? '';
+      }
+    }
+
+    if (response is List && response.isNotEmpty) {
+      return response.first['business_name']?.toString() ?? '';
+    }
+
+    return '';
+  }
+
+  double _parseDouble(dynamic value, {double fallback = 0}) {
+    return double.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
   dynamic get _product => widget.product;
 
-  String _getCategoryName() {
-    final categoryId = _product['category_id'];
-    for (final category in categories) {
-      if (category['id'].toString() == categoryId.toString()) {
-        return category['name'].toString();
-      }
-    }
-    return 'Uncategorized';
-  }
+  double get _price => _parseDouble(_product['price']);
 
-  String _getUnitName() {
-    final unitId = _product['unit_id'];
-    for (final unit in productUnits) {
-      if (unit['id'].toString() == unitId.toString()) {
-        return unit['abbreviation'].toString();
+  double get _minOrder =>
+      _parseDouble(_product['minimum_order_quantity'], fallback: 1);
+
+  double get _stock => _parseDouble(_product['stock']);
+
+  bool get _isInStock => _stock > 0;
+
+  bool get _canOrder => _isInStock && _stock >= _minOrder;
+
+  String _getCategoryName() {
+    final id = _product['category_id'];
+
+    for (final category in categories) {
+      if (category['id']?.toString() == id?.toString()) {
+        return category['name']?.toString() ?? '';
       }
     }
+
     return '';
   }
 
-  double _subtotal() {
-    final price = double.tryParse((_product['price'] ?? 0).toString()) ?? 0;
-    return price * _quantity;
+  String _getUnitName() {
+    final id = _product['unit_id'];
+
+    for (final unit in productUnits) {
+      if (unit['id']?.toString() == id?.toString()) {
+        return unit['abbreviation']?.toString() ?? '';
+      }
+    }
+
+    return '';
   }
 
-  void _changeQuantity(int delta) {
-    final stock = _parseInt(_product['stock']);
-    final minOrder = _parseInt(_product['minimum_order_quantity']);
-    final maxQuantity = stock > 0 ? stock : 9999;
-    final minQuantity = minOrder > 0 ? minOrder : 1;
+  void _changeQuantity(double delta) {
+    if (!_canOrder) {
+      _showToast('This product is unavailable.');
+      return;
+    }
 
-    int next = _quantity + delta;
-    next = next.clamp(minQuantity, maxQuantity);
+    final next = (_quantity + delta).clamp(_minOrder, _stock);
 
     if (next != _quantity) {
-      setState(() {
-        _quantity = next;
-      });
-    } else if (delta > 0 && next == _quantity) {
-      CustomToast.show(
-        context,
-        message: 'Only $maxQuantity available in stock.',
-        icon: Icons.info_outline,
-        color: AppStyle.accent,
-      );
-    } else if (delta < 0 && next == _quantity) {
-      CustomToast.show(
-        context,
-        message: 'Minimum order is $minQuantity.',
-        icon: Icons.info_outline,
-        color: AppStyle.accent,
-      );
+      setState(() => _quantity = next);
+      return;
+    }
+
+    if (delta > 0) {
+      _showToast('Only ${NumberFormat.formatStock(_stock)} available.');
+    } else if (delta < 0) {
+      _showToast('Minimum order: ${NumberFormat.formatStock(_minOrder)}.');
     }
   }
 
-  Widget _buildImage() {
-    final image = _product['image_url'];
-
-    if (image != null && image.toString().isNotEmpty) {
-      return AspectRatio(
-        aspectRatio: 4 / 3,
-        child: CachedNetworkImage(
-          imageUrl: image.toString(),
-          fit: BoxFit.cover,
-          width: double.infinity,
-          placeholder: (context, url) =>
-              SkeletonLoading(height: 300, width: double.infinity),
-          errorWidget: (context, url, error) => const _ImagePlaceholder(),
-        ),
-      );
-    }
-
-    return const AspectRatio(aspectRatio: 4 / 3, child: _ImagePlaceholder());
-  }
-
-  Widget _infoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label,
-              style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
-            ),
-          ),
-        ],
-      ),
+  void _showToast(String message) {
+    CustomToast.show(
+      context,
+      message: message,
+      icon: Icons.info_outline,
+      color: AppStyle.accent,
     );
   }
 
-  Widget _buildQuantityStepper() {
-    final minOrder = _parseInt(_product['minimum_order_quantity']);
-    final stockInt = _parseInt(_product['stock']);
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppStyle.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Quantity', style: AppStyle.title),
-              Text(
-                NumberFormat.rupiahFormat(_subtotal()),
-                style: AppStyle.body.copyWith(
-                  color: AppStyle.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _quantityButton(
-                icon: Icons.remove,
-                enabled: _quantity > 1,
-                onPressed: () => _changeQuantity(-1),
-              ),
-
-              Text(
-                '$_quantity',
-                style: AppStyle.title.copyWith(color: AppStyle.primary),
-              ),
-
-              _quantityButton(
-                icon: Icons.add,
-                enabled: stockInt > 0 ? _quantity < stockInt : false,
-                onPressed: () => _changeQuantity(1),
-              ),
-            ],
-          ),
-
-          if (minOrder > 1 || stockInt > 0) ...[
-            const SizedBox(height: 10),
-            Text(
-              minOrder > 1 ? 'Minimum order: $minOrder' : 'No minimum order',
-              style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-            ),
-            const SizedBox(height: 4),
-            if (stockInt > 0)
-              Text(
-                'Available stock: '
-                '${NumberFormat.formatStock(_product['stock'])} '
-                '${_getUnitName()}',
-                style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _quantityButton({
-    required IconData icon,
-    required bool enabled,
-    required VoidCallback onPressed,
-  }) {
-    return GestureDetector(
-      onTap: enabled ? onPressed : null,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: enabled ? AppStyle.primary : AppStyle.border,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          icon,
-          color: enabled ? Colors.white : AppStyle.textSecondary,
-          size: 20,
-        ),
-      ),
+  void _onOrder() {
+    CustomToast.show(
+      context,
+      message: 'Ordering is coming soon. This is a preview.',
+      icon: Icons.hourglass_empty,
+      color: AppStyle.accent,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final name = (_product['name'] ?? 'Product').toString();
-    final price = _product['price'] ?? 0;
-    final stock = _product['stock'] ?? 0;
-    final description = (_product['description'] ?? '').toString();
-    final supplier =
-        _product['supplier_name'] ??
-        _product['business_name'] ??
-        _product['owner_name'];
+
+    final description = (_product['description'] ?? '').toString().trim();
+
     final unit = _getUnitName();
+    final category = _getCategoryName();
+
+    final stockValue = NumberFormat.formatStock(_product['stock']);
+
+    final minOrderValue = NumberFormat.formatStock(
+      _product['minimum_order_quantity'],
+    );
+
+    final priceLabel = NumberFormat.rupiahFormat(_price);
+
+    final subtotalLabel = NumberFormat.rupiahFormat(_price * _quantity);
+
+    final stockLabel = stockValue + (unit.isNotEmpty ? ' $unit' : '');
+
+    final minOrderLabel = minOrderValue + (unit.isNotEmpty ? ' $unit' : '');
+
+    final infoRows = <(String, String)>[
+      ('Category', category),
+      if (unit.isNotEmpty) ('Unit', unit),
+      ('Minimum order', minOrderLabel),
+      ('Available stock', stockLabel),
+      ('Status', _canOrder ? 'Available' : 'Unavailable'),
+    ];
 
     return Scaffold(
       backgroundColor: AppStyle.background,
-
-      appBar: const PreferredSize(
-        preferredSize: Size.fromHeight(56),
-        child: Appbar(showBack: true),
-      ),
-
+      appBar: const Appbar(showBack: true),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: _buildImage(),
+              ProductHeader(
+                product: _product,
+                isInStock: _isInStock,
+                name: name,
+                category: category,
+                supplierName: supplierName,
+                priceLabel: priceLabel,
+                unit: unit,
+                stockLabel: stockLabel,
+                minOrderLabel: minOrderLabel,
               ),
-
-              const SizedBox(height: 20),
-
-              Text(
-                _getCategoryName(),
-                style: AppStyle.caption.copyWith(
-                  color: AppStyle.secondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(name, style: AppStyle.heading),
-
-              const SizedBox(height: 16),
-
-              Row(
-                children: [
-                  Text(
-                    NumberFormat.rupiahFormat(price),
-                    style: AppStyle.title.copyWith(color: AppStyle.primary),
-                  ),
-                  if (unit.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      '/ $unit',
-                      style: AppStyle.body.copyWith(
-                        color: AppStyle.textSecondary,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
               if (description.isNotEmpty) ...[
-                Text('Description', style: AppStyle.title),
-                const SizedBox(height: 8),
-                Text(
-                  description,
-                  style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                ),
                 const SizedBox(height: 20),
+                ProductDescription(text: description),
               ],
-
-              Text('Details', style: AppStyle.title),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppStyle.border),
-                ),
-                child: Column(
-                  children: [
-                    _infoRow(
-                      'Available stock',
-                      NumberFormat.formatStock(stock) +
-                          (unit.isNotEmpty ? ' $unit' : ''),
-                    ),
-                    _infoRow(
-                      'Minimum order',
-                      _parseInt(_product['minimum_order_quantity']).toString(),
-                    ),
-                    if (supplier != null)
-                      _infoRow('Supplier', supplier.toString()),
-                    if (_product['supplier_rating'] != null)
-                      _infoRow(
-                        'Supplier rating',
-                        '${_product['supplier_rating']}/5',
-                      ),
-                  ],
-                ),
-              ),
-
               const SizedBox(height: 20),
-
-              Text('Order quantity', style: AppStyle.title),
-              const SizedBox(height: 8),
-              _buildQuantityStepper(),
-
-              const SizedBox(height: 24),
-
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () {
-                    CustomToast.show(
-                      context,
-                      message: 'Ordering is coming soon. This is a preview.',
-                      icon: Icons.hourglass_empty,
-                      color: AppStyle.accent,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppStyle.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text(
-                    'Proceed to Order — '
-                    '${NumberFormat.rupiahFormat(_subtotal())}',
-                    style: AppStyle.body.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+              ProductInformation(rows: infoRows),
+              const SizedBox(height: 20),
+              ProductOrderSection(
+                quantity: _quantity,
+                minOrder: _minOrder,
+                stock: _stock,
+                isInStock: _canOrder,
+                unit: unit,
+                subtotalLabel: subtotalLabel,
+                onDecrease: () => _changeQuantity(-1),
+                onIncrease: () => _changeQuantity(1),
               ),
+              const SizedBox(height: 24),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ImagePlaceholder extends StatelessWidget {
-  const _ImagePlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.image_not_supported_outlined,
-            size: 48,
-            color: AppStyle.textSecondary,
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Image unavailable',
-            style: TextStyle(fontSize: 12, color: AppStyle.textSecondary),
-          ),
-        ],
+      bottomNavigationBar: SafeArea(
+        child: BottomActionBar(
+          subtotalLabel: subtotalLabel,
+          quantityDisplay: NumberFormat.formatStock(_quantity),
+          unit: unit,
+          isInStock: _canOrder,
+          onOrder: _onOrder,
+        ),
       ),
     );
   }
