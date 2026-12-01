@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../styles/style.dart';
 import '../../utils/token_storage.dart';
@@ -34,11 +35,7 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
 
     if (savedToken == null || savedToken.isEmpty) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.welcome,
-        (route) => false,
-      );
+      context.go(AppRoutes.welcome);
       return;
     }
 
@@ -50,7 +47,7 @@ class _HomePageState extends State<HomePage> {
   void onNavigationTap(int index) {
     switch (index) {
       case 0:
-        Navigator.pushReplacementNamed(context, AppRoutes.products);
+        context.go(AppRoutes.products);
         break;
 
       case 1:
@@ -66,7 +63,7 @@ class _HomePageState extends State<HomePage> {
         break;
 
       case 3:
-        Navigator.pushReplacementNamed(context, AppRoutes.notifications);
+        context.go(AppRoutes.notifications);
         break;
 
       case 4:
