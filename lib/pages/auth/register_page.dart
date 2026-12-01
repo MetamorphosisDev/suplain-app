@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 
 import '../../styles/style.dart';
@@ -89,11 +90,7 @@ class _RegisterPageState extends State<RegisterPage> {
         color: Colors.green,
       );
 
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.login,
-        (route) => false,
-      );
+      context.go(AppRoutes.login);
     } catch (e) {
       if (!mounted) return;
 
@@ -269,9 +266,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 children: [
                   Text('Already have an account?', style: AppStyle.caption),
                   TextButton(
-                    onPressed: () {
-                      Navigator.pushNamed(context, AppRoutes.login);
-                    },
+                    onPressed: () => context.push(AppRoutes.login),
                     child: const Text('Log In'),
                   ),
                 ],
