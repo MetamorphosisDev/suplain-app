@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../pages/auth/welcome_page.dart';
 import '../pages/auth/login_page.dart';
@@ -8,26 +8,67 @@ import '../pages/products/products_page.dart';
 import '../pages/products/product_detail_page.dart';
 import '../pages/notifications/notifications_page.dart';
 
+/// Centralized route path constants.
 class AppRoutes {
-  static const welcome = '/welcome';
-  static const login = '/login';
-  static const register = '/register';
-  static const home = '/home';
-  static const products = '/products';
-  static const productDetail = '/product-detail';
-  static const notifications = '/notifications';
+  AppRoutes._();
 
-  static final Map<String, WidgetBuilder> routes = {
-    welcome: (context) => const WelcomeScreenPage(),
-    login: (context) => const LoginPage(),
-    register: (context) => const RegisterPage(),
-    home: (context) => const HomePage(),
-    products: (context) => const ProductsPage(),
-    productDetail: (context) {
-      final args = ModalRoute.of(context)?.settings.arguments;
-      final product = (args is Map && args.isNotEmpty) ? args : {};
-      return ProductDetailPage(product: product);
-    },
-    notifications: (context) => const NotificationsPage(),
-  };
+  static const String welcome = '/welcome';
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String home = '/home';
+  static const String products = '/products';
+  static const String productDetail = '/product-detail';
+  static const String notifications = '/notifications';
+}
+
+/// Builds a GoRouter instance.
+///
+/// [initialLocation] is passed in so that the caller (main.dart) can
+/// decide whether to start at /welcome or /home based on the stored
+/// token. This mirrors the original app.dart FutureBuilder behaviour.
+GoRouter buildAppRouter({required String initialLocation}) {
+  return GoRouter(
+    initialLocation: initialLocation,
+    routes: [
+      GoRoute(
+        path: AppRoutes.welcome,
+        name: 'welcome',
+        builder: (context, state) => const WelcomeScreenPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: 'login',
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        name: 'register',
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        name: 'home',
+        builder: (context, state) => const HomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.products,
+        name: 'products',
+        builder: (context, state) => const ProductsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.productDetail,
+        name: 'productDetail',
+        builder: (context, state) {
+          // The full product map is passed via state.extra.
+          final product = state.extra;
+          return ProductDetailPage(product: product);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        name: 'notifications',
+        builder: (context, state) => const NotificationsPage(),
+      ),
+    ],
+  );
 }
