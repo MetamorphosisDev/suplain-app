@@ -11,8 +11,7 @@ class SkeletonLoading extends StatelessWidget {
     required this.height,
     this.width,
     this.borderRadius = 8,
-  })
-      : assert(height > 0, 'height must be greater than zero');
+  }) : assert(height > 0, 'height must be greater than zero');
 
   @override
   Widget build(BuildContext context) {
