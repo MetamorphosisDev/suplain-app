@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../styles/style.dart';
-import 'login_page.dart';
-import 'register_page.dart';
+import '../../routes/app_routes.dart';
 
 class WelcomeScreenPage extends StatelessWidget {
   const WelcomeScreenPage({super.key});
@@ -115,12 +115,7 @@ class WelcomeScreenPage extends StatelessWidget {
                 width: double.infinity,
                 height: 54,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginPage()),
-                    );
-                  },
+                  onPressed: () => context.push(AppRoutes.login),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppStyle.primary,
                     foregroundColor: Colors.white,
@@ -145,12 +140,7 @@ class WelcomeScreenPage extends StatelessWidget {
                 width: double.infinity,
                 height: 54,
                 child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const RegisterPage()),
-                    );
-                  },
+                  onPressed: () => context.push(AppRoutes.register),
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppStyle.accent,
                     foregroundColor: AppStyle.textPrimary,
