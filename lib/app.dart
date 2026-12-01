@@ -1,40 +1,17 @@
 import 'package:flutter/material.dart';
-
-import 'api/client/api_client.dart';
-import 'components/dashboard_skeleton.dart';
-import 'routes/app_routes.dart';
-import 'pages/auth/welcome_page.dart';
-import 'pages/dashboard/home_page.dart';
+import 'package:go_router/go_router.dart';
 
 class SuplainApp extends StatelessWidget {
-  const SuplainApp({super.key});
+  final GoRouter router;
+
+  const SuplainApp({super.key, required this.router});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Suplain',
-      routes: AppRoutes.routes,
-      home: FutureBuilder<String?>(
-        future: APIClient.getToken(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(body: DashboardHomeSkeleton());
-          }
-
-          if (snapshot.hasError) {
-            return const WelcomeScreenPage();
-          }
-
-          final token = snapshot.data;
-
-          if (token != null && token.isNotEmpty) {
-            return const HomePage();
-          }
-
-          return const WelcomeScreenPage();
-        },
-      ),
+      routerConfig: router,
     );
   }
 }
