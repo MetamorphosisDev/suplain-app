@@ -1,37 +1,26 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 import '../../utils/token_storage.dart';
+import 'api_cache.dart';
 
 class APIClient {
   static const String _baseUrl = 'https://suplain-api-two.vercel.app/api';
 
-  static dynamic _handleResponse(http.Response response) {
-    final body = response.body.isNotEmpty ? jsonDecode(response.body) : null;
+  static final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: _baseUrl,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      validateStatus: (status) => true,
+    ),
+  )..interceptors.add(DioCacheInterceptor(options: APICache.options));
 
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return body;
-    }
-
-    final message = body is Map<String, dynamic>
-        ? body['message'] ?? 'Request gagal'
-        : 'Request gagal (${response.statusCode})';
-
-    throw Exception(message);
-  }
-
-  static Exception _connectionError(dynamic error) {
-    if (error is SocketException || error is http.ClientException) {
-      return Exception(
-        'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
-      );
-    }
-
-    return Exception(error);
-  }
-
+  // Headers
   static Future<Map<String, String>> _headers() async {
     final token = await TokenStorage.getToken();
 
@@ -42,80 +31,84 @@ class APIClient {
     };
   }
 
-  static Future<dynamic> get(String endpoint) async {
-    try {
-      final response = await http.get(
-        Uri.parse('$_baseUrl$endpoint'),
-        headers: await _headers(),
-      );
+  // Handler
+  static dynamic _handleResponse(Response response) {
+    final body = response.data;
 
-      return _handleResponse(response);
-    } catch (error) {
-      throw _connectionError(error);
+    if (response.statusCode! >= 200 && response.statusCode! < 300) {
+      return body;
     }
+
+    final message = body is Map ? body['message'] : null;
+
+    throw Exception(message ?? 'Request gagal');
   }
 
+  // GET
+  static Future<dynamic> get(String endpoint) async {
+    final response = await _dio.get(
+      endpoint,
+      options: Options(headers: await _headers()),
+    );
+
+    return _handleResponse(response);
+  }
+
+  // POST
   static Future<dynamic> post(
     String endpoint,
     Map<String, dynamic> data,
   ) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$_baseUrl$endpoint'),
-        headers: await _headers(),
-        body: jsonEncode(data),
-      );
+    final response = await _dio.post(
+      endpoint,
+      data: data,
+      options: Options(headers: await _headers()),
+    );
 
-      return _handleResponse(response);
-    } catch (error) {
-      throw _connectionError(error);
-    }
+    return _handleResponse(response);
   }
 
+  // PUT
   static Future<dynamic> put(String endpoint, Map<String, dynamic> data) async {
-    try {
-      final response = await http.put(
-        Uri.parse('$_baseUrl$endpoint'),
-        headers: await _headers(),
-        body: jsonEncode(data),
-      );
+    final response = await _dio.put(
+      endpoint,
+      data: data,
+      options: Options(headers: await _headers()),
+    );
 
-      return _handleResponse(response);
-    } catch (error) {
-      throw _connectionError(error);
-    }
+    return _handleResponse(response);
   }
 
+  // PATCH
   static Future<dynamic> patch(
     String endpoint,
     Map<String, dynamic> data,
   ) async {
-    try {
-      final response = await http.patch(
-        Uri.parse('$_baseUrl$endpoint'),
-        headers: await _headers(),
-        body: jsonEncode(data),
-      );
+    final response = await _dio.patch(
+      endpoint,
+      data: data,
+      options: Options(headers: await _headers()),
+    );
 
-      return _handleResponse(response);
-    } catch (error) {
-      throw _connectionError(error);
-    }
+    return _handleResponse(response);
   }
 
+  // DELETE
   static Future<dynamic> delete(String endpoint) async {
-    try {
-      final response = await http.delete(
-        Uri.parse('$_baseUrl$endpoint'),
-        headers: await _headers(),
-      );
+    final response = await _dio.delete(
+      endpoint,
+      options: Options(headers: await _headers()),
+    );
 
-      return _handleResponse(response);
-    } catch (error) {
-      throw _connectionError(error);
-    }
+    return _handleResponse(response);
   }
 
+  // Clear cache
+  static Future<void> clearCache() async {
+    await APICache.clear();
+  }
+
+  // Token
   static Future<String?> getToken() async {
     return TokenStorage.getToken();
   }
