@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../styles/style.dart';
 import '../../utils/token_storage.dart';
@@ -50,11 +51,7 @@ class _ProductsPageState extends State<ProductsPage> {
     if (!mounted) return;
 
     if (savedToken == null || savedToken.isEmpty) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.welcome,
-        (route) => false,
-      );
+      context.go(AppRoutes.welcome);
       return;
     }
 
@@ -101,11 +98,11 @@ class _ProductsPageState extends State<ProductsPage> {
         break;
 
       case 2:
-        Navigator.pushReplacementNamed(context, AppRoutes.home);
+        context.go(AppRoutes.home);
         break;
 
       case 3:
-        Navigator.pushReplacementNamed(context, AppRoutes.notifications);
+        context.go(AppRoutes.notifications);
         break;
 
       case 1:
@@ -118,7 +115,7 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   void _openProductDetail(dynamic product) {
-    Navigator.pushNamed(context, AppRoutes.productDetail, arguments: product);
+    context.push(AppRoutes.productDetail, extra: product);
   }
 
   Widget _buildSearchBar() {
