@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../styles/style.dart';
 import '../../../routes/app_routes.dart';
@@ -33,8 +34,7 @@ class HomeContent extends StatelessWidget {
             children: [
               Text('New', style: AppStyle.title),
               TextButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, AppRoutes.products),
+                onPressed: () => context.go(AppRoutes.products),
                 child: const Text('View all'),
               ),
             ],
@@ -43,11 +43,7 @@ class HomeContent extends StatelessWidget {
           ProductSection(
             limit: 6,
             onProductTap: (product) {
-              Navigator.pushNamed(
-                context,
-                AppRoutes.productDetail,
-                arguments: product,
-              );
+              context.push(AppRoutes.productDetail, extra: product);
             },
           ),
 
