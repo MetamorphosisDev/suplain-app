@@ -2,11 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../styles/style.dart';
-import '../../utils/token_storage.dart';
-
-import '../../components/app_bar.dart';
-import '../../components/navigation_menu.dart';
-import '../../components/dashboard_skeleton.dart';
 import '../../components/skeleton_loading.dart';
 import '../../components/notifications/notification_item.dart';
 
@@ -14,6 +9,11 @@ import '../../api/services/notification_service.dart';
 
 import '../../routes/app_routes.dart';
 
+/// Notifications feed content widget.
+///
+/// Designed to be embedded inside [DashboardShell]. Does not include
+/// a [Scaffold], [AppBar], or [BottomNavigationBar] — the shell provides
+/// those. Token guard is handled at the shell level.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 
@@ -22,10 +22,6 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
-  String? token;
-
-  int selectedIndex = 3;
-
   List<dynamic> notifications = [];
   bool isLoading = true;
   String? errorMessage;
@@ -33,23 +29,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   @override
   void initState() {
     super.initState();
-    checkToken();
     loadNotifications();
-  }
-
-  Future<void> checkToken() async {
-    final savedToken = await TokenStorage.getToken();
-
-    if (!mounted) return;
-
-    if (savedToken == null || savedToken.isEmpty) {
-      context.go(AppRoutes.welcome);
-      return;
-    }
-
-    setState(() {
-      token = savedToken;
-    });
   }
 
   Future<void> loadNotifications() async {
@@ -88,28 +68,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     if (response is List) return response;
     if (response is Map) return (response['data'] ?? []) as List<dynamic>;
     return <dynamic>[];
-  }
-
-  void onNavigationTap(int index) {
-    switch (index) {
-      case 0:
-        context.go(AppRoutes.products);
-        break;
-
-      case 2:
-        context.go(AppRoutes.home);
-        break;
-
-      case 3:
-        break;
-
-      case 1:
-      case 4:
-      default:
-        break;
-    }
-
-    setState(() => selectedIndex = index);
   }
 
   Widget _buildLoading() {
@@ -204,59 +162,43 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (token == null) {
-      return const Scaffold(body: DashboardHomeSkeleton());
-    }
+    return RefreshIndicator(
+      onRefresh: _onRefresh,
+      color: AppStyle.primary,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Notifications', style: AppStyle.heading),
+            const SizedBox(height: 8),
+            Text(
+              'Stay updated with your business activity.',
+              style: AppStyle.caption,
+            ),
+            const SizedBox(height: 24),
 
-    return Scaffold(
-      backgroundColor: AppStyle.background,
-
-      appBar: const PreferredSize(
-        preferredSize: Size.fromHeight(56),
-        child: Appbar(),
-      ),
-
-      body: RefreshIndicator(
-        onRefresh: _onRefresh,
-        color: AppStyle.primary,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Notifications', style: AppStyle.heading),
-              const SizedBox(height: 8),
-              Text(
-                'Stay updated with your business activity.',
-                style: AppStyle.caption,
-              ),
-              const SizedBox(height: 24),
-
-              if (isLoading)
-                _buildLoading()
-              else if (errorMessage != null)
-                _buildError()
-              else if (notifications.isEmpty)
-                _buildEmpty()
-              else
-                ...notifications.map(
-                  (notification) => NotificationItem(
-                    notification: notification,
-                    onTap: () {
-                      final data = notification['data'];
-                      if (data is Map && data['id'] != null) {
-                        context.push(AppRoutes.productDetail, extra: data);
-                      }
-                    },
-                  ),
+            if (isLoading)
+              _buildLoading()
+            else if (errorMessage != null)
+              _buildError()
+            else if (notifications.isEmpty)
+              _buildEmpty()
+            else
+              ...notifications.map(
+                (notification) => NotificationItem(
+                  notification: notification,
+                  onTap: () {
+                    final data = notification['data'];
+                    if (data is Map && data['id'] != null) {
+                      context.push(AppRoutes.productDetail, extra: data);
+                    }
+                  },
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
-      ),
-
-      bottomNavigationBar: SafeArea(
-        child: NavigationMenu(index: selectedIndex, onTap: onNavigationTap),
       ),
     );
   }
