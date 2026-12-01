@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../styles/style.dart';
 import '../api/services/auth_service.dart';
@@ -24,7 +25,7 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 24,
       leading: showBack
           ? IconButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => context.pop(),
               icon: const Icon(Icons.arrow_back),
             )
           : null,
@@ -46,11 +47,7 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
                 color: Colors.green,
               );
 
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                AppRoutes.welcome,
-                (route) => false,
-              );
+              context.go(AppRoutes.welcome);
             },
             icon: const Icon(Icons.logout_rounded),
             tooltip: 'Logout',
