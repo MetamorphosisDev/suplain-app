@@ -1,12 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import '../components/dashboard_shell.dart';
 import '../pages/auth/welcome_page.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
-import '../pages/dashboard/home_page.dart';
-import '../pages/products/products_page.dart';
 import '../pages/products/product_detail_page.dart';
-import '../pages/notifications/notifications_page.dart';
 
 /// Centralized route path constants.
 class AppRoutes {
@@ -26,6 +24,11 @@ class AppRoutes {
 /// [initialLocation] is passed in so that the caller (main.dart) can
 /// decide whether to start at /welcome or /home based on the stored
 /// token. This mirrors the original app.dart FutureBuilder behaviour.
+///
+/// Dashboard routes (`/home`, `/products`, `/notifications`) all render
+/// [DashboardShell] with a different [DashboardShell.initialIndex], so
+/// the bottom navigation bar is mounted once and tab switches happen
+/// in place without remounting the shell.
 GoRouter buildAppRouter({required String initialLocation}) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -48,12 +51,12 @@ GoRouter buildAppRouter({required String initialLocation}) {
       GoRoute(
         path: AppRoutes.home,
         name: 'home',
-        builder: (context, state) => const HomePage(),
+        builder: (context, state) => const DashboardShell(initialIndex: 2),
       ),
       GoRoute(
         path: AppRoutes.products,
         name: 'products',
-        builder: (context, state) => const ProductsPage(),
+        builder: (context, state) => const DashboardShell(initialIndex: 0),
       ),
       GoRoute(
         path: AppRoutes.productDetail,
@@ -67,7 +70,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
       GoRoute(
         path: AppRoutes.notifications,
         name: 'notifications',
-        builder: (context, state) => const NotificationsPage(),
+        builder: (context, state) => const DashboardShell(initialIndex: 3),
       ),
     ],
   );
