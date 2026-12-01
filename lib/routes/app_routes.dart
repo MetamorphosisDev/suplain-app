@@ -6,7 +6,6 @@ import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/products/product_detail_page.dart';
 
-/// Centralized route path constants.
 class AppRoutes {
   AppRoutes._();
 
@@ -19,16 +18,6 @@ class AppRoutes {
   static const String notifications = '/notifications';
 }
 
-/// Builds a GoRouter instance.
-///
-/// [initialLocation] is passed in so that the caller (main.dart) can
-/// decide whether to start at /welcome or /home based on the stored
-/// token. This mirrors the original app.dart FutureBuilder behaviour.
-///
-/// Dashboard routes (`/home`, `/products`, `/notifications`) all render
-/// [DashboardShell] with a different [DashboardShell.initialIndex], so
-/// the bottom navigation bar is mounted once and tab switches happen
-/// in place without remounting the shell.
 GoRouter buildAppRouter({required String initialLocation}) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -61,11 +50,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
       GoRoute(
         path: AppRoutes.productDetail,
         name: 'productDetail',
-        builder: (context, state) {
-          // The full product map is passed via state.extra.
-          final product = state.extra;
-          return ProductDetailPage(product: product);
-        },
+        builder: (context, state) => ProductDetailPage(product: state.extra),
       ),
       GoRoute(
         path: AppRoutes.notifications,

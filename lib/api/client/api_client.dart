@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
@@ -20,7 +18,6 @@ class APIClient {
     ),
   )..interceptors.add(DioCacheInterceptor(options: APICache.options));
 
-  // Headers
   static Future<Map<String, String>> _headers() async {
     final token = await TokenStorage.getToken();
 
@@ -31,7 +28,6 @@ class APIClient {
     };
   }
 
-  // Handler
   static dynamic _handleResponse(Response response) {
     final body = response.data;
 
@@ -44,7 +40,6 @@ class APIClient {
     throw Exception(message ?? 'Request gagal');
   }
 
-  // GET
   static Future<dynamic> get(String endpoint) async {
     final response = await _dio.get(
       endpoint,
@@ -54,7 +49,6 @@ class APIClient {
     return _handleResponse(response);
   }
 
-  // POST
   static Future<dynamic> post(
     String endpoint,
     Map<String, dynamic> data,
@@ -68,7 +62,6 @@ class APIClient {
     return _handleResponse(response);
   }
 
-  // PUT
   static Future<dynamic> put(String endpoint, Map<String, dynamic> data) async {
     final response = await _dio.put(
       endpoint,
@@ -79,7 +72,6 @@ class APIClient {
     return _handleResponse(response);
   }
 
-  // PATCH
   static Future<dynamic> patch(
     String endpoint,
     Map<String, dynamic> data,
@@ -93,7 +85,6 @@ class APIClient {
     return _handleResponse(response);
   }
 
-  // DELETE
   static Future<dynamic> delete(String endpoint) async {
     final response = await _dio.delete(
       endpoint,
@@ -103,12 +94,10 @@ class APIClient {
     return _handleResponse(response);
   }
 
-  // Clear cache
   static Future<void> clearCache() async {
     await APICache.clear();
   }
 
-  // Token
   static Future<String?> getToken() async {
     return TokenStorage.getToken();
   }

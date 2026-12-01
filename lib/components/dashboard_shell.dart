@@ -9,13 +9,6 @@ import 'app_bar.dart';
 import 'navigation_menu.dart';
 import '_pages/home_page.dart';
 
-/// A single shared shell for the three bottom-nav tabs (Products, Home,
-/// Notifications).
-///
-/// Keeping the navigation menu, app bar, and scaffold in one place means
-/// `CurvedNavigationBar` is only ever mounted once and its `selectedIndex`
-/// is updated in place instead of being recreated on every tab switch.
-/// This is what makes the bottom nav animation smooth.
 class DashboardShell extends StatefulWidget {
   final int initialIndex;
 

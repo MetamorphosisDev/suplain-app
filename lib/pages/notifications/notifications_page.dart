@@ -9,11 +9,6 @@ import '../../api/services/notification_service.dart';
 
 import '../../routes/app_routes.dart';
 
-/// Notifications feed content widget.
-///
-/// Designed to be embedded inside [DashboardShell]. Does not include
-/// a [Scaffold], [AppBar], or [BottomNavigationBar] — the shell provides
-/// those. Token guard is handled at the shell level.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 

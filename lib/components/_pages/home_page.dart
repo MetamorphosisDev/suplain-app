@@ -7,10 +7,6 @@ import '../home_page/carousel_bar.dart';
 import '../home_page/services/product_section.dart';
 import '../home_page/business_profile_section.dart';
 
-/// Content widget for the home dashboard tab.
-///
-/// Receives callbacks from the parent shell for navigation actions
-/// so that tab switching happens in-place without remounting the shell.
 class HomeContent extends StatelessWidget {
   final VoidCallback? onViewAll;
   final void Function(dynamic product)? onProductTap;

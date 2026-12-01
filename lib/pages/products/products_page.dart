@@ -9,11 +9,6 @@ import '../../api/services/category_service.dart';
 
 import '../../routes/app_routes.dart';
 
-/// Products catalog content widget.
-///
-/// Designed to be embedded inside [DashboardShell]. Does not include
-/// a [Scaffold], [AppBar], or [BottomNavigationBar] — the shell provides
-/// those. Token guard is handled at the shell level.
 class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
 
