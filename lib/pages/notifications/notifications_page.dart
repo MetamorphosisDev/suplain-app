@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../styles/style.dart';
 import '../../utils/token_storage.dart';
@@ -42,11 +43,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     if (!mounted) return;
 
     if (savedToken == null || savedToken.isEmpty) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.welcome,
-        (route) => false,
-      );
+      context.go(AppRoutes.welcome);
       return;
     }
 
@@ -96,11 +93,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
   void onNavigationTap(int index) {
     switch (index) {
       case 0:
-        Navigator.pushReplacementNamed(context, AppRoutes.products);
+        context.go(AppRoutes.products);
         break;
 
       case 2:
-        Navigator.pushReplacementNamed(context, AppRoutes.home);
+        context.go(AppRoutes.home);
         break;
 
       case 3:
@@ -248,11 +245,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     onTap: () {
                       final data = notification['data'];
                       if (data is Map && data['id'] != null) {
-                        Navigator.pushNamed(
-                          context,
-                          AppRoutes.productDetail,
-                          arguments: data,
-                        );
+                        context.push(AppRoutes.productDetail, extra: data);
                       }
                     },
                   ),
