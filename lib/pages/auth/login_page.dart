@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../styles/style.dart';
 import '../../components/text_field.dart';
@@ -55,11 +56,7 @@ class _LoginPageState extends State<LoginPage> {
         icon: Icons.check_circle,
         color: Colors.green,
       );
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.home,
-        (route) => false,
-      );
+      context.go(AppRoutes.home);
     } catch (e) {
       if (!mounted) return;
 
@@ -165,9 +162,7 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       Text("Don't have an account?", style: AppStyle.caption),
                       TextButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, AppRoutes.register);
-                        },
+                        onPressed: () => context.push(AppRoutes.register),
                         child: const Text('Sign Up'),
                       ),
                     ],
