@@ -7,8 +7,15 @@ import '../home_page/carousel_bar.dart';
 import '../home_page/services/product_section.dart';
 import '../home_page/business_profile_section.dart';
 
+/// Content widget for the home dashboard tab.
+///
+/// Receives callbacks from the parent shell for navigation actions
+/// so that tab switching happens in-place without remounting the shell.
 class HomeContent extends StatelessWidget {
-  const HomeContent({super.key});
+  final VoidCallback? onViewAll;
+  final void Function(dynamic product)? onProductTap;
+
+  const HomeContent({super.key, this.onViewAll, this.onProductTap});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +41,7 @@ class HomeContent extends StatelessWidget {
             children: [
               Text('New', style: AppStyle.title),
               TextButton(
-                onPressed: () => context.go(AppRoutes.products),
+                onPressed: onViewAll ?? () => context.go(AppRoutes.products),
                 child: const Text('View all'),
               ),
             ],
@@ -42,9 +49,10 @@ class HomeContent extends StatelessWidget {
           const SizedBox(height: 16),
           ProductSection(
             limit: 6,
-            onProductTap: (product) {
-              context.push(AppRoutes.productDetail, extra: product);
-            },
+            onProductTap:
+                onProductTap ??
+                (product) =>
+                    context.push(AppRoutes.productDetail, extra: product),
           ),
 
           const SizedBox(height: 28),
