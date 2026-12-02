@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../styles/style.dart';
+import '../../components/skeleton_loading.dart';
+import '../../components/notifications/notification_item.dart';
+
+import '../../api/services/notification_service.dart';
+
+import '../../routes/app_routes.dart';
+
+class NotificationsPage extends StatefulWidget {
+  const NotificationsPage({super.key});
+
+  @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  List<dynamic> notifications = [];
+  bool isLoading = true;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    loadNotifications();
+  }
+
+  Future<void> loadNotifications() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final response = await NotificationService.getMyNotifications();
+
+      if (!mounted) return;
+
+      setState(() {
+        notifications = _asList(response);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        notifications = [];
+        errorMessage =
+            'Failed to load notifications. Please check your connection.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  Future<void> _onRefresh() async {
+    await loadNotifications();
+  }
+
+  List<dynamic> _asList(dynamic response) {
+    if (response is List) return response;
+    if (response is Map) return (response['data'] ?? []) as List<dynamic>;
+    return <dynamic>[];
+  }
+
+  Widget _buildLoading() {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 4,
+      itemBuilder: (context, index) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              SkeletonLoading(height: 44, width: 44, borderRadius: 22),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SkeletonLoading(height: 14, width: 160),
+                    SizedBox(height: 8),
+                    SkeletonLoading(height: 12, width: double.infinity),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildEmpty() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(
+              Icons.notifications_none_outlined,
+              size: 56,
+              color: AppStyle.textSecondary.withAlpha(120),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No notifications yet.',
+              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildError() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 56,
+              color: AppStyle.error.withAlpha(120),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              errorMessage ?? 'Failed to load notifications.',
+              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: loadNotifications,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppStyle.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+              ),
+              child: const Text('Try Again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: _onRefresh,
+      color: AppStyle.primary,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Notifications', style: AppStyle.heading),
+            const SizedBox(height: 8),
+            Text(
+              'Stay updated with your business activity.',
+              style: AppStyle.caption,
+            ),
+            const SizedBox(height: 24),
+
+            if (isLoading)
+              _buildLoading()
+            else if (errorMessage != null)
+              _buildError()
+            else if (notifications.isEmpty)
+              _buildEmpty()
+            else
+              ...notifications.map(
+                (notification) => NotificationItem(
+                  notification: notification,
+                  onTap: () {
+                    final data = notification['data'];
+                    if (data is Map && data['id'] != null) {
+                      context.push(AppRoutes.productDetail, extra: data);
+                    }
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
