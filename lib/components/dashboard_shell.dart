@@ -5,6 +5,7 @@ import '../styles/style.dart';
 import '../routes/app_routes.dart';
 import '../pages/products/products_page.dart';
 import '../pages/notifications/notifications_page.dart';
+import '../pages/profile/profile_page.dart';
 import 'app_bar.dart';
 import 'navigation_menu.dart';
 import 'home/home_content.dart';
@@ -49,9 +50,10 @@ class _DashboardShellState extends State<DashboardShell> {
         return const ProductsPage();
       case 3:
         return const NotificationsPage();
+      case 4:
+        return const ProfilePage();
       case 1:
       case 2:
-      case 4:
       default:
         return HomeContent(
           onViewAll: _switchToProducts,
@@ -62,11 +64,16 @@ class _DashboardShellState extends State<DashboardShell> {
 
   @override
   Widget build(BuildContext context) {
+    String? appBarTitle;
+    if (selectedIndex == 4) {
+      appBarTitle = 'Profile';
+    }
+
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const PreferredSize(
-        preferredSize: Size.fromHeight(56),
-        child: Appbar(logout: true),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(56),
+        child: Appbar(logout: true, title: appBarTitle),
       ),
       body: SafeArea(child: _buildTabContent(selectedIndex)),
       bottomNavigationBar: SafeArea(

@@ -17,6 +17,7 @@ class AppRoutes {
   static const String products = '/products';
   static const String productDetail = '/product-detail';
   static const String notifications = '/notifications';
+  static const String profile = '/profile';
   static const String noConnection = '/no-connection';
 }
 
@@ -63,6 +64,11 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.noConnection,
         name: 'noConnection',
         builder: (context, state) => const NoConnectionPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        name: 'profile',
+        builder: (context, state) => const DashboardShell(initialIndex: 4),
       ),
     ],
   );

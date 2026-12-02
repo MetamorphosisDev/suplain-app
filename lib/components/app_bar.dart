@@ -9,8 +9,9 @@ import '../components/toast_notification.dart';
 class Appbar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
   final bool logout;
+  final String? title;
 
-  const Appbar({super.key, this.showBack = false, this.logout = false});
+  const Appbar({super.key, this.showBack = false, this.logout = false, this.title});
 
   @override
   Size get preferredSize => const Size.fromHeight(35);
@@ -29,9 +30,9 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
               icon: const Icon(Icons.arrow_back),
             )
           : null,
-      title: showBack
-          ? null
-          : Image.asset('assets/images/imagelogo-suplain.png', height: 35),
+      title: title != null
+          ? Text(title!, style: AppStyle.title)
+          : (showBack ? null : Image.asset('assets/images/imagelogo-suplain.png', height: 35)),
       actions: [
         if (logout)
           IconButton(

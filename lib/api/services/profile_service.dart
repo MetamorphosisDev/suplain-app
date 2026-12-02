@@ -1,15 +1,21 @@
 import '../client/api_client.dart';
+import '../models/profile_model.dart';
 
 class ProfileApi {
-  static Future<dynamic> getProfile() async {
-    return APIClient.get('/profile');
+  static Future<ProfileResponse> getProfile() async {
+    final response = await APIClient.get('/profile');
+    return ProfileResponse.fromJson(response as Map<String, dynamic>);
   }
 
-  static Future<dynamic> updateProfile(Map<String, dynamic> data) async {
-    return APIClient.put('/profile', data);
+  static Future<ProfileResponse> updateProfile(
+    Map<String, dynamic> data,
+  ) async {
+    final response = await APIClient.put('/profile', data);
+    return ProfileResponse.fromJson(response as Map<String, dynamic>);
   }
 
-  static Future<dynamic> deleteProfile() async {
-    return APIClient.delete('/profile');
+  static Future<Map<String, dynamic>> deleteProfile() async {
+    final response = await APIClient.delete('/profile');
+    return response as Map<String, dynamic>;
   }
 }
