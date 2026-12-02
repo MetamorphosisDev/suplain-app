@@ -125,37 +125,32 @@ class ProductHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Text('Price', style: AppStyle.caption),
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('Price', style: AppStyle.caption),
-              const SizedBox(height: 4),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Text(
-                      priceLabel,
-                      style: AppStyle.heading.copyWith(
-                        color: AppStyle.primary,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+              Flexible(
+                child: Text(
+                  priceLabel,
+                  style: AppStyle.heading.copyWith(
+                    color: AppStyle.primary,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (unit.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6, left: 6),
+                  child: Text(
+                    '/ $unit',
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.textSecondary,
                     ),
                   ),
-                  if (unit.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6, left: 6),
-                      child: Text(
-                        '/ $unit',
-                        style: AppStyle.caption.copyWith(
-                          color: AppStyle.textSecondary,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+                ),
             ],
           ),
           const SizedBox(height: 16),

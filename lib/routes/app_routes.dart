@@ -5,6 +5,7 @@ import '../pages/auth/welcome_page.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/products/product_detail_page.dart';
+import '../pages/no_connection_page.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -16,6 +17,7 @@ class AppRoutes {
   static const String products = '/products';
   static const String productDetail = '/product-detail';
   static const String notifications = '/notifications';
+  static const String noConnection = '/no-connection';
 }
 
 GoRouter buildAppRouter({required String initialLocation}) {
@@ -56,6 +58,11 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.notifications,
         name: 'notifications',
         builder: (context, state) => const DashboardShell(initialIndex: 3),
+      ),
+      GoRoute(
+        path: AppRoutes.noConnection,
+        name: 'noConnection',
+        builder: (context, state) => const NoConnectionPage(),
       ),
     ],
   );
