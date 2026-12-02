@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../api/services/category_service.dart';
-import '../../../styles/style.dart';
-import '../../skeleton_loading.dart';
+import '../../api/services/category_service.dart';
+import '../../styles/style.dart';
+import '../skeleton_loading.dart';
 
 class CategorySection extends StatefulWidget {
   final Function(String?) onCategorySelected;

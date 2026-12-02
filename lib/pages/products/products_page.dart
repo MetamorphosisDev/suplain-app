@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../styles/style.dart';
 import '../../components/skeleton_loading.dart';
-import '../../components/home_page/services/product_section.dart';
+import '../../components/home/product_section.dart';
 
 import '../../api/services/category_service.dart';
 

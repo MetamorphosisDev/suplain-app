@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../styles/style.dart';
-import '../../../routes/app_routes.dart';
-import '../home_page/carousel_bar.dart';
-import '../home_page/services/product_section.dart';
-import '../home_page/business_profile_section.dart';
+import '../../styles/style.dart';
+import '../../routes/app_routes.dart';
+import './carousel_bar.dart';
+import './product_section.dart';
+import './business_profile_section.dart';
 
 class HomeContent extends StatelessWidget {
   final VoidCallback? onViewAll;

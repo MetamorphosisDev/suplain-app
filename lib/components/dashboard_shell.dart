@@ -7,7 +7,7 @@ import '../pages/products/products_page.dart';
 import '../pages/notifications/notifications_page.dart';
 import 'app_bar.dart';
 import 'navigation_menu.dart';
-import '_pages/home_page.dart';
+import 'home/home_content.dart';
 
 class DashboardShell extends StatefulWidget {
   final int initialIndex;
