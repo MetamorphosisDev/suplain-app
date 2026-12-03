@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../styles/style.dart';
 import '../routes/app_routes.dart';
+import '../pages/orders/order_page.dart';
 import '../pages/products/products_page.dart';
 import '../pages/notifications/notifications_page.dart';
 import '../pages/profile/profile_page.dart';
@@ -48,11 +49,12 @@ class _DashboardShellState extends State<DashboardShell> {
     switch (index) {
       case 0:
         return const ProductsPage();
+      case 1:
+        return const OrderPage();
       case 3:
         return const NotificationsPage();
       case 4:
         return const ProfilePage();
-      case 1:
       case 2:
       default:
         return HomeContent(
@@ -65,8 +67,13 @@ class _DashboardShellState extends State<DashboardShell> {
   @override
   Widget build(BuildContext context) {
     String? appBarTitle;
-    if (selectedIndex == 4) {
-      appBarTitle = 'Profile';
+    switch (selectedIndex) {
+      case 1:
+        appBarTitle = 'Pesanan';
+        break;
+      case 4:
+        appBarTitle = 'Profile';
+        break;
     }
 
     return Scaffold(
