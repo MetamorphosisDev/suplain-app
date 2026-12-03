@@ -694,13 +694,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
   Widget _buildOrderInfoCard(String statusLabel, Color statusColor) {
     final orderNumber = order!['order_number'] ?? order!['id'] ?? '-';
-    final orderDate = order!['created_at'] ?? order!['order_date'];
+    final orderDate = order!['created_at'] ?? order!['ordered_at'] ?? order!['order_date'];
     final notes = order!['notes']?.toString() ?? '';
     final totalPrice = order!['total_price'] ?? order!['total'] ?? 0;
 
-    // Owner/Supplier info
-    final ownerName = order!['owner']?['business_name'] ?? order!['owner']?['name'] ?? '-';
-    final supplierName = order!['supplier']?['business_name'] ?? order!['supplier']?['name'] ?? '-';
+    // Owner/Supplier info - backend returns buyer_id/supplier_id UUIDs
+    // May include nested buyer/supplier objects with business_name in some responses
+    final ownerName = order!['buyer']?['business_name'] ?? order!['buyer']?['name'] ?? order!['buyer_id']?.toString() ?? '-';
+    final supplierName = order!['supplier']?['business_name'] ?? order!['supplier']?['name'] ?? order!['supplier_id']?.toString() ?? '-';
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -893,7 +894,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
     final changedAt = history['changed_at'] ?? history['created_at'];
-    final changedBy = history['changed_by']?['name'] ?? history['changed_by'] ?? 'System';
+    // Backend returns changed_by as UUID string, not object
+    final changedBy = history['changed_by']?.toString() ?? 'System';
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

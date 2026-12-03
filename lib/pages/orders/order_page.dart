@@ -125,11 +125,15 @@ class _OrderPageState extends State<OrderPage> {
 
   Widget _buildOrderCard(dynamic order) {
     final orderNumber = order['order_number'] ?? order['id'] ?? '-';
-    final supplierName = order['supplier']?['business_name'] ?? order['supplier_name'] ?? order['owner']?['business_name'] ?? '-';
     final totalPrice = order['total_price'] ?? order['total'] ?? 0;
     final status = order['status']?.toString() ?? 'pending';
-    final orderDate = order['created_at'] ?? order['order_date'];
+    final orderDate = order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
     final isOwner = RoleService.isOwner(currentUserRole);
+
+    // Backend returns buyer_id/supplier_id UUIDs; may include nested objects
+    final supplierName = order['supplier']?['business_name'] ?? order['supplier']?['name'] ?? order['supplier_id']?.toString() ?? '-';
+    final ownerName = order['buyer']?['business_name'] ?? order['buyer']?['name'] ?? order['buyer_id']?.toString() ?? '-';
+    final displayName = isOwner ? supplierName : ownerName;
 
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
@@ -186,7 +190,7 @@ class _OrderPageState extends State<OrderPage> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      supplierName.toString(),
+                      displayName.toString(),
                       style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
