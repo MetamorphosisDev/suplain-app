@@ -8,7 +8,7 @@ class APICache {
 
   static final CacheOptions options = CacheOptions(
     store: _store,
-    policy: CachePolicy.forceCache,
+    policy: CachePolicy.request,
     maxStale: const Duration(minutes: 3),
     hitCacheOnNetworkFailure: true,
   );

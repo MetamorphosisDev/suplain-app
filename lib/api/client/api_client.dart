@@ -40,6 +40,19 @@ class APIClient {
     }
 
     final message = body is Map ? body['message'] : null;
+    final errors = body is Map ? body['error'] : null;
+
+    if (errors is Map) {
+      final messages = errors.values
+          .whereType<List>()
+          .expand((value) => value)
+          .whereType<String>()
+          .toList();
+
+      if (messages.isNotEmpty) {
+        throw Exception(messages.join('\n'));
+      }
+    }
 
     throw Exception(message ?? 'Request gagal');
   }
