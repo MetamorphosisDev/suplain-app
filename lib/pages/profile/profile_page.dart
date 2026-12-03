@@ -15,6 +15,7 @@ import '../../api/services/profile_service.dart';
 import '../../api/services/auth_service.dart';
 import '../../api/services/business_service.dart';
 import '../../routes/app_routes.dart';
+import '../../api/client/api_client.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -28,23 +29,11 @@ class _ProfilePageState extends State<ProfilePage> {
   bool isEditing = false;
   bool isSaving = false;
   bool isDeleting = false;
+
   String? errorMessage;
   String? businessName;
 
-  String? _profileName;
-  String? _profileEmail;
-  String? _profilePhone;
-  String? _profileBirthDate;
-  String? _profileRole;
-  String? _profileAddress;
-  String? _profileVillage;
-  String? _profileDistrict;
-  String? _profileCity;
-  String? _profileProvince;
-  String? _profilePostalCode;
-  bool? _profileIsActive;
-  DateTime? _profileCreatedAt;
-  DateTime? _profileUpdatedAt;
+  Map<String, dynamic>? profile;
 
   @override
   void initState() {
@@ -53,6 +42,7 @@ class _ProfilePageState extends State<ProfilePage> {
     _loadBusinessName();
   }
 
+  // GET PROFILE
   Future<void> _loadProfile() async {
     setState(() {
       isLoading = true;
@@ -60,34 +50,23 @@ class _ProfilePageState extends State<ProfilePage> {
     });
 
     try {
+      await APIClient.clearCache();
       final response = await ProfileApi.getProfile();
+
       if (!mounted) return;
 
-      if (response.success && response.data != null) {
-        final profile = response.data!;
+      if (response['success'] == true && response['data'] != null) {
         setState(() {
-          _profileName = profile.name;
-          _profileEmail = profile.email;
-          _profilePhone = profile.phone;
-          _profileBirthDate = profile.birthDate;
-          _profileRole = profile.role;
-          _profileAddress = profile.address;
-          _profileVillage = profile.village;
-          _profileDistrict = profile.district;
-          _profileCity = profile.city;
-          _profileProvince = profile.province;
-          _profilePostalCode = profile.postalCode;
-          _profileIsActive = profile.isActive;
-          _profileCreatedAt = profile.createdAt;
-          _profileUpdatedAt = profile.updatedAt;
+          profile = Map<String, dynamic>.from(response['data']);
         });
       } else {
         setState(() {
-          errorMessage = response.message;
+          errorMessage = response['message'] ?? 'Failed to load profile';
         });
       }
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         errorMessage = e.toString().replaceFirst('Exception: ', '');
       });
@@ -98,13 +77,18 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  // GET BUSINESS NAME
   Future<void> _loadBusinessName() async {
     try {
       final response = await ApiBusiness.getBusinessProfileInHome();
+
       if (!mounted) return;
 
-      if (response is Map && response['success'] == true && response['data'] != null) {
+      if (response is Map &&
+          response['success'] == true &&
+          response['data'] != null) {
         final data = response['data'];
+
         if (data is Map && data['business_name'] != null) {
           setState(() {
             businessName = data['business_name'] as String;
@@ -112,30 +96,22 @@ class _ProfilePageState extends State<ProfilePage> {
         }
       }
     } catch (_) {
-      // Business profile may not exist for all users
+      // Business profile may not exist for all users.
     }
   }
 
+  // PUT PROFILE
   Future<void> _saveProfile(Map<String, dynamic> data) async {
     setState(() => isSaving = true);
 
     try {
       final response = await ProfileApi.updateProfile(data);
+
       if (!mounted) return;
 
-      if (response.success && response.data != null) {
-        final profile = response.data!;
+      if (response['success'] == true && response['data'] != null) {
         setState(() {
-          _profileName = profile.name;
-          _profileEmail = profile.email;
-          _profilePhone = profile.phone;
-          _profileBirthDate = profile.birthDate;
-          _profileAddress = profile.address;
-          _profileVillage = profile.village;
-          _profileDistrict = profile.district;
-          _profileCity = profile.city;
-          _profileProvince = profile.province;
-          _profilePostalCode = profile.postalCode;
+          profile = Map<String, dynamic>.from(response['data']);
           isEditing = false;
         });
 
@@ -146,14 +122,19 @@ class _ProfilePageState extends State<ProfilePage> {
           color: Colors.green,
         );
       } else {
-        _handleValidationError(response.message);
+        _handleValidationError(
+          response['message'] ?? 'Failed to update profile',
+        );
       }
     } catch (e) {
       if (!mounted) return;
+
       final errorMsg = e.toString().replaceFirst('Exception: ', '');
+
       if (errorMsg.contains('400') || errorMsg.contains('Validasi gagal')) {
         _handleValidationError(errorMsg);
-      } else if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
+      } else if (errorMsg.contains('401') ||
+          errorMsg.contains('Unauthorized')) {
         _handleUnauthorized();
       } else {
         CustomToast.show(
@@ -164,7 +145,9 @@ class _ProfilePageState extends State<ProfilePage> {
         );
       }
     } finally {
-      if (mounted) setState(() => isSaving = false);
+      if (mounted) {
+        setState(() => isSaving = false);
+      }
     }
   }
 
@@ -184,16 +167,21 @@ class _ProfilePageState extends State<ProfilePage> {
       icon: Icons.warning,
       color: Colors.orange,
     );
+
     AuthService.logout();
-    if (mounted) context.go(AppRoutes.welcome);
+
+    if (mounted) {
+      context.go(AppRoutes.welcome);
+    }
   }
 
+  // DELETE PROFILE
   Future<void> _deleteProfile() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => ProfileDeleteDialog(
-        userName: _profileName ?? 'Unknown',
-        userEmail: _profileEmail ?? 'Unknown',
+        userName: profile?['name'] ?? 'Unknown',
+        userEmail: profile?['email'] ?? 'Unknown',
         onConfirm: () => Navigator.of(context).pop(true),
         onCancel: () => Navigator.of(context).pop(false),
       ),
@@ -205,12 +193,14 @@ class _ProfilePageState extends State<ProfilePage> {
 
     try {
       final response = await ProfileApi.deleteProfile();
+
       if (!mounted) return;
 
       if (response['success'] == true) {
         await AuthService.logout();
 
         if (!mounted) return;
+
         CustomToast.show(
           context,
           message: 'Account deleted successfully',
@@ -229,10 +219,14 @@ class _ProfilePageState extends State<ProfilePage> {
       }
     } catch (e) {
       if (!mounted) return;
+
       final errorMsg = e.toString().replaceFirst('Exception: ', '');
+
       if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
         _handleUnauthorized();
-      } else if (errorMsg.contains('orders') || errorMsg.contains('products') || errorMsg.contains('RESTRICT')) {
+      } else if (errorMsg.contains('orders') ||
+          errorMsg.contains('products') ||
+          errorMsg.contains('RESTRICT')) {
         CustomToast.show(
           context,
           message: 'Cannot delete account: you have active orders or products',
@@ -248,10 +242,13 @@ class _ProfilePageState extends State<ProfilePage> {
         );
       }
     } finally {
-      if (mounted) setState(() => isDeleting = false);
+      if (mounted) {
+        setState(() => isDeleting = false);
+      }
     }
   }
 
+  // REFRESH
   Future<void> _onRefresh() async {
     await _loadProfile();
     await _loadBusinessName();
@@ -267,8 +264,13 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildBody() {
-    if (isLoading) return const ProfileLoading();
-    if (errorMessage != null) return ProfileError(message: errorMessage!, onRetry: _loadProfile);
+    if (isLoading) {
+      return const ProfileLoading();
+    }
+
+    if (errorMessage != null) {
+      return ProfileError(message: errorMessage!, onRetry: _loadProfile);
+    }
 
     if (isEditing) {
       return _buildEditForm();
@@ -277,6 +279,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return _buildProfileView();
   }
 
+  // PROFILE VIEW
   Widget _buildProfileView() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
@@ -285,11 +288,12 @@ class _ProfilePageState extends State<ProfilePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProfileHeader(
-            name: _profileName ?? 'Unknown',
-            email: _profileEmail ?? 'Unknown',
-            role: _profileRole ?? 'owner',
+            name: profile?['name'] ?? 'Unknown',
+            email: profile?['email'] ?? 'Unknown',
+            role: profile?['role'] ?? 'owner',
             businessName: businessName,
           ),
+
           const SizedBox(height: 24),
 
           SizedBox(
@@ -314,6 +318,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
           ),
+
           const SizedBox(height: 24),
 
           ProfileSection(
@@ -322,28 +327,31 @@ class _ProfilePageState extends State<ProfilePage> {
               ProfileInfoTile(
                 icon: Icons.person_outline,
                 label: 'Full Name',
-                value: _profileName,
+                value: profile?['name'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.email_outlined,
                 label: 'Email',
-                value: _profileEmail,
+                value: profile?['email'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.phone_outlined,
                 label: 'Phone Number',
-                value: _profilePhone,
+                value: profile?['phone'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.cake_outlined,
                 label: 'Birth Date',
-                value: _profileBirthDate != null ? _formatDate(_profileBirthDate!) : null,
+                value: profile?['birth_date'] != null
+                    ? _formatDate(profile!['birth_date'])
+                    : null,
               ),
             ],
           ),
+
           const SizedBox(height: 24),
 
           ProfileSection(
@@ -352,40 +360,41 @@ class _ProfilePageState extends State<ProfilePage> {
               ProfileInfoTile(
                 icon: Icons.home_outlined,
                 label: 'Address',
-                value: _profileAddress,
+                value: profile?['address'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.location_city_outlined,
                 label: 'Village/Kelurahan',
-                value: _profileVillage,
+                value: profile?['village'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.map_outlined,
                 label: 'District/Kecamatan',
-                value: _profileDistrict,
+                value: profile?['district'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.location_on_outlined,
                 label: 'City',
-                value: _profileCity,
+                value: profile?['city'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.landscape_outlined,
                 label: 'Province',
-                value: _profileProvince,
+                value: profile?['province'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.markunread_mailbox_outlined,
                 label: 'Postal Code',
-                value: _profilePostalCode,
+                value: profile?['postal_code'],
               ),
             ],
           ),
+
           const SizedBox(height: 24),
 
           ProfileSection(
@@ -394,63 +403,67 @@ class _ProfilePageState extends State<ProfilePage> {
               ProfileInfoTile(
                 icon: Icons.badge_outlined,
                 label: 'Role',
-                value: _profileRole != null ? (_profileRole! == 'owner' ? 'Owner' : 'Supplier') : null,
+                value: profile?['role'] != null
+                    ? (profile!['role'] == 'owner' ? 'Owner' : 'Supplier')
+                    : null,
                 emptyText: 'Unknown',
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.toggle_on_outlined,
                 label: 'Account Status',
-                value: _profileIsActive == true ? 'Active' : 'Inactive',
+                value: profile?['is_active'] == true ? 'Active' : 'Inactive',
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.calendar_today_outlined,
                 label: 'Joined',
-                value: _profileCreatedAt != null ? _formatDateTime(_profileCreatedAt!) : null,
+                value: _formatDateTime(profile?['created_at']),
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.update_outlined,
                 label: 'Last Updated',
-                value: _profileUpdatedAt != null ? _formatDateTime(_profileUpdatedAt!) : null,
+                value: _formatDateTime(profile?['updated_at']),
               ),
             ],
           ),
+
           const SizedBox(height: 32),
 
           ProfileActionButton(
             label: 'Logout',
-            onPressed: () => _logout(),
+            onPressed: _logout,
             isPrimary: false,
             icon: Icons.logout_rounded,
           ),
+
           const SizedBox(height: 12),
-          ProfileDeleteButton(
-            onPressed: _deleteProfile,
-            isLoading: isDeleting,
-          ),
+
+          ProfileDeleteButton(onPressed: _deleteProfile, isLoading: isDeleting),
+
           const SizedBox(height: 24),
         ],
       ),
     );
   }
 
+  // EDIT FORM
   Widget _buildEditForm() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       physics: const AlwaysScrollableScrollPhysics(),
       child: ProfileEditForm(
-        initialName: _profileName ?? '',
-        initialEmail: _profileEmail ?? '',
-        initialPhone: _profilePhone,
-        initialBirthDate: _profileBirthDate,
-        initialAddress: _profileAddress,
-        initialVillage: _profileVillage,
-        initialDistrict: _profileDistrict,
-        initialCity: _profileCity,
-        initialProvince: _profileProvince,
-        initialPostalCode: _profilePostalCode,
+        initialName: profile?['name'] ?? '',
+        initialEmail: profile?['email'] ?? '',
+        initialPhone: profile?['phone'],
+        initialBirthDate: profile?['birth_date'],
+        initialAddress: profile?['address'],
+        initialVillage: profile?['village'],
+        initialDistrict: profile?['district'],
+        initialCity: profile?['city'],
+        initialProvince: profile?['province'],
+        initialPostalCode: profile?['postal_code'],
         onCancel: () => setState(() => isEditing = false),
         onSave: _saveProfile,
         isLoading: isSaving,
@@ -458,28 +471,48 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  // LOGOUT
   Future<void> _logout() async {
     await AuthService.logout();
+
     if (!mounted) return;
+
     CustomToast.show(
       context,
       message: 'Logout successful.',
       icon: Icons.check_circle,
       color: Colors.green,
     );
+
     context.go(AppRoutes.welcome);
   }
 
+  // DATE FORMAT
   String _formatDate(String dateStr) {
     try {
       final date = DateTime.parse(dateStr);
-      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+
+      return '${date.day.toString().padLeft(2, '0')}/'
+          '${date.month.toString().padLeft(2, '0')}/'
+          '${date.year}';
     } catch (_) {
       return dateStr;
     }
   }
 
-  String _formatDateTime(DateTime dateTime) {
-    return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
+  String? _formatDateTime(dynamic value) {
+    if (value == null) return null;
+
+    try {
+      final date = DateTime.parse(value.toString());
+
+      return '${date.day.toString().padLeft(2, '0')}/'
+          '${date.month.toString().padLeft(2, '0')}/'
+          '${date.year} '
+          '${date.hour.toString().padLeft(2, '0')}:'
+          '${date.minute.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return value.toString();
+    }
   }
 }
