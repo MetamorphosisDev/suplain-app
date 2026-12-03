@@ -49,6 +49,7 @@ dependencies:
   dio: ^5.11.1
   dio_cache_interceptor: ^4.1.0
   image_picker: ^1.2.4
+  jwt_decoder: ^2.0.1
 
 dev_dependencies:
   flutter_test:
