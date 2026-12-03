@@ -7,6 +7,7 @@ class BottomActionBar extends StatelessWidget {
   final String quantityDisplay;
   final String unit;
   final bool isInStock;
+  final bool isLoading;
   final VoidCallback onOrder;
 
   const BottomActionBar({
@@ -16,10 +17,13 @@ class BottomActionBar extends StatelessWidget {
     required this.unit,
     required this.isInStock,
     required this.onOrder,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool canOrder = isInStock && !isLoading;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -57,7 +61,7 @@ class BottomActionBar extends StatelessWidget {
             width: 140,
             height: 48,
             child: ElevatedButton(
-              onPressed: isInStock ? onOrder : null,
+              onPressed: canOrder ? onOrder : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppStyle.primary,
                 disabledBackgroundColor: AppStyle.primary.withAlpha(100),
@@ -67,13 +71,22 @@ class BottomActionBar extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: Text(
-                isInStock ? 'Order now' : 'Out of stock',
-                style: AppStyle.body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppStyle.background,
-                ),
-              ),
+              child: isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Text(
+                      isInStock ? 'Pesan Sekarang' : 'Stok Habis',
+                      style: AppStyle.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppStyle.background,
+                      ),
+                    ),
             ),
           ),
         ],

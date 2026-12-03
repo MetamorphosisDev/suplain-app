@@ -4,6 +4,8 @@ import '../components/dashboard_shell.dart';
 import '../pages/auth/welcome_page.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
+import '../pages/orders/order_detail_page.dart';
+import '../pages/orders/order_page.dart';
 import '../pages/products/product_detail_page.dart';
 import '../pages/no_connection_page.dart';
 
@@ -16,6 +18,8 @@ class AppRoutes {
   static const String home = '/home';
   static const String products = '/products';
   static const String productDetail = '/product-detail';
+  static const String orders = '/orders';
+  static const String orderDetail = '/orders/:id';
   static const String notifications = '/notifications';
   static const String profile = '/profile';
   static const String noConnection = '/no-connection';
@@ -54,6 +58,17 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.productDetail,
         name: 'productDetail',
         builder: (context, state) => ProductDetailPage(product: state.extra),
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        name: 'orders',
+        builder: (context, state) => const DashboardShell(initialIndex: 1),
+      ),
+      GoRoute(
+        path: AppRoutes.orderDetail,
+        name: 'orderDetail',
+        builder: (context, state) =>
+            OrderDetailPage(orderId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.notifications,
