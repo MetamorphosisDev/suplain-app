@@ -56,7 +56,7 @@ void main() {
     expect(find.text('Kirim cepat ya'), findsOneWidget);
     expect(find.text('Rp 75.000'), findsWidgets);
     expect(find.text('Beras Premium'), findsOneWidget);
-    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('1 · 5 total'), findsOneWidget);
   });
 
   testWidgets('Order Detail renders numeric-string values without crashing', (
