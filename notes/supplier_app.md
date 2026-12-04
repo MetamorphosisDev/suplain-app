@@ -1,0 +1,388 @@
+# Suplain Supplier Application Development Report
+
+## Initial Project Audit (Phase 0)
+
+### Repository Structure
+
+```
+suplain_application/
+├── lib/
+│   ├── api/
+│   │   ├── client/api_client.dart
+│   │   └── services/
+│   │       ├── auth_service.dart
+│   │       ├── business_service.dart
+│   │       ├── category_service.dart
+│   │       ├── notification_service.dart
+│   │       ├── order_service.dart
+│   │       ├── product_service.dart
+│   │       ├── product_stock_movement_service.dart
+│   │       ├── product_units_service.dart
+│   │       ├── profile_service.dart
+│   │       └── role_service.dart
+│   ├── components/
+│   │   ├── home/
+│   │   │   ├── home_content.dart
+│   │   │   ├── carousel_bar.dart
+│   │   │   ├── product_section.dart
+│   │   │   ├── category_section.dart
+│   │   │   └── business_profile_section.dart
+│   │   ├── products/
+│   │   │   ├── product_card.dart
+│   │   │   └── product_card_skeleton.dart
+│   │   ├── notifications/
+│   │   │   └── notification_item.dart
+│   │   ├── orders/
+│   │   ├── profile/
+│   │   ├── app_bar.dart
+│   │   ├── app_button.dart
+│   │   ├── app_card.dart
+│   │   ├── app_text_field.dart
+│   │   ├── avatar.dart
+│   │   ├── dashboard_shell.dart
+│   │   ├── dashboard_skeleton.dart
+│   │   ├── index.dart
+│   │   ├── navigation_menu.dart
+│   │   ├── section_widgets.dart
+│   │   ├── skeleton_loading.dart
+│   │   ├── state_views.dart
+│   │   ├── status_badge.dart
+│   │   ├── text_field.dart
+│   │   └── toast_notification.dart
+│   ├── pages/
+│   │   ├── auth/
+│   │   │   ├── login_page.dart
+│   │   │   ├── register_page.dart
+│   │   │   └── welcome_page.dart
+│   │   ├── dashboard/
+│   │   │   └── home_page.dart
+│   │   ├── products/
+│   │   │   ├── products_page.dart
+│   │   │   └── product_detail_page.dart
+│   │   ├── orders/
+│   │   │   ├── order_page.dart
+│   │   │   └── order_detail_page.dart
+│   │   ├── profile/
+│   │   │   └── profile_page.dart
+│   │   ├── notifications/
+│   │   │   └── notifications_page.dart
+│   │   └── no_connection_page.dart
+│   ├── routes/
+│   │   └── app_routes.dart
+│   ├── styles/
+│   │   └── style.dart
+│   ├── utils/
+│   │   ├── api_helpers.dart
+│   │   ├── connection_handler.dart
+│   │   ├── formatter_number.dart
+│   │   └── token_storage.dart
+│   ├── app.dart
+│   └── main.dart
+```
+
+### Existing Shared Components
+
+| Component | Purpose | Status |
+|-----------|---------|--------|
+| Appbar | App bar with logout | Shared |
+| NavigationMenu | Curved bottom nav (5 tabs) | Shared |
+| DashboardShell | Main shell with tab switching | Shared |
+| ProductCard | Product display card | Owner-oriented |
+| ProductSection | Product grid with filtering | Owner-oriented |
+| NotificationItem | Notification list item | Shared |
+| OrderCard | Order display in list | Role-aware |
+| Profile components | Profile view/edit | Owner-oriented |
+| SkeletonLoading | Loading placeholders | Shared |
+| StateViews | Empty/Error/Loading states | Shared |
+| StatusBadge | Status display | Shared |
+| SectionWidgets | Section headers, dividers | Shared |
+
+### Backend API Endpoints for Supplier
+
+#### Product Management (Supplier Only)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/products/my` | GET | Get all own products (including unavailable) |
+| `/api/products/:code` | GET | Get product detail (supplier) |
+| `/api/products` | POST | Create product (multipart, image upload) |
+| `/api/products/:code` | PUT | Update product (multipart, image upload) |
+| `/api/products/:code/stock` | PATCH | Update stock only |
+| `/api/products/:code` | DELETE | Deactivate product (soft delete) |
+
+#### Order Management (Supplier)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/orders` | GET | Get orders for authenticated supplier |
+| `/api/orders/:id` | GET | Get order detail |
+| `/api/orders/:id/status` | PATCH | Update status (confirmed/rejected/completed) |
+
+#### Business Profile (Supplier)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/business-profile/home` | GET | Get business profiles for homepage |
+| `/api/business-profile` | GET | Get all business profiles |
+| `/api/business-profile/:id` | GET | Get business profile by ID |
+| `/api/business-profile` | POST | Create business profile (multipart, 2 images) |
+| `/api/business-profile/:id` | PUT | Update business profile (multipart, 2 images) |
+| `/api/business-profile/:id` | DELETE | Deactivate business profile |
+
+#### Stock Movements (Supplier)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/product/stock-movements` | GET | Get all stock movements for supplier's products |
+| `/api/product/stock-movements/:productCode` | GET | Get stock movements for specific product |
+
+#### Notifications (Both Roles)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/notifications` | GET | Get all notifications for user |
+| `/api/notifications/:id` | GET | Get single notification |
+
+#### Profile (Both Roles)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/profile` | GET | Get personal profile |
+| `/api/profile` | PUT | Update personal profile |
+
+### Current State Analysis
+
+**What works for Owner:**
+- Product browsing (catalog, categories, search)
+- Product detail view
+- Order creation and management
+- Order detail with items
+- Profile view/edit
+- Notifications list
+- Home dashboard with carousel, products, business profiles
+
+**What's missing for Supplier:**
+- Supplier-specific dashboard (different metrics, quick actions)
+- Product management (create, edit, delete, stock update)
+- Product image upload
+- Supplier order management (confirm, reject, complete)
+- Business profile management (separate from personal profile)
+- Stock movement history
+- Supplier-specific navigation
+
+**Shared but needs role adaptation:**
+- Navigation menu (same 5 tabs, different semantics for supplier)
+- DashboardShell (needs role-aware content)
+- Order page (already role-aware but supplier actions missing)
+- Profile page (needs business profile section for supplier)
+
+### Git Status
+- Current branch: `feat/order-pages`
+- Clean working tree after design system commits
+- Recent commits:
+  - `53c840c` - docs: update audit report with design system completion
+  - `07aeb5c` - fix: order detail page - add product images and supplier lookup
+  - `652646e` - feat: add design system tokens and shared UI components
+
+### Test Baseline
+- `flutter analyze`: No issues
+- `flutter test`: 46 tests passing
+
+---
+
+## Phase 1 — Supplier Architecture & Navigation (feat/supplier-foundation)
+
+**Branch:** `feat/supplier-foundation`
+**Planned Commit:** `feat(supplier): establish supplier application foundation`
+
+### Tasks
+1. [ ] Create Supplier navigation structure
+2. [ ] Make DashboardShell role-aware
+3. [ ] Create Supplier home dashboard page
+4. [ ] Update routing for Supplier-specific pages
+5. [ ] Ensure role-based content in shared components
+
+---
+
+## Phase 2 — Supplier Dashboard (feat/supplier-dashboard)
+
+**Branch:** `feat/supplier-dashboard`
+**Planned Commit:** `feat(supplier): implement supplier dashboard`
+
+### Tasks
+1. [ ] Supplier greeting with business identity
+2. [ ] Operational overview (active products, pending orders, stock alerts)
+3. [ ] Quick actions (Add Product, Manage Products, View Orders, Inventory)
+4. [ ] Product overview (supplier's products)
+5. [ ] Incoming order overview
+6. [ ] Loading, empty, error states
+
+---
+
+## Phase 3 — Product Management (feat/supplier-products)
+
+**Branch:** `feat/supplier-products`
+**Planned Commit:** `feat(supplier): add product management`
+
+### Tasks
+1. [ ] Supplier product catalogue (GET /api/products/my)
+2. [ ] Search and filtering
+3. [ ] Product detail view
+4. [ ] Create product page with form
+5. [ ] Edit product page
+6. [ ] Delete/deactivate product
+7. [ ] Form validation
+8. [ ] Product availability toggle
+9. [ ] Refresh behavior
+
+---
+
+## Phase 4 — Product Image Uploads (feat/supplier-product-images)
+
+**Branch:** `feat/supplier-product-images`
+**Planned Commit:** `feat(supplier): support product image uploads`
+
+### Tasks
+1. [ ] Image picker integration
+2. [ ] Image preview
+3. [ ] Image validation (format, size)
+4. [ ] Multipart upload to `/api/products` and `/api/products/:code`
+5. [ ] Edit image replacement
+6. [ ] Error handling
+
+---
+
+## Phase 5 — Inventory Management (feat/supplier-inventory)
+
+**Branch:** `feat/supplier-inventory`
+**Planned Commit:** `feat(supplier): implement inventory management`
+
+### Tasks
+1. [ ] Stock overview
+2. [ ] Stock update (PATCH /api/products/:code/stock)
+3. [ ] Stock movement history (GET /api/product/stock-movements)
+4. [ ] Low stock indication
+5. [ ] Validation
+
+---
+
+## Phase 6 — Incoming Orders (feat/supplier-orders)
+
+**Branch:** `feat/supplier-orders`
+**Planned Commit:** `feat(supplier): implement incoming order management`
+
+### Tasks
+1. [ ] Supplier order list (GET /api/orders - role-based)
+2. [ ] Order filters (status-based)
+3. [ ] Order detail with items (GET /api/orders/:id + /items)
+4. [ ] Owner information display
+5. [ ] Product images in order items
+6. [ ] Price summary
+7. [ ] Status display with badges
+
+---
+
+## Phase 7 — Order Actions (feat/supplier-order-actions)
+
+**Branch:** `feat/supplier-order-actions`
+**Planned Commit:** `feat(supplier): add order confirmation and rejection`
+
+### Tasks
+1. [ ] Confirm order (PATCH /api/orders/:id/status with "confirmed")
+2. [ ] Reject order (PATCH /api/orders/:id/status with "rejected")
+3. [ ] Complete order (PATCH /api/orders/:id/status with "completed")
+4. [ ] Status transition validation
+5. [ ] Duplicate submission prevention
+6. [ ] Refresh after mutation
+7. [ ] Error handling
+
+---
+
+## Phase 8 — Supplier Profile (feat/supplier-profile)
+
+**Branch:** `feat/supplier-profile`
+**Planned Commit:** `feat(supplier): separate personal and business profiles`
+
+### Tasks
+1. [ ] Personal information section (GET/PUT /api/profile)
+2. [ ] Business information section (GET/POST/PUT /api/business-profile)
+3. [ ] Separate editing flows
+4. [ ] Image upload for business logo/image
+5. [ ] Validation
+6. [ ] Save feedback
+7. [ ] Correct data relationships (user_id vs business_profile.id)
+
+---
+
+## Phase 9 — Supplier Notifications (feat/supplier-notifications)
+
+**Branch:** `feat/supplier-notifications`
+**Planned Commit:** `feat(supplier): improve notification experience`
+
+### Tasks
+1. [ ] Notification list (GET /api/notifications)
+2. [ ] Read/unread states (local tracking)
+3. [ ] Mark as read (local)
+4. [ ] Navigation to related order
+5. [ ] Refresh, loading, empty, error states
+6. [ ] Type-based icons and colors
+
+---
+
+## Phase 10 — Complete QA (feat/supplier-qa)
+
+**Branch:** `feat/supplier-qa`
+**Planned Commit:** `test(supplier): add supplier workflow regression coverage`
+
+### Tasks
+1. [ ] Analyzer clean
+2. [ ] Formatting
+3. [ ] Unit tests
+4. [ ] Widget tests
+5. [ ] Integration tests
+6. [ ] Build verification
+7. [ ] Responsive testing
+8. [ ] Regression testing (Owner still works)
+9. [ ] Final Git review
+10. [ ] Documentation completion
+
+---
+
+## Deferred Work (Payment)
+- Payment implementation explicitly deferred per requirements
+- Payment documentation reviewed for dependency understanding only
+- No payment screens, workflows, or integrations to be implemented
+
+---
+
+## Known Limitations (from Backend)
+
+1. **No pagination** on any list endpoint - client-side handling required
+2. **No filtering/sorting** on catalog endpoints - client-side required
+3. **No "get my business profile" endpoint** - must use GET /api/business-profile/:id with business profile ID (not user ID)
+4. **No mark-as-read for notifications** - local tracking only
+5. **Single product detail requires auth** - Owner cannot view without login
+6. **No stock movement creation endpoint** - only auto-generated
+7. **Banking info exposed in business profile** - must mask in UI
+8. **No product search endpoint** - must fetch all and filter client-side
+
+---
+
+## Git Branch Strategy
+
+Each phase creates a feature branch from the previous phase's completed branch:
+- `feat/supplier-foundation` → base for all supplier work
+- `feat/supplier-dashboard` → from supplier-foundation
+- `feat/supplier-products` → from supplier-dashboard
+- `feat/supplier-product-images` → from supplier-products
+- `feat/supplier-inventory` → from supplier-product-images
+- `feat/supplier-orders` → from supplier-inventory
+- `feat/supplier-order-actions` → from supplier-orders
+- `feat/supplier-profile` → from supplier-order-actions
+- `feat/supplier-notifications` → from supplier-profile
+- `feat/supplier-qa` → from supplier-notifications
+
+**Final accumulated implementation** will be on `feat/supplier-qa` branch.
+
+---
+
+## Next Steps
+
+1. Create `feat/supplier-foundation` branch
+2. Implement role-aware DashboardShell and navigation
+3. Create Supplier home dashboard page
+4. Commit with `feat(supplier): establish supplier application foundation`
