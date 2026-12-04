@@ -319,6 +319,26 @@ Git status: Clean working tree (on feat/order-pages branch)
    - 16 tests for api_helpers (parsers, formatters, status labels, roles, map helpers)
    - All 46 tests passing
 
+6. **Implemented shared UI components** (`lib/components/`)
+   - `app_card.dart` - AppCard, AppCardElevated, AppCardOutlined, AppCardAccented
+   - `app_button.dart` - AppButton + AppButtonBuilder with variants (primary, secondary, outline, text, destructive) and sizes (xs, sm, md, lg)
+   - `app_text_field.dart` - AppTextField + AppSearchField (replaces CustomTextField)
+   - `status_badge.dart` - StatusBadge (order/payment/stock/custom types), StatusDotBadge
+   - `state_views.dart` - EmptyState, ErrorState, LoadingState, LoadingOverlay, SkeletonLoader
+   - `avatar.dart` - AppAvatar (user/business/product variants), AppAvatarWithStatus, AppAvatarGroup
+   - `section_widgets.dart` - AppSectionHeader, AppDivider, AppInfoRow, AppInfoRowGroup, AppChipRow, AppProgressIndicator, AppStatCard, AppTag
+   - `index.dart` - Unified component exports
+
+5. **Updated design tokens** (`lib/styles/style.dart`)
+   - Expanded color palette with hover/pressed states, textTertiary, divider, overlay, shadow
+   - 8pt spacing grid (space0 through space16)
+   - Border radius system (radiusNone through radiusFull)
+   - Shadow system (shadowSm, Md, Lg, Xl)
+   - Complete typography system: displayLarge through overline, buttonLg/Xs
+   - Semantic aliases for backward compatibility
+   - Component sizing constants (button heights, icon sizes, avatar sizes)
+   - Animation durations
+
 ### Verification
 ```
 flutter analyze: No issues found ✓
@@ -394,7 +414,6 @@ Git status: Clean working tree
 5. **Add image upload** - Profile logo, product images
 
 ### Medium Priority
-1. **Create design system** - AppCard, AppButton, AppInput, StatusBadge, Avatar
 2. **Differentiate supplier dashboard** - Different home view for suppliers
 3. **Add stock movements UI** - History of stock changes
 4. **Implement push notifications** - Firebase/OneSignal integration
