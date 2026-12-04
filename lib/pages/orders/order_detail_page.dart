@@ -8,6 +8,7 @@ import '../../components/toast_notification.dart';
 import '../../components/orders/product_selection_sheet.dart';
 import '../../api/services/order_service.dart';
 import '../../api/services/business_service.dart';
+import '../../api/services/product_service.dart';
 import '../../api/services/payment_service.dart';
 import '../../api/services/role_service.dart';
 import '../../api/client/api_client.dart';
@@ -29,6 +30,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   List<dynamic> statusHistories = [];
   List<dynamic> businessProfiles = [];
   Map<String, dynamic>? payment;
+  Map<String, dynamic> _productLookup = {};
   bool isLoading = true;
   String? errorMessage;
   String? currentUserRole;
@@ -44,6 +46,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     await _loadUserRole();
     await _loadOrderDetail();
     await _loadBusinessProfiles();
+    await _loadSupplierProducts();
     await _loadPayment();
   }
 
@@ -62,6 +65,32 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       if (mounted) setState(() {});
     } catch (_) {
       // Missing profiles only affect the display name; ignore the failure.
+    }
+  }
+
+  Future<void> _loadSupplierProducts() async {
+    final supplierId = order?['supplier_id']?.toString();
+    if (supplierId == null || supplierId.isEmpty) return;
+
+    try {
+      final response = await ProductService.getProductsBySupplier(supplierId);
+      if (!mounted) return;
+
+      final List<dynamic> products = parseListResponse(response);
+      if (products.isNotEmpty) {
+        final Map<String, dynamic> lookup = {};
+        for (final product in products) {
+          final code = product['code']?.toString();
+          if (code != null && code.isNotEmpty) {
+            lookup[code] = product;
+          }
+        }
+        if (mounted) {
+          setState(() => _productLookup = lookup);
+        }
+      }
+    } catch (_) {
+      // Product lookup failure only affects images; ignore.
     }
   }
 
@@ -173,31 +202,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
 
     return null;
-  }
-
-  String _getProductColorSeed(dynamic item) {
-    final name = item['product_name']?.toString() ?? '';
-    if (name.isEmpty) return 'A';
-    return name[0].toUpperCase();
-  }
-
-  Color _getProductAvatarColor(dynamic item) {
-    final seed = _getProductColorSeed(item);
-    final colors = [
-      AppStyle.primary,
-      AppStyle.secondary,
-      AppStyle.accent,
-      const Color(0xFF6C5CE7),
-      const Color(0xFFE17055),
-      const Color(0xFF00B894),
-      const Color(0xFF0984E3),
-      const Color(0xFFD63031),
-    ];
-    int hash = 0;
-    for (int i = 0; i < seed.length; i++) {
-      hash = (hash * 31 + seed.codeUnitAt(i)) & 0x7FFFFFFF;
-    }
-    return colors[hash % colors.length];
   }
 
   // ── Owner actions ──────────────────────────────────────────────────────
@@ -958,16 +962,12 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                                   ),
                                 ),
                               )
-                            : Center(
-                                child: Text(
-                                  businessName.isNotEmpty
-                                      ? businessName[0].toUpperCase()
-                                      : 'S',
-                                  style: TextStyle(
-                                    color: AppStyle.primary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 20,
-                                  ),
+                            : Container(
+                                color: AppStyle.mint.withAlpha(30),
+                                child: const Icon(
+                                  Icons.storefront_outlined,
+                                  color: AppStyle.textSecondary,
+                                  size: 24,
                                 ),
                               ),
                       ),
@@ -1160,9 +1160,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final productCode = item['product_code']?.toString().isNotEmpty == true
         ? item['product_code'].toString()
         : '';
-    final category = item['category_name']?.toString().isNotEmpty == true
-        ? item['category_name'].toString()
-        : '';
     final quantity = parseNum(item['quantity']);
     final unit = item['unit_name']?.toString().isNotEmpty == true
         ? item['unit_name'].toString()
@@ -1172,6 +1169,15 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         ? (unitPrice * quantity).roundToDouble()
         : parseNum(item['subtotal']);
 
+    // Get product image and category from lookup
+    final productData = productCode.isNotEmpty ? _productLookup[productCode] : null;
+    final imageUrl = productData?['image_url']?.toString() ?? '';
+    final category = productData?['category_name']?.toString().isNotEmpty == true
+        ? productData!['category_name'].toString()
+        : (item['category_name']?.toString().isNotEmpty == true
+            ? item['category_name'].toString()
+            : '');
+
     final canEditItem = _isOwner && _isPending;
 
     return Padding(
@@ -1179,33 +1185,55 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product avatar
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: _getProductAvatarColor(item).withAlpha(20),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _getProductAvatarColor(item).withAlpha(60),
-              ),
-            ),
-            child: Center(
-              child: Text(
-                _getProductColorSeed(item),
-                style: TextStyle(
-                  color: _getProductAvatarColor(item),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20,
-                ),
-              ),
-            ),
+          // Product image
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: imageUrl.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    width: 64,
+                    height: 64,
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => Container(
+                      width: 64,
+                      height: 64,
+                      color: AppStyle.mint.withAlpha(30),
+                      child: const Center(
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+                    errorWidget: (context, url, error) => Container(
+                      width: 64,
+                      height: 64,
+                      color: AppStyle.mint.withAlpha(30),
+                      child: const Icon(
+                        Icons.image_not_supported_outlined,
+                        color: AppStyle.textSecondary,
+                        size: 24,
+                      ),
+                    ),
+                  )
+                : Container(
+                    width: 64,
+                    height: 64,
+                    color: AppStyle.mint.withAlpha(30),
+                    child: const Icon(
+                      Icons.image_not_supported_outlined,
+                      color: AppStyle.textSecondary,
+                      size: 24,
+                    ),
+                  ),
           ),
           const SizedBox(width: 12),
           // Product info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 if (category.isNotEmpty)
                   Text(
@@ -1241,7 +1269,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                   ),
                 ],
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -1275,7 +1305,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -1300,19 +1329,22 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             ),
           ),
           // Subtotal
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                NumberFormat.rupiahFormat(subtotal),
-                style: AppStyle.body.copyWith(
-                  color: AppStyle.primary,
-                  fontWeight: FontWeight.w700,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  NumberFormat.rupiahFormat(subtotal),
+                  style: AppStyle.body.copyWith(
+                    color: AppStyle.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(width: 8),
           // Edit / Delete
@@ -1413,21 +1445,37 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Widget _summaryRow(String label, String value, {bool isTotal = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(
-          label,
-          style: AppStyle.body.copyWith(
-            color: AppStyle.textSecondary,
-            fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
-            fontSize: isTotal ? 16 : 14,
+        Flexible(
+          flex: 2,
+          child: Text(
+            label,
+            style: AppStyle.body.copyWith(
+              color: AppStyle.textSecondary,
+              fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
+              fontSize: isTotal ? 16 : 14,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-        Text(
-          value,
-          style: AppStyle.body.copyWith(
-            color: isTotal ? AppStyle.primary : AppStyle.textPrimary,
-            fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
-            fontSize: isTotal ? 18 : 14,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              value,
+              style: AppStyle.body.copyWith(
+                color: isTotal ? AppStyle.primary : AppStyle.textPrimary,
+                fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
+                fontSize: isTotal ? 18 : 14,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+            ),
           ),
         ),
       ],
@@ -1880,10 +1928,15 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           color: AppStyle.white,
           border: Border(top: BorderSide(color: AppStyle.border)),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: actions,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          reverse: true,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: actions,
+          ),
         ),
       ),
     );
