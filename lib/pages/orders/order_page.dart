@@ -7,7 +7,6 @@ import '../../api/services/order_service.dart';
 import '../../api/services/business_service.dart';
 import '../../api/services/role_service.dart';
 import '../../api/client/api_client.dart';
-import '../../routes/app_routes.dart';
 import '../../utils/formatter_number.dart';
 
 class OrderPage extends StatefulWidget {
@@ -203,7 +202,7 @@ class _OrderPageState extends State<OrderPage> {
       elevation: 0,
       color: AppStyle.white,
       child: InkWell(
-        onTap: () => context.push('${AppRoutes.orderDetail}/${order['id']}'),
+        onTap: () => context.push('/orders/${order['id']}'),
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
