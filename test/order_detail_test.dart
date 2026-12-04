@@ -58,4 +58,44 @@ void main() {
     expect(find.text('Beras Premium'), findsOneWidget);
     expect(find.text('1 item'), findsOneWidget);
   });
+
+  testWidgets('Order Detail renders numeric-string values without crashing', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: OrderDetailPage(orderId: '1')),
+    );
+
+    final state = tester.state(find.byType(OrderDetailPage)) as dynamic;
+    state.order = {
+      'id': 1,
+      'order_number': 'PO-000002',
+      'supplier_id': 'uuid-supplier',
+      'status': 'confirmed',
+      'total_price': '150000',
+      'ordered_at': '2026-01-16T09:00:00.000Z',
+    };
+    state.orderItems = [
+      {
+        'id': 1,
+        'product_code': 'PR-000002',
+        'product_name': 'Gula Pasir',
+        'unit_name': 'Kilogram',
+        'unit_price': '50000',
+        'quantity': '3.000',
+        'subtotal': '150000',
+      },
+    ];
+    state.isLoading = false;
+    state.errorMessage = null;
+    state.currentUserRole = 'supplier';
+    state.setState(() {});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('PO-000002'), findsOneWidget);
+    expect(find.text('Gula Pasir'), findsOneWidget);
+    expect(find.text('Rp 150.000'), findsWidgets);
+    expect(find.text('1 · 3 total'), findsOneWidget);
+  });
 }
