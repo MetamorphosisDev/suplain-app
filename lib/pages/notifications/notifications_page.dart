@@ -6,6 +6,7 @@ import '../../components/skeleton_loading.dart';
 import '../../components/notifications/notification_item.dart';
 
 import '../../api/services/notification_service.dart';
+import '../../utils/api_helpers.dart';
 
 import '../../routes/app_routes.dart';
 
@@ -39,7 +40,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       if (!mounted) return;
 
       setState(() {
-        notifications = _asList(response);
+        notifications = parseListResponse(response);
       });
     } catch (error) {
       if (!mounted) return;
@@ -57,12 +58,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Future<void> _onRefresh() async {
     await loadNotifications();
-  }
-
-  List<dynamic> _asList(dynamic response) {
-    if (response is List) return response;
-    if (response is Map) return (response['data'] ?? []) as List<dynamic>;
-    return <dynamic>[];
   }
 
   Widget _buildLoading() {

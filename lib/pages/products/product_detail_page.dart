@@ -5,6 +5,7 @@ import '../../../components/app_bar.dart';
 import '../../../components/toast_notification.dart'
     show CustomToast;
 import '../../../utils/formatter_number.dart';
+import '../../../utils/api_helpers.dart';
 
 import '../../../api/services/category_service.dart';
 import '../../../api/services/product_units_service.dart';
@@ -76,26 +77,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       if (!mounted) return;
 
       setState(() {
-        categories = _asList(categoryResponse);
-        productUnits = _asList(unitResponse);
+        categories = parseListResponse(categoryResponse);
+        productUnits = parseListResponse(unitResponse);
         supplierName = _getBusinessName(businessResponse);
       });
     } catch (error) {
       // Ignore lookup failure.
     }
-  }
-
-  List<dynamic> _asList(dynamic response) {
-    if (response is List) return response;
-
-    if (response is Map) {
-      final data = response['data'];
-
-      if (data is List) return data;
-      if (data is Map) return [data];
-    }
-
-    return [];
   }
 
   String _getBusinessName(dynamic response) {

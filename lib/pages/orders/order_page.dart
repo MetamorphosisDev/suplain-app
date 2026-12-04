@@ -8,6 +8,7 @@ import '../../api/services/business_service.dart';
 import '../../api/services/role_service.dart';
 import '../../api/client/api_client.dart';
 import '../../utils/formatter_number.dart';
+import '../../utils/api_helpers.dart';
 
 class OrderPage extends StatefulWidget {
   const OrderPage({super.key});
@@ -43,20 +44,12 @@ class _OrderPageState extends State<OrderPage> {
     try {
       final response = await ApiBusiness.getAllBusinessProfiles();
       if (!mounted) return;
-      businessProfiles = _asList(response);
+      businessProfiles = parseListResponse(response);
       if (mounted) setState(() {});
     } catch (_) {
       // Missing business profiles only affects the display name; the order
       // list itself is unaffected, so ignore the failure.
     }
-  }
-
-  List<dynamic> _asList(dynamic response) {
-    if (response is List) return response;
-    if (response is Map && response['data'] is List) {
-      return response['data'] as List;
-    }
-    return const [];
   }
 
   Future<void> _loadUserRole() async {
@@ -105,49 +98,14 @@ class _OrderPageState extends State<OrderPage> {
     }
   }
 
-  String _getStatusLabel(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'pending':
-        return 'Menunggu Konfirmasi';
-      case 'confirmed':
-        return 'Dikonfirmasi';
-      case 'rejected':
-        return 'Ditolak';
-      case 'completed':
-        return 'Selesai';
-      case 'cancelled':
-        return 'Dibatalkan';
-      default:
-        return status ?? 'Unknown';
-    }
-  }
+  String _getStatusLabel(String? status) => getOrderStatusLabel(status);
 
   Color _getStatusColor(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'pending':
-        return AppStyle.accent;
-      case 'confirmed':
-        return AppStyle.secondary;
-      case 'rejected':
-        return AppStyle.error;
-      case 'completed':
-        return AppStyle.primary;
-      case 'cancelled':
-        return AppStyle.textSecondary;
-      default:
-        return AppStyle.textSecondary;
-    }
+    final colorValue = getOrderStatusColorValue(status);
+    return Color(colorValue);
   }
 
-  String _formatDate(dynamic dateValue) {
-    if (dateValue == null) return '-';
-    try {
-      final date = DateTime.parse(dateValue.toString());
-      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-    } catch (_) {
-      return dateValue.toString();
-    }
-  }
+  String _formatDate(dynamic dateValue) => formatDateIndonesian(dateValue);
 
   // Returns the business_name of the profile whose user_id matches [userId].
   // Falls back to 'Supplier' when no matching profile exists.

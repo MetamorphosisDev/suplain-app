@@ -6,6 +6,7 @@ import '../../components/skeleton_loading.dart';
 import '../../components/home/product_section.dart';
 
 import '../../api/services/category_service.dart';
+import '../../utils/api_helpers.dart';
 
 import '../../routes/app_routes.dart';
 
@@ -40,7 +41,7 @@ class _ProductsPageState extends State<ProductsPage> {
       final response = await CategoriesService.getAllCategories();
       if (!mounted) return;
       setState(() {
-        categories = _asList(response);
+        categories = parseListResponse(response);
       });
     } catch (error) {
       // Ignore category load failure.
@@ -59,12 +60,6 @@ class _ProductsPageState extends State<ProductsPage> {
     setState(() {
       searchQuery = value;
     });
-  }
-
-  List<dynamic> _asList(dynamic response) {
-    if (response is List) return response;
-    if (response is Map) return (response['data'] ?? []) as List<dynamic>;
-    return <dynamic>[];
   }
 
   void _openProductDetail(dynamic product) {

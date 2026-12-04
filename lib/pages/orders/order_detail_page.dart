@@ -12,6 +12,7 @@ import '../../api/services/payment_service.dart';
 import '../../api/services/role_service.dart';
 import '../../api/client/api_client.dart';
 import '../../utils/formatter_number.dart';
+import '../../utils/api_helpers.dart';
 
 class OrderDetailPage extends StatefulWidget {
   final String orderId;
@@ -57,25 +58,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     try {
       final response = await ApiBusiness.getAllBusinessProfiles();
       if (!mounted) return;
-      businessProfiles = _asList(response);
+      businessProfiles = parseListResponse(response);
       if (mounted) setState(() {});
     } catch (_) {
       // Missing profiles only affect the display name; ignore the failure.
     }
-  }
-
-  List<dynamic> _asList(dynamic response) {
-    if (response is List) return response;
-    if (response is Map && response['data'] is List) {
-      return response['data'] as List;
-    }
-    return const [];
-  }
-
-  double _parseNum(dynamic value) {
-    if (value is num) return value.toDouble();
-    if (value is String) return double.tryParse(value) ?? 0;
-    return 0;
   }
 
   Future<void> _loadOrderDetail() async {
@@ -93,7 +80,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
       if (!mounted) return;
 
-      if (orderResponse is Map && orderResponse['success'] == true && orderResponse['data'] != null) {
+      if (orderResponse is Map &&
+          orderResponse['success'] == true &&
+          orderResponse['data'] != null) {
         order = Map<String, dynamic>.from(orderResponse['data'] as Map);
       } else if (orderResponse is Map) {
         order = Map<String, dynamic>.from(orderResponse);
@@ -106,16 +95,18 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       try {
         final itemsResponse = await OrderService.getOrderItems(widget.orderId);
         if (!mounted) return;
-        orderItems = _asList(itemsResponse);
+        orderItems = parseListResponse(itemsResponse);
       } catch (_) {
         if (!mounted) return;
         orderItems = [];
       }
 
       try {
-        final historyResponse = await OrderService.getOrderStatusHistories(widget.orderId);
+        final historyResponse = await OrderService.getOrderStatusHistories(
+          widget.orderId,
+        );
         if (!mounted) return;
-        statusHistories = _asList(historyResponse);
+        statusHistories = parseListResponse(historyResponse);
       } catch (_) {
         if (!mounted) return;
         statusHistories = [];
@@ -140,7 +131,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       if (!mounted) return;
 
       if (response is Map && response['data'] != null) {
-        setState(() => payment = Map<String, dynamic>.from(response['data'] as Map<String, dynamic>));
+        setState(
+          () => payment = Map<String, dynamic>.from(
+            response['data'] as Map<String, dynamic>,
+          ),
+        );
       } else if (response is Map) {
         setState(() => payment = Map<String, dynamic>.from(response));
       }
@@ -149,62 +144,20 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
-  String _getStatusLabel(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'pending':
-        return 'Menunggu Konfirmasi';
-      case 'confirmed':
-        return 'Dikonfirmasi';
-      case 'rejected':
-        return 'Ditolak';
-      case 'completed':
-        return 'Selesai';
-      case 'cancelled':
-        return 'Dibatalkan';
-      default:
-        return status ?? 'Tidak diketahui';
-    }
-  }
+  String _getStatusLabel(String? status) => getOrderStatusLabel(status);
 
   Color _getStatusColor(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'pending':
-        return AppStyle.accent;
-      case 'confirmed':
-        return AppStyle.secondary;
-      case 'rejected':
-        return AppStyle.error;
-      case 'completed':
-        return AppStyle.primary;
-      case 'cancelled':
-        return AppStyle.textSecondary;
-      default:
-        return AppStyle.textSecondary;
-    }
+    final colorValue = getOrderStatusColorValue(status);
+    return Color(colorValue);
   }
 
-  String _formatDate(dynamic dateValue) {
-    if (dateValue == null) return '-';
-    try {
-      final date = DateTime.parse(dateValue.toString());
-      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return dateValue.toString();
-    }
-  }
+  String _formatDate(dynamic dateValue) => formatDateTimeIndonesian(dateValue);
 
-  String _formatDateShort(dynamic dateValue) {
-    if (dateValue == null) return '-';
-    try {
-      final date = DateTime.parse(dateValue.toString());
-      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-    } catch (_) {
-      return dateValue.toString();
-    }
-  }
+  String _formatDateShort(dynamic dateValue) => formatDateIndonesian(dateValue);
 
   bool get _isPending => (order?['status'] ?? '').toLowerCase() == 'pending';
-  bool get _isConfirmed => (order?['status'] ?? '').toLowerCase() == 'confirmed';
+  bool get _isConfirmed =>
+      (order?['status'] ?? '').toLowerCase() == 'confirmed';
   bool get _isOwner => RoleService.isOwner(currentUserRole);
   bool get _isSupplier => RoleService.isSupplier(currentUserRole);
 
@@ -221,8 +174,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
     return null;
   }
-
-
 
   String _getProductColorSeed(dynamic item) {
     final name = item['product_name']?.toString() ?? '';
@@ -254,7 +205,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Future<void> _showEditNotesDialog() async {
     if (!_isPending) return;
 
-    final notesController = TextEditingController(text: order?['notes']?.toString() ?? '');
+    final notesController = TextEditingController(
+      text: order?['notes']?.toString() ?? '',
+    );
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -291,7 +244,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     setState(() => isProcessing = true);
 
     try {
-      final response = await OrderService.updateOrderNotes(widget.orderId, {'notes': notes});
+      final response = await OrderService.updateOrderNotes(widget.orderId, {
+        'notes': notes,
+      });
 
       if (!mounted) return;
 
@@ -390,7 +345,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
     if (result == null) return;
     final code = result['product_code']?.toString() ?? '';
-    final qty = _parseNum(result['quantity']);
+    final qty = parseNum(result['quantity']);
     if (code.isEmpty || qty <= 0) return;
     await _addOrderItem(code, qty);
   }
@@ -401,8 +356,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     try {
       final response = await OrderService.createOrderItems(widget.orderId, {
         'items': [
-          {'product_code': productCode, 'quantity': quantity}
-        ]
+          {'product_code': productCode, 'quantity': quantity},
+        ],
       });
 
       if (!mounted) return;
@@ -437,7 +392,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final itemId = item['id']?.toString();
     if (itemId == null) return;
 
-    final qtyController = TextEditingController(text: item['quantity']?.toString() ?? '');
+    final qtyController = TextEditingController(
+      text: item['quantity']?.toString() ?? '',
+    );
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -489,7 +446,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     setState(() => isProcessing = true);
 
     try {
-      final response = await OrderService.updateOrderItem(itemId, {'quantity': quantity});
+      final response = await OrderService.updateOrderItem(itemId, {
+        'quantity': quantity,
+      });
 
       if (!mounted) return;
 
@@ -523,7 +482,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final itemId = item['id']?.toString();
     if (itemId == null) return;
 
-    final productName = item['product_name'] ?? item['product']?['name'] ?? 'item ini';
+    final productName =
+        item['product_name'] ?? item['product']?['name'] ?? 'item ini';
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -615,7 +575,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: newStatus == 'rejected' ? AppStyle.error : AppStyle.primary,
+              backgroundColor: newStatus == 'rejected'
+                  ? AppStyle.error
+                  : AppStyle.primary,
             ),
             child: Text(buttonText),
           ),
@@ -628,7 +590,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     setState(() => isProcessing = true);
 
     try {
-      final response = await OrderService.updateOrderStatus(widget.orderId, {'status': newStatus});
+      final response = await OrderService.updateOrderStatus(widget.orderId, {
+        'status': newStatus,
+      });
 
       if (!mounted) return;
 
@@ -708,13 +672,32 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline, size: 48, color: AppStyle.error.withAlpha(120)),
+                    Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: AppStyle.error.withAlpha(120),
+                    ),
                     const SizedBox(height: 12),
-                    Text('Gagal memuat detail pesanan', style: AppStyle.title.copyWith(color: AppStyle.error)),
+                    Text(
+                      'Gagal memuat detail pesanan',
+                      style: AppStyle.title.copyWith(color: AppStyle.error),
+                    ),
                     const SizedBox(height: 8),
-                    Text(errorMessage!, style: AppStyle.body.copyWith(color: AppStyle.textSecondary), textAlign: TextAlign.center),
+                    Text(
+                      errorMessage!,
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 16),
-                    ElevatedButton(onPressed: _loadOrderDetail, style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary), child: const Text('Coba Lagi')),
+                    ElevatedButton(
+                      onPressed: _loadOrderDetail,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppStyle.primary,
+                      ),
+                      child: const Text('Coba Lagi'),
+                    ),
                   ],
                 ),
               ),
@@ -739,7 +722,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                   padding: const EdgeInsets.all(24),
                   child: Text(
                     'Pesanan tidak ditemukan',
-                    style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                    style: AppStyle.body.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
                   ),
                 ),
               )
@@ -770,9 +755,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   // ── Order Header Card ────────────────────────────────────────────────
 
   Widget _buildOrderHeaderCard(String statusLabel, Color statusColor) {
-    final orderNumber = order!['order_number']?.toString() ?? order!['id']?.toString() ?? '-';
+    final orderNumber =
+        order!['order_number']?.toString() ?? order!['id']?.toString() ?? '-';
     final orderDate = order!['ordered_at'] ?? order!['created_at'];
-    final totalPrice = _parseNum(order!['total_price']);
+    final totalPrice = parseNum(order!['total_price']);
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -792,12 +778,17 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     children: [
                       Text(
                         'Nomor Pesanan',
-                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                        style: AppStyle.caption.copyWith(
+                          color: AppStyle.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         orderNumber,
-                        style: AppStyle.title.copyWith(fontSize: 20, letterSpacing: -0.4),
+                        style: AppStyle.title.copyWith(
+                          fontSize: 20,
+                          letterSpacing: -0.4,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -806,7 +797,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
                 const SizedBox(width: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withAlpha(15),
                     borderRadius: BorderRadius.circular(12),
@@ -867,7 +861,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       children: [
                         Text(
                           'Total Pesanan',
-                          style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                          style: AppStyle.caption.copyWith(
+                            color: AppStyle.textSecondary,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -910,7 +906,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final logo = profile['business_logo_url']?.toString() ?? '';
     final description = profile['business_description']?.toString() ?? '';
 
-    final hasContact = phone.isNotEmpty || email.isNotEmpty || address.isNotEmpty;
+    final hasContact =
+        phone.isNotEmpty || email.isNotEmpty || address.isNotEmpty;
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -932,7 +929,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       decoration: BoxDecoration(
                         color: AppStyle.mint.withAlpha(40),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppStyle.border.withAlpha(80)),
+                        border: Border.all(
+                          color: AppStyle.border.withAlpha(80),
+                        ),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
@@ -944,16 +943,26 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                                 height: double.infinity,
                                 placeholder: (context, url) => Container(
                                   color: AppStyle.mint.withAlpha(30),
-                                  child: const Icon(Icons.storefront_outlined, color: AppStyle.primary, size: 24),
+                                  child: const Icon(
+                                    Icons.storefront_outlined,
+                                    color: AppStyle.primary,
+                                    size: 24,
+                                  ),
                                 ),
                                 errorWidget: (context, url, error) => Container(
                                   color: AppStyle.mint.withAlpha(30),
-                                  child: const Icon(Icons.storefront_outlined, color: AppStyle.textSecondary, size: 24),
+                                  child: const Icon(
+                                    Icons.storefront_outlined,
+                                    color: AppStyle.textSecondary,
+                                    size: 24,
+                                  ),
                                 ),
                               )
                             : Center(
                                 child: Text(
-                                  businessName.isNotEmpty ? businessName[0].toUpperCase() : 'S',
+                                  businessName.isNotEmpty
+                                      ? businessName[0].toUpperCase()
+                                      : 'S',
                                   style: TextStyle(
                                     color: AppStyle.primary,
                                     fontWeight: FontWeight.w700,
@@ -980,7 +989,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         const SizedBox(height: 4),
                         Text(
                           ownerName,
-                          style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                          style: AppStyle.caption.copyWith(
+                            color: AppStyle.textSecondary,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1001,7 +1012,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 const SizedBox(height: 10),
               ],
               if (address.isNotEmpty) ...[
-                _buildContactRow(Icons.location_on_outlined, address, isMultiline: true),
+                _buildContactRow(
+                  Icons.location_on_outlined,
+                  address,
+                  isMultiline: true,
+                ),
               ],
             ],
             if (description.isNotEmpty) ...[
@@ -1016,7 +1031,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
                 child: Text(
                   description,
-                  style: AppStyle.body.copyWith(color: AppStyle.textSecondary, fontSize: 13),
+                  style: AppStyle.body.copyWith(
+                    color: AppStyle.textSecondary,
+                    fontSize: 13,
+                  ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1028,7 +1046,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
-  Widget _buildContactRow(IconData icon, String text, {bool isMultiline = false}) {
+  Widget _buildContactRow(
+    IconData icon,
+    String text, {
+    bool isMultiline = false,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1039,15 +1061,16 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             color: AppStyle.primary.withAlpha(15),
             borderRadius: BorderRadius.circular(6),
           ),
-          child: Center(
-            child: Icon(icon, size: 14, color: AppStyle.primary),
-          ),
+          child: Center(child: Icon(icon, size: 14, color: AppStyle.primary)),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
-            style: AppStyle.body.copyWith(color: AppStyle.textPrimary, fontSize: 13),
+            style: AppStyle.body.copyWith(
+              color: AppStyle.textPrimary,
+              fontSize: 13,
+            ),
             maxLines: isMultiline ? 3 : 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1061,7 +1084,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Widget _buildOrderItemsCard() {
     final totalQuantity = orderItems.fold<double>(
       0,
-      (sum, item) => sum + _parseNum(item is Map ? item['quantity'] : null),
+      (sum, item) => sum + parseNum(item is Map ? item['quantity'] : null),
     );
 
     return Card(
@@ -1076,12 +1099,19 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Item Pesanan', style: AppStyle.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    'Item Pesanan',
+                    style: AppStyle.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 if (orderItems.isNotEmpty)
                   Text(
                     '${orderItems.length} · ${NumberFormat.formatStock(totalQuantity)} total',
-                    style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
                   ),
               ],
             ),
@@ -1091,11 +1121,17 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Column(
                   children: [
-                    Icon(Icons.inventory_2_outlined, size: 48, color: AppStyle.textSecondary.withAlpha(100)),
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 48,
+                      color: AppStyle.textSecondary.withAlpha(100),
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       'Belum ada item dalam pesanan ini',
-                      style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -1106,8 +1142,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: orderItems.length,
-                separatorBuilder: (context, index) => Divider(height: 1, color: AppStyle.border.withAlpha(80)),
-                itemBuilder: (context, index) => _buildOrderItemCard(orderItems[index]),
+                separatorBuilder: (context, index) =>
+                    Divider(height: 1, color: AppStyle.border.withAlpha(80)),
+                itemBuilder: (context, index) =>
+                    _buildOrderItemCard(orderItems[index]),
               ),
           ],
         ),
@@ -1125,14 +1163,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final category = item['category_name']?.toString().isNotEmpty == true
         ? item['category_name'].toString()
         : '';
-    final quantity = _parseNum(item['quantity']);
+    final quantity = parseNum(item['quantity']);
     final unit = item['unit_name']?.toString().isNotEmpty == true
         ? item['unit_name'].toString()
         : '';
-    final unitPrice = _parseNum(item['unit_price']);
+    final unitPrice = parseNum(item['unit_price']);
     final subtotal = item['subtotal'] == null
         ? (unitPrice * quantity).roundToDouble()
-        : _parseNum(item['subtotal']);
+        : parseNum(item['subtotal']);
 
     final canEditItem = _isOwner && _isPending;
 
@@ -1148,7 +1186,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             decoration: BoxDecoration(
               color: _getProductAvatarColor(item).withAlpha(20),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _getProductAvatarColor(item).withAlpha(60)),
+              border: Border.all(
+                color: _getProductAvatarColor(item).withAlpha(60),
+              ),
             ),
             child: Center(
               child: Text(
@@ -1170,14 +1210,21 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 if (category.isNotEmpty)
                   Text(
                     category,
-                    style: AppStyle.caption.copyWith(color: AppStyle.secondary, fontWeight: FontWeight.w600, fontSize: 11),
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.secondary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 11,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 const SizedBox(height: 2),
                 Text(
                   productName,
-                  style: AppStyle.body.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                  style: AppStyle.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1185,7 +1232,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                   const SizedBox(height: 2),
                   Text(
                     productCode,
-                    style: AppStyle.caption.copyWith(color: AppStyle.textSecondary, fontSize: 11),
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.textSecondary,
+                      fontSize: 11,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1194,16 +1244,25 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppStyle.primary.withAlpha(15),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppStyle.primary.withAlpha(40)),
+                        border: Border.all(
+                          color: AppStyle.primary.withAlpha(40),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.local_shipping_outlined, size: 12, color: AppStyle.primary),
+                          Icon(
+                            Icons.local_shipping_outlined,
+                            size: 12,
+                            color: AppStyle.primary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             '${NumberFormat.formatStock(quantity)}${unit.isNotEmpty ? ' $unit' : ''}',
@@ -1218,7 +1277,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     ),
                     const SizedBox(width: 10),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppStyle.border.withAlpha(60),
                         borderRadius: BorderRadius.circular(6),
@@ -1243,7 +1305,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             children: [
               Text(
                 NumberFormat.rupiahFormat(subtotal),
-                style: AppStyle.body.copyWith(color: AppStyle.primary, fontWeight: FontWeight.w700),
+                style: AppStyle.body.copyWith(
+                  color: AppStyle.primary,
+                  fontWeight: FontWeight.w700,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1265,7 +1330,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Center(
-                      child: Icon(Icons.edit_outlined, size: 16, color: AppStyle.primary),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        size: 16,
+                        color: AppStyle.primary,
+                      ),
                     ),
                   ),
                 ),
@@ -1280,7 +1349,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Center(
-                      child: Icon(Icons.delete_outline, size: 16, color: AppStyle.error),
+                      child: Icon(
+                        Icons.delete_outline,
+                        size: 16,
+                        color: AppStyle.error,
+                      ),
                     ),
                   ),
                 ),
@@ -1297,9 +1370,17 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Widget _buildOrderSummaryCard() {
     final subtotal = orderItems.fold<double>(
       0,
-      (sum, item) => sum + _parseNum(item is Map ? item['subtotal'] ?? (_parseNum(item['unit_price']) * _parseNum(item['quantity'])) : null),
+      (sum, item) =>
+          sum +
+          parseNum(
+            item is Map
+                ? item['subtotal'] ??
+                      (parseNum(item['unit_price']) *
+                          parseNum(item['quantity']))
+                : null,
+          ),
     );
-    final totalPrice = _parseNum(order!['total_price']);
+    final totalPrice = parseNum(order!['total_price']);
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1312,9 +1393,17 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           children: [
             Text('Ringkasan Pesanan', style: AppStyle.title),
             const SizedBox(height: 16),
-            _summaryRow('Subtotal', NumberFormat.rupiahFormat(subtotal), isTotal: false),
+            _summaryRow(
+              'Subtotal',
+              NumberFormat.rupiahFormat(subtotal),
+              isTotal: false,
+            ),
             const Divider(height: 24, color: AppStyle.border),
-            _summaryRow('Total', NumberFormat.rupiahFormat(totalPrice), isTotal: true),
+            _summaryRow(
+              'Total',
+              NumberFormat.rupiahFormat(totalPrice),
+              isTotal: true,
+            ),
           ],
         ),
       ),
@@ -1353,8 +1442,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final status = payment!['status']?.toString() ?? 'pending';
     final method = payment!['payment_method']?.toString() ?? '';
     final methodDisplay = method.isNotEmpty ? method : '-';
-    final amount = _parseNum(payment!['amount'] ?? payment!['total'] ?? payment!['total_price']);
-    final date = payment!['paid_at'] ?? payment!['created_at'] ?? payment!['updated_at'];
+    final amount = parseNum(
+      payment!['amount'] ?? payment!['total'] ?? payment!['total_price'],
+    );
+    final date =
+        payment!['paid_at'] ?? payment!['created_at'] ?? payment!['updated_at'];
     final ref = payment!['reference']?.toString() ?? '';
 
     final statusLabel = _getPaymentStatusLabel(status);
@@ -1393,7 +1485,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     children: [
                       Text(
                         'Pembayaran',
-                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                        style: AppStyle.caption.copyWith(
+                          color: AppStyle.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -1411,7 +1505,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             const SizedBox(height: 14),
             _paymentInfoRow('Metode', methodDisplay),
             _paymentInfoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
-            if (date != null && date.toString().isNotEmpty && date.toString() != 'null') ...[
+            if (date != null &&
+                date.toString().isNotEmpty &&
+                date.toString() != 'null') ...[
               _paymentInfoRow('Tanggal', _formatDate(date)),
             ],
             if (ref.isNotEmpty) ...[
@@ -1439,7 +1535,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           Expanded(
             child: Text(
               value,
-              style: AppStyle.body.copyWith(color: AppStyle.textPrimary, fontWeight: FontWeight.w500),
+              style: AppStyle.body.copyWith(
+                color: AppStyle.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1524,7 +1623,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Center(
-                        child: Icon(Icons.edit_outlined, size: 16, color: AppStyle.primary),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: AppStyle.primary,
+                        ),
                       ),
                     ),
                   ),
@@ -1569,7 +1672,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 final index = entry.key;
                 final history = entry.value;
                 final isLast = index == statusHistories.length - 1;
-                return _buildStatusHistoryItem(history, isFirst: index == 0, isLast: isLast);
+                return _buildStatusHistoryItem(
+                  history,
+                  isFirst: index == 0,
+                  isLast: isLast,
+                );
               }).toList(),
             ),
           ],
@@ -1578,8 +1685,15 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
-  Widget _buildStatusHistoryItem(dynamic history, {bool isFirst = false, bool isLast = false}) {
-    final status = history['new_status']?.toString() ?? history['status']?.toString() ?? '';
+  Widget _buildStatusHistoryItem(
+    dynamic history, {
+    bool isFirst = false,
+    bool isLast = false,
+  }) {
+    final status =
+        history['new_status']?.toString() ??
+        history['status']?.toString() ??
+        '';
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
     final changedAt = history['created_at'] ?? history['changed_at'];
@@ -1604,11 +1718,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
               ),
               if (!isLast)
-                Container(
-                  width: 2,
-                  height: 32,
-                  color: AppStyle.border,
-                ),
+                Container(width: 2, height: 32, color: AppStyle.border),
             ],
           ),
           const SizedBox(width: 12),
@@ -1621,7 +1731,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     Expanded(
                       child: Text(
                         statusLabel,
-                        style: AppStyle.body.copyWith(fontWeight: FontWeight.w600, color: statusColor),
+                        style: AppStyle.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1630,7 +1743,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     Flexible(
                       child: Text(
                         _formatDateShort(changedAt),
-                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                        style: AppStyle.caption.copyWith(
+                          color: AppStyle.textSecondary,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1640,12 +1755,18 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(Icons.person_outline, size: 12, color: AppStyle.textSecondary),
+                    Icon(
+                      Icons.person_outline,
+                      size: 12,
+                      color: AppStyle.textSecondary,
+                    ),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         'Oleh: $changedBy',
-                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                        style: AppStyle.caption.copyWith(
+                          color: AppStyle.textSecondary,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1656,7 +1777,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                   const SizedBox(height: 4),
                   Text(
                     note,
-                    style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1773,7 +1896,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     bool isPrimary = false,
     bool isDestructive = false,
   }) {
-    final bg = isPrimary ? AppStyle.primary : isDestructive ? AppStyle.error : AppStyle.white;
+    final bg = isPrimary
+        ? AppStyle.primary
+        : isDestructive
+        ? AppStyle.error
+        : AppStyle.white;
     final fg = (isPrimary || isDestructive) ? AppStyle.white : AppStyle.primary;
     final side = (!isPrimary && !isDestructive)
         ? BorderSide(color: AppStyle.primary)
@@ -1784,12 +1911,20 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       child: ElevatedButton.icon(
         onPressed: onPressed,
         icon: Icon(icon, size: 16),
-        label: Text(label, style: AppStyle.caption.copyWith(fontWeight: FontWeight.w700, color: fg)),
+        label: Text(
+          label,
+          style: AppStyle.caption.copyWith(
+            fontWeight: FontWeight.w700,
+            color: fg,
+          ),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: fg,
           side: side,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         ),

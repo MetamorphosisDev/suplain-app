@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../api/services/product_service.dart';
 import '../../api/services/category_service.dart';
 import '../../api/services/product_units_service.dart';
+import '../../utils/api_helpers.dart';
 
 import '../../styles/style.dart';
 import '../skeleton_loading.dart';
@@ -62,7 +63,7 @@ class _ProductSectionState extends State<ProductSection> {
       final response = await CategoriesService.getAllCategories();
       if (!mounted) return;
 
-      categories = _asList(response);
+      categories = parseListResponse(response);
     } catch (_) {}
   }
 
@@ -71,7 +72,7 @@ class _ProductSectionState extends State<ProductSection> {
       final response = await ProductunitsService.getAllProductUnits();
       if (!mounted) return;
 
-      productUnits = _asList(response);
+      productUnits = parseListResponse(response);
     } catch (_) {}
   }
 
@@ -107,7 +108,7 @@ class _ProductSectionState extends State<ProductSection> {
 
     if (!mounted) return;
 
-    products = _asList(response);
+    products = parseListResponse(response);
   }
 
   String getProductUnitName(dynamic productUnitId) {
@@ -137,16 +138,6 @@ class _ProductSectionState extends State<ProductSection> {
       final name = (product['name'] ?? '').toString().toLowerCase();
       return name.contains(query);
     }).toList();
-  }
-
-  List<dynamic> _asList(dynamic response) {
-    if (response is List) return response;
-
-    if (response is Map && response['data'] is List) {
-      return response['data'];
-    }
-
-    return [];
   }
 
   @override

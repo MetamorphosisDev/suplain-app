@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../api/services/business_service.dart';
+import '../../utils/api_helpers.dart';
 import '../../styles/style.dart';
 
 class BusinessProfileSection extends StatefulWidget {
@@ -29,7 +30,7 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
 
       if (!mounted) return;
 
-      List data = response is List ? response : response['data'] ?? [];
+      List data = parseListResponse(response);
 
       data = List.from(data);
       data.shuffle(Random());
