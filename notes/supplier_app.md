@@ -276,13 +276,15 @@ suplain_application/
 **Planned Commit:** `feat(supplier): implement incoming order management`
 
 ### Tasks
-1. [ ] Supplier order list (GET /api/orders - role-based)
-2. [ ] Order filters (status-based)
-3. [ ] Order detail with items (GET /api/orders/:id + /items)
-4. [ ] Owner information display
-5. [ ] Product images in order items
-6. [ ] Price summary
-7. [ ] Status display with badges
+1. [x] Supplier order list (GET /api/orders - role-based)
+2. [x] Order filters (status-based)
+3. [x] Order detail with items (GET /api/orders/:id + /items)
+4. [x] Owner information display
+5. [x] Product images in order items
+6. [x] Price summary
+7. [x] Status display with badges
+
+**Completed:** Added status filter chips to OrderPage (Semua, Menunggu, Dikonfirmasi, Ditolak, Selesai, Dibatalkan).
 
 ---
 
@@ -292,13 +294,15 @@ suplain_application/
 **Planned Commit:** `feat(supplier): add order confirmation and rejection`
 
 ### Tasks
-1. [ ] Confirm order (PATCH /api/orders/:id/status with "confirmed")
-2. [ ] Reject order (PATCH /api/orders/:id/status with "rejected")
-3. [ ] Complete order (PATCH /api/orders/:id/status with "completed")
-4. [ ] Status transition validation
-5. [ ] Duplicate submission prevention
-6. [ ] Refresh after mutation
-7. [ ] Error handling
+1. [x] Confirm order (PATCH /api/orders/:id/status with "confirmed")
+2. [x] Reject order (PATCH /api/orders/:id/status with "rejected")
+3. [x] Complete order (PATCH /api/orders/:id/status with "completed")
+4. [x] Status transition validation
+5. [x] Duplicate submission prevention
+6. [x] Refresh after mutation
+7. [x] Error handling
+
+**Completed:** OrderDetailPage already implemented all supplier actions in _buildBottomActions: Tolak/Konfirmasi for pending orders, Selesai for confirmed orders.
 
 ---
 
