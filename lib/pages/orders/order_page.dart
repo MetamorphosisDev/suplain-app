@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../styles/style.dart';
 import '../../components/skeleton_loading.dart';
 import '../../api/services/order_service.dart';
+import '../../api/services/business_service.dart';
 import '../../api/services/role_service.dart';
 import '../../api/client/api_client.dart';
 import '../../routes/app_routes.dart';
@@ -18,6 +19,7 @@ class OrderPage extends StatefulWidget {
 
 class _OrderPageState extends State<OrderPage> {
   List<dynamic> orders = [];
+  List<dynamic> businessProfiles = [];
   bool isLoading = true;
   String? errorMessage;
   String? currentUserRole;
@@ -31,6 +33,31 @@ class _OrderPageState extends State<OrderPage> {
   Future<void> _loadInitialData() async {
     await _loadUserRole();
     await _loadOrders();
+    await _loadBusinessProfiles();
+  }
+
+  // Loads the business profiles so the supplier name on each order card can be
+  // resolved from the order's supplier_id (a users.id, not the profile id).
+  // Reuses the shared Dio cache, so this is typically a no-op when the home
+  // screen already fetched the profiles.
+  Future<void> _loadBusinessProfiles() async {
+    try {
+      final response = await ApiBusiness.getAllBusinessProfiles();
+      if (!mounted) return;
+      businessProfiles = _asList(response);
+      if (mounted) setState(() {});
+    } catch (_) {
+      // Missing business profiles only affects the display name; the order
+      // list itself is unaffected, so ignore the failure.
+    }
+  }
+
+  List<dynamic> _asList(dynamic response) {
+    if (response is List) return response;
+    if (response is Map && response['data'] is List) {
+      return response['data'] as List;
+    }
+    return const [];
   }
 
   Future<void> _loadUserRole() async {
@@ -123,6 +150,35 @@ class _OrderPageState extends State<OrderPage> {
     }
   }
 
+  // Returns the business_name of the profile whose user_id matches [userId].
+  // Falls back to 'Supplier' when no matching profile exists.
+  String _resolveBusinessName(String? userId) {
+    if (userId == null || userId.isEmpty) return 'Supplier';
+
+    for (final profile in businessProfiles) {
+      if (profile is Map &&
+          profile['user_id']?.toString() == userId &&
+          profile['business_name']?.toString().isNotEmpty == true) {
+        return profile['business_name'].toString();
+      }
+    }
+
+    return 'Supplier';
+  }
+
+  // For supplier-facing orders the backend does not send owner info, so show a
+  // generic label instead of a raw buyer_id.
+  String _ownerDisplayName(dynamic order) {
+    final buyer = order['buyer'];
+    if (buyer is Map && buyer['business_name']?.toString().isNotEmpty == true) {
+      return buyer['business_name'].toString();
+    }
+    if (buyer is Map && buyer['name']?.toString().isNotEmpty == true) {
+      return buyer['name'].toString();
+    }
+    return 'Owner';
+  }
+
   Widget _buildOrderCard(dynamic order) {
     final orderNumber = order['order_number'] ?? order['id'] ?? '-';
     final totalPrice = order['total_price'] ?? order['total'] ?? 0;
@@ -130,10 +186,13 @@ class _OrderPageState extends State<OrderPage> {
     final orderDate = order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
     final isOwner = RoleService.isOwner(currentUserRole);
 
-    // Backend returns buyer_id/supplier_id UUIDs; may include nested objects
-    final supplierName = order['supplier']?['business_name'] ?? order['supplier']?['name'] ?? order['supplier_id']?.toString() ?? '-';
-    final ownerName = order['buyer']?['business_name'] ?? order['buyer']?['name'] ?? order['buyer_id']?.toString() ?? '-';
-    final displayName = isOwner ? supplierName : ownerName;
+    // orders.supplier_id / buyer_id reference users.id, not the business
+    // profile id. Resolve the display name by matching the profile's user_id
+    // to the order's supplier_id.
+    final supplierId = order['supplier_id']?.toString();
+    final supplierName = isOwner ? _resolveBusinessName(supplierId) : '-';
+
+    final displayName = isOwner ? supplierName : _ownerDisplayName(order);
 
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
@@ -144,7 +203,7 @@ class _OrderPageState extends State<OrderPage> {
       elevation: 0,
       color: AppStyle.white,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.orderDetail, extra: order['id']),
+        onTap: () => context.push('${AppRoutes.orderDetail}/${order['id']}'),
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -219,11 +278,33 @@ class _OrderPageState extends State<OrderPage> {
                   ),
                 ],
               ),
+              if (_itemCountLabel(order) != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.list_alt_outlined, size: 14, color: AppStyle.textSecondary),
+                    const SizedBox(width: 6),
+                    Text(
+                      _itemCountLabel(order)!,
+                      style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  // Returns an "N item" label when the order carries its items, otherwise null.
+  String? _itemCountLabel(dynamic order) {
+    final items = order['order_items'];
+    if (items is List && items.isNotEmpty) {
+      return '${items.length} item';
+    }
+    return null;
   }
 
   Widget _buildEmptyState() {

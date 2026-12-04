@@ -5,7 +5,6 @@ import '../pages/auth/welcome_page.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/orders/order_detail_page.dart';
-import '../pages/orders/order_page.dart';
 import '../pages/products/product_detail_page.dart';
 import '../pages/no_connection_page.dart';
 

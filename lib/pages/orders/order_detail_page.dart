@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../styles/style.dart';
+import '../../components/app_bar.dart';
 import '../../components/skeleton_loading.dart';
 import '../../components/toast_notification.dart';
 import '../../api/services/order_service.dart';
+import '../../api/services/business_service.dart';
 import '../../api/services/role_service.dart';
 import '../../api/client/api_client.dart';
 import '../../utils/formatter_number.dart';
@@ -21,6 +23,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Map<String, dynamic>? order;
   List<dynamic> orderItems = [];
   List<dynamic> statusHistories = [];
+  List<dynamic> businessProfiles = [];
   bool isLoading = true;
   String? errorMessage;
   String? currentUserRole;
@@ -35,6 +38,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Future<void> _loadInitialData() async {
     await _loadUserRole();
     await _loadOrderDetail();
+    await _loadBusinessProfiles();
   }
 
   Future<void> _loadUserRole() async {
@@ -42,6 +46,29 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     if (mounted) {
       setState(() => currentUserRole = role);
     }
+  }
+
+  // Loads business profiles so the supplier name can be resolved from the
+  // order's supplier_id (a users.id) via the profile's user_id. Reuses the
+  // shared Dio cache, so this is typically a no-op when the home screen
+  // already fetched the profiles.
+  Future<void> _loadBusinessProfiles() async {
+    try {
+      final response = await ApiBusiness.getAllBusinessProfiles();
+      if (!mounted) return;
+      businessProfiles = _asList(response);
+      if (mounted) setState(() {});
+    } catch (_) {
+      // Missing profiles only affect the display name; ignore the failure.
+    }
+  }
+
+  List<dynamic> _asList(dynamic response) {
+    if (response is List) return response;
+    if (response is Map && response['data'] is List) {
+      return response['data'] as List;
+    }
+    return const [];
   }
 
   Future<void> _loadOrderDetail() async {
@@ -55,43 +82,44 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     try {
       await APIClient.clearCache();
 
-      final results = await Future.wait([
-        OrderService.getOrderById(widget.orderId),
-        OrderService.getOrderItems(widget.orderId),
-        OrderService.getOrderStatusHistories(widget.orderId),
-      ]);
+      // Fetch the order itself first so a missing/unauthorized order shows a
+      // clean error state instead of being masked by the secondary calls.
+      final orderResponse = await OrderService.getOrderById(widget.orderId);
 
       if (!mounted) return;
 
       // Parse order: backend returns { success: true, message: "...", data: { ... } }
-      if (results[0] is Map && results[0]['success'] == true && results[0]['data'] != null) {
-        order = Map<String, dynamic>.from(results[0]['data']);
-      } else if (results[0] is Map) {
-        order = Map<String, dynamic>.from(results[0]);
+      if (orderResponse is Map && orderResponse['success'] == true && orderResponse['data'] != null) {
+        order = Map<String, dynamic>.from(orderResponse['data']);
+      } else if (orderResponse is Map) {
+        order = Map<String, dynamic>.from(orderResponse);
       }
 
-      // Parse order items: backend returns { success: true, message: "...", data: [...] }
-      if (results[1] is Map && results[1]['success'] == true && results[1]['data'] is List) {
-        orderItems = results[1]['data'];
-      } else if (results[1] is List) {
-        orderItems = results[1];
-      } else if (results[1] is Map && results[1]['data'] is List) {
-        orderItems = results[1]['data'];
-      } else if (results[1] is Map) {
-        orderItems = [results[1]];
+      if (order == null) {
+        throw Exception('Pesanan tidak ditemukan.');
       }
 
-      // Parse status histories: backend returns { success: true, message: "...", data: [...] }
-      if (results[2] is Map && results[2]['success'] == true && results[2]['data'] is List) {
-        statusHistories = results[2]['data'];
-      } else if (results[2] is List) {
-        statusHistories = results[2];
-      } else if (results[2] is Map && results[2]['data'] is List) {
-        statusHistories = results[2]['data'];
-      } else if (results[2] is Map) {
-        statusHistories = [results[2]];
+      // Items and history are optional: a failure (e.g. 404) only means there
+      // is nothing to show, not that the page failed to load.
+      try {
+        final itemsResponse = await OrderService.getOrderItems(widget.orderId);
+        if (!mounted) return;
+        orderItems = _asList(itemsResponse);
+      } catch (_) {
+        if (!mounted) return;
+        orderItems = [];
       }
 
+      try {
+        final historyResponse = await OrderService.getOrderStatusHistories(widget.orderId);
+        if (!mounted) return;
+        statusHistories = _asList(historyResponse);
+      } catch (_) {
+        if (!mounted) return;
+        statusHistories = [];
+      }
+
+      if (!mounted) return;
       setState(() => isLoading = false);
     } catch (e) {
       if (!mounted) return;
@@ -323,11 +351,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
 
     if (confirmed != true) return;
+    if (!mounted) return;
 
     final productCode = codeController.text.trim();
     final quantity = double.tryParse(qtyController.text.trim());
 
     if (productCode.isEmpty || quantity == null || quantity <= 0) {
+      if (!mounted) return;
       CustomToast.show(
         context,
         message: 'Kode produk dan jumlah wajib diisi dengan benar',
@@ -412,9 +442,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
 
     if (confirmed != true) return;
+    if (!mounted) return;
 
     final quantity = double.tryParse(qtyController.text.trim());
     if (quantity == null || quantity <= 0) {
+      if (!mounted) return;
       CustomToast.show(
         context,
         message: 'Jumlah harus berupa angka positif',
@@ -618,15 +650,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: AppBar(
-        title: Text('Detail Pesanan', style: AppStyle.title),
-        backgroundColor: AppStyle.background,
-        elevation: 0,
-        foregroundColor: AppStyle.textPrimary,
-        centerTitle: true,
-      ),
-      body: _buildBody(statusLabel, statusColor),
-      bottomNavigationBar: _buildBottomActions(statusLabel, statusColor),
+      appBar: const Appbar(showBack: true, title: 'Detail Pesanan'),
+      body: SafeArea(child: _buildBody(statusLabel, statusColor)),
+      bottomNavigationBar: _buildBottomActions(),
     );
   }
 
@@ -667,10 +693,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       );
     }
 
-    if (order == null) {
-      return const Center(child: Text('Pesanan tidak ditemukan'));
-    }
-
     return RefreshIndicator(
       color: AppStyle.primary,
       onRefresh: _loadOrderDetail,
@@ -679,29 +701,76 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
+            if (order == null)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'Pesanan tidak ditemukan',
+                    style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                  ),
+                ),
+              )
+            else ...[
             _buildOrderInfoCard(statusLabel, statusColor),
             const SizedBox(height: 16),
+            if (_isOwner) _buildSupplierCard(),
+            if (_isOwner) const SizedBox(height: 16),
             _buildOrderItemsCard(),
             const SizedBox(height: 16),
             if (statusHistories.isNotEmpty) _buildStatusHistoryCard(),
-            const SizedBox(height: 100), // Space for bottom bar
+            const SizedBox(height: 24),
+            ],
           ],
         ),
       ),
     );
   }
 
+  // orders.supplier_id references users.id, not the business profile id.
+  // Resolve the profile by matching its user_id to the order's supplier_id.
+  Map<dynamic, dynamic>? _matchingProfile(String? userId) {
+    if (userId == null || userId.isEmpty) return null;
+
+    for (final profile in businessProfiles) {
+      if (profile is Map && profile['user_id']?.toString() == userId) {
+        return profile;
+      }
+    }
+
+    return null;
+  }
+
+  String _resolveBusinessName(String? userId) {
+    final profile = _matchingProfile(userId);
+    if (profile?['business_name']?.toString().isNotEmpty == true) {
+      return profile!['business_name'].toString();
+    }
+    return 'Supplier';
+  }
+
+  // The owner's business name is not exposed on orders (the backend sends only
+  // a buyer_id UUID), so show a generic label instead of a raw UUID.
+  String _resolveOwnerName() {
+    final buyer = order?['buyer'];
+    if (buyer is Map && buyer['business_name']?.toString().isNotEmpty == true) {
+      return buyer['business_name'].toString();
+    }
+    if (buyer is Map && buyer['name']?.toString().isNotEmpty == true) {
+      return buyer['name'].toString();
+    }
+    return 'Owner';
+  }
+
   Widget _buildOrderInfoCard(String statusLabel, Color statusColor) {
     final orderNumber = order!['order_number'] ?? order!['id'] ?? '-';
-    final orderDate = order!['created_at'] ?? order!['ordered_at'] ?? order!['order_date'];
+    final orderDate = order!['ordered_at'] ?? order!['created_at'];
     final notes = order!['notes']?.toString() ?? '';
-    final totalPrice = order!['total_price'] ?? order!['total'] ?? 0;
+    final totalPrice = (order!['total_price'] as num?)?.toDouble() ?? 0;
 
-    // Owner/Supplier info - backend returns buyer_id/supplier_id UUIDs
-    // May include nested buyer/supplier objects with business_name in some responses
-    final ownerName = order!['buyer']?['business_name'] ?? order!['buyer']?['name'] ?? order!['buyer_id']?.toString() ?? '-';
-    final supplierName = order!['supplier']?['business_name'] ?? order!['supplier']?['name'] ?? order!['supplier_id']?.toString() ?? '-';
+    final supplierName = _resolveBusinessName(order!['supplier_id']?.toString());
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -731,19 +800,25 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             _infoRow('Nomor Pesanan', orderNumber.toString()),
             _infoRow('Tanggal Pesanan', _formatDate(orderDate)),
             if (_isOwner) _infoRow('Supplier', supplierName),
-            if (_isSupplier) _infoRow('Owner', ownerName),
+            if (_isSupplier) _infoRow('Owner', _resolveOwnerName()),
             if (notes.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               _infoRow('Catatan', notes, isMultiline: true),
             ],
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 8),
+            const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Total Harga', style: AppStyle.body.copyWith(fontWeight: FontWeight.w600)),
-                Text(NumberFormat.rupiahFormat(totalPrice), style: AppStyle.title.copyWith(color: AppStyle.primary)),
+                Text(
+                  orderItems.isEmpty
+                      ? 'Jumlah item'
+                      : '${orderItems.length} item',
+                  style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  NumberFormat.rupiahFormat(totalPrice),
+                  style: AppStyle.title.copyWith(color: AppStyle.primary),
+                ),
               ],
             ),
           ],
@@ -763,15 +838,28 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           Text(
             value,
             style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
-            maxLines: isMultiline ? 3 : 1,
-            overflow: isMultiline ? TextOverflow.ellipsis : TextOverflow.ellipsis,
+            maxLines: isMultiline ? 3 : null,
+            overflow: isMultiline ? TextOverflow.ellipsis : null,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildOrderItemsCard() {
+  Widget _buildSupplierCard() {
+    final profile = _matchingProfile(order!['supplier_id']?.toString());
+    if (profile == null) return const SizedBox.shrink();
+
+    final rows = <String, String>{
+      if (profile['business_phone']?.toString().isNotEmpty == true)
+        'Kontak': profile['business_phone'].toString(),
+      if (profile['business_email']?.toString().isNotEmpty == true)
+        'Email': profile['business_email'].toString(),
+      if (profile['business_address']?.toString().isNotEmpty == true)
+        'Alamat': profile['business_address'].toString(),
+    };
+    if (rows.isEmpty) return const SizedBox.shrink();
+
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 0,
@@ -781,7 +869,40 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Item Pesanan', style: AppStyle.title),
+            Text('Informasi Supplier', style: AppStyle.title),
+            const SizedBox(height: 12),
+            for (final entry in rows.entries) ...[
+              _infoRow(entry.key, entry.value, isMultiline: entry.key == 'Alamat'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderItemsCard() {
+    final totalQuantity = orderItems.fold<double>(0, (sum, item) {
+      final quantity = (item is Map ? item['quantity'] : null);
+      return sum + ((quantity as num?)?.toDouble() ?? 0);
+    });
+
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
+      color: AppStyle.white,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Item Pesanan', style: AppStyle.title),
+                if (orderItems.isNotEmpty)
+                  Text('${orderItems.length} item · ${NumberFormat.formatStock(totalQuantity)} total', style: AppStyle.caption),
+              ],
+            ),
             const SizedBox(height: 12),
             if (orderItems.isEmpty)
               Center(
@@ -804,13 +925,27 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
+  // The order items API does not include a product image, so use a static tile.
+  Widget _buildItemImagePlaceholder() {
+    return Center(
+      child: Icon(Icons.storefront_outlined, color: AppStyle.primary, size: 24),
+    );
+  }
+
   Widget _buildOrderItemCard(dynamic item) {
-    final productName = item['product']?['name'] ?? item['product_name'] ?? '-';
-    final productCode = item['product']?['code'] ?? item['product_code'] ?? '-';
-    final quantity = item['quantity'] ?? 0;
-    final unit = item['product']?['unit']?['abbreviation'] ?? item['unit'] ?? '';
-    final unitPrice = item['unit_price'] ?? item['price'] ?? 0;
-    final subtotal = item['subtotal'] ?? item['total'] ?? (unitPrice * quantity);
+    final productName = item['product_name']?.toString().isNotEmpty == true
+        ? item['product_name'].toString()
+        : '-';
+    final productCode = item['product_code']?.toString().isNotEmpty == true
+        ? item['product_code'].toString()
+        : '';
+    final quantity = (item['quantity'] as num?)?.toDouble() ?? 0;
+    final unit = item['unit_name']?.toString().isNotEmpty == true
+        ? item['unit_name'].toString()
+        : '';
+    final unitPrice = (item['unit_price'] as num?)?.toDouble() ?? 0;
+    final subtotal = (item['subtotal'] as num?)?.toDouble() ??
+        (unitPrice * quantity).roundToDouble();
 
     final canEditItem = _isOwner && _isPending;
 
@@ -822,12 +957,22 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppStyle.mint,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: _buildItemImagePlaceholder(),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(productName.toString(), style: AppStyle.body.copyWith(fontWeight: FontWeight.w600)),
-                    if (productCode.toString().isNotEmpty && productCode != '-')
+                    Text(productName, style: AppStyle.body.copyWith(fontWeight: FontWeight.w600)),
+                    if (productCode.isNotEmpty)
                       Text('Kode: $productCode', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
                   ],
                 ),
@@ -890,12 +1035,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   Widget _buildStatusHistoryItem(dynamic history, bool isFirst) {
-    final status = history['status']?.toString() ?? '';
+    // Backend history fields: previous_status, new_status, created_at, note
+    final status = history['new_status']?.toString() ?? history['status']?.toString() ?? '';
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
-    final changedAt = history['changed_at'] ?? history['created_at'];
-    // Backend returns changed_by as UUID string, not object
-    final changedBy = history['changed_by']?.toString() ?? 'System';
+    final changedAt = history['created_at'] ?? history['changed_at'];
+    // changed_by is a users.id UUID; the user's display name is not exposed.
+    final changedBy = history['changed_by']?.toString() ?? 'Sistem';
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -934,10 +1080,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ],
               ),
               Text('Oleh: $changedBy', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
-              if (history['notes'] != null && history['notes'].toString().isNotEmpty)
+              if (history['note'] != null && history['note'].toString().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text('Catatan: ${history['notes']}', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+                  child: Text('Catatan: ${history['note']}', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
                 ),
             ],
           ),
@@ -946,7 +1092,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
-  Widget _buildBottomActions(String statusLabel, Color statusColor) {
+  Widget _buildBottomActions() {
     final isPending = _isPending;
     final isConfirmed = _isConfirmed;
     final isOwner = _isOwner;
