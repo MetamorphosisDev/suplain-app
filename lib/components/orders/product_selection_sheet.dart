@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../styles/style.dart';
 import '../../../utils/formatter_number.dart';
+import '../../../utils/api_helpers.dart';
 import '../../../api/services/product_service.dart';
 import '../../../api/services/category_service.dart';
 
@@ -62,8 +64,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
       if (!mounted) return;
 
       setState(() {
-        _products = _asList(results[0]);
-        _categories = _asList(results[1]);
+        _products = parseListResponse(results[0]);
+        _categories = parseListResponse(results[1]);
         _isLoading = false;
       });
     } catch (_) {
@@ -73,20 +75,6 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
         _errorMessage = 'Gagal memuat produk supplier.';
       });
     }
-  }
-
-  List<dynamic> _asList(dynamic response) {
-    if (response is List) return response;
-    if (response is Map && response['data'] is List) {
-      return response['data'] as List;
-    }
-    return const [];
-  }
-
-  double _parseNum(dynamic value) {
-    if (value is num) return value.toDouble();
-    if (value is String) return double.tryParse(value) ?? 0;
-    return 0;
   }
 
   List<dynamic> get _filteredProducts {
@@ -114,7 +102,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
 
   void _selectProduct(dynamic product) {
     if (product is! Map) return;
-    final minOrder = _parseNum(product['minimum_order_quantity']);
+    final minOrder = parseNum(product['minimum_order_quantity']);
     _quantity = minOrder > 0 ? minOrder : 1;
     setState(() => _selectedProduct = product);
   }
@@ -122,8 +110,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
   void _changeQuantity(double delta) {
     final product = _selectedProduct;
     if (product is! Map) return;
-    final stock = _parseNum(product['stock']);
-    final minOrder = _parseNum(product['minimum_order_quantity']);
+    final stock = parseNum(product['stock']);
+    final minOrder = parseNum(product['minimum_order_quantity']);
     final floor = minOrder > 0 ? minOrder : 1.0;
     final capped = stock > 0 ? stock : double.infinity;
     setState(() => _quantity = (_quantity + delta).clamp(floor, capped));
@@ -371,9 +359,9 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
     final product = _selectedProduct as Map;
     final name = (product['name'] ?? 'Produk').toString();
     final category = _getCategoryName(product['category_id']);
-    final price = _parseNum(product['price']);
-    final stock = _parseNum(product['stock']);
-    final minOrder = _parseNum(product['minimum_order_quantity']);
+    final price = parseNum(product['price']);
+    final stock = parseNum(product['stock']);
+    final minOrder = parseNum(product['minimum_order_quantity']);
     final floor = minOrder > 0 ? minOrder : 1;
     final unit = product['unit_name']?.toString() ?? '';
     final subtotal = price * _quantity;
@@ -581,9 +569,10 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = (product['name'] ?? 'Produk').toString();
-    final price = _parseNum(product['price']);
-    final stock = _parseNum(product['stock']);
-    final minOrder = _parseNum(product['minimum_order_quantity']);
+    final price = parseNum(product['price']);
+    final stock = parseNum(product['stock']);
+    final minOrder = parseNum(product['minimum_order_quantity']);
+    final imageUrl = product['image_url']?.toString() ?? '';
     final unit = product['unit_name']?.toString() ?? '';
     final isAvailable = stock > 0 && stock >= minOrder;
 
@@ -606,10 +595,35 @@ class _ProductCard extends StatelessWidget {
                 color: AppStyle.mint.withAlpha(80),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                Icons.storefront_outlined,
-                color: isAvailable ? AppStyle.primary : AppStyle.textSecondary.withAlpha(100),
-                size: 22,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: imageUrl.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: imageUrl,
+                        fit: BoxFit.cover,
+                        width: 52,
+                        height: 52,
+                        placeholder: (context, url) => Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppStyle.primary,
+                            ),
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => Icon(
+                          Icons.storefront_outlined,
+                          color: isAvailable ? AppStyle.primary : AppStyle.textSecondary.withAlpha(100),
+                          size: 22,
+                        ),
+                      )
+                    : Icon(
+                        Icons.storefront_outlined,
+                        color: isAvailable ? AppStyle.primary : AppStyle.textSecondary.withAlpha(100),
+                        size: 22,
+                      ),
               ),
             ),
             const SizedBox(width: 10),
@@ -659,12 +673,6 @@ class _ProductCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  double _parseNum(dynamic value) {
-    if (value is num) return value.toDouble();
-    if (value is String) return double.tryParse(value) ?? 0;
-    return 0;
   }
 }
 
