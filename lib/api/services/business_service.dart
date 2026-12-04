@@ -29,7 +29,7 @@ class ApiBusiness {
     String id,
     Map<String, dynamic> data,
   ) async {
-    APIClient.put('/business-profile/$id', data);
+    return APIClient.put('/business-profile/$id', data);
   }
 
   static Future<dynamic> deleteBusinessProfile(String id) async {
