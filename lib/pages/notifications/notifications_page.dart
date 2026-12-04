@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../styles/style.dart';
 import '../../components/skeleton_loading.dart';
 import '../../components/notifications/notification_item.dart';
+import '../../components/state_views.dart';
 
 import '../../api/services/notification_service.dart';
 import '../../utils/api_helpers.dart';
@@ -22,10 +24,27 @@ class _NotificationsPageState extends State<NotificationsPage> {
   bool isLoading = true;
   String? errorMessage;
 
+  // Local read tracking (since no mark-as-read endpoint)
+  Set<String> _readIds = {};
+
   @override
   void initState() {
     super.initState();
+    _loadReadIds();
     loadNotifications();
+  }
+
+  Future<void> _loadReadIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList('notification_read_ids') ?? [];
+    if (mounted) setState(() => _readIds = ids.toSet());
+  }
+
+  Future<void> _markAsRead(String id) async {
+    if (_readIds.contains(id)) return;
+    setState(() => _readIds.add(id));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('notification_read_ids', _readIds.toList());
   }
 
   Future<void> loadNotifications() async {
@@ -39,25 +58,96 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
       if (!mounted) return;
 
-      setState(() {
-        notifications = parseListResponse(response);
-      });
+      final list = parseListResponse(response);
+      // Merge local read state
+      for (final n in list) {
+        final id = n['id']?.toString();
+        if (id != null && _readIds.contains(id)) {
+          n['is_read'] = true;
+        }
+      }
+
+      setState(() => notifications = list);
     } catch (error) {
       if (!mounted) return;
       setState(() {
         notifications = [];
-        errorMessage =
-            'Failed to load notifications. Please check your connection.';
+        errorMessage = 'Gagal memuat notifikasi. Periksa koneksi Anda.';
       });
     } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
   Future<void> _onRefresh() async {
     await loadNotifications();
+  }
+
+  void _handleTap(dynamic notification) {
+    final id = notification['id']?.toString();
+    if (id != null) _markAsRead(id);
+
+    final data = notification['data'];
+    if (data is Map) {
+      final orderId = data['order_id']?.toString();
+      final productId = data['product_id']?.toString();
+      final productCode = data['product_code']?.toString();
+
+      if (orderId != null && orderId.isNotEmpty) {
+        context.push(AppRoutes.orderDetail, extra: orderId);
+      } else if (productId != null && productId.isNotEmpty) {
+        context.push(AppRoutes.productDetail, extra: {'id': productId});
+      } else if (productCode != null && productCode.isNotEmpty) {
+        context.push(AppRoutes.productDetail, extra: {'code': productCode});
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: _onRefresh,
+      color: AppStyle.primary,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Notifikasi', style: AppStyle.heading),
+            const SizedBox(height: 8),
+            Text(
+              'Tetap update dengan aktivitas bisnis Anda.',
+              style: AppStyle.caption,
+            ),
+            const SizedBox(height: 24),
+
+            if (isLoading)
+              _buildLoading()
+            else if (errorMessage != null)
+              ErrorState(
+                message: errorMessage!,
+                onAction: loadNotifications,
+              )
+            else if (notifications.isEmpty)
+              EmptyState(
+                icon: Icons.notifications_none_outlined,
+                title: 'Belum ada notifikasi',
+                message: 'Notifikasi akan muncul di sini saat ada aktivitas baru.',
+                actionLabel: 'Muat Ulang',
+                onAction: loadNotifications,
+              )
+            else
+              ...notifications.map(
+                (notification) => NotificationItem(
+                  notification: notification,
+                  onTap: () => _handleTap(notification),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildLoading() {
@@ -86,110 +176,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildEmpty() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.notifications_none_outlined,
-              size: 56,
-              color: AppStyle.textSecondary.withAlpha(120),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No notifications yet.',
-              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildError() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 56,
-              color: AppStyle.error.withAlpha(120),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              errorMessage ?? 'Failed to load notifications.',
-              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: loadNotifications,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppStyle.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-              ),
-              child: const Text('Try Again'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: _onRefresh,
-      color: AppStyle.primary,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Notifications', style: AppStyle.heading),
-            const SizedBox(height: 8),
-            Text(
-              'Stay updated with your business activity.',
-              style: AppStyle.caption,
-            ),
-            const SizedBox(height: 24),
-
-            if (isLoading)
-              _buildLoading()
-            else if (errorMessage != null)
-              _buildError()
-            else if (notifications.isEmpty)
-              _buildEmpty()
-            else
-              ...notifications.map(
-                (notification) => NotificationItem(
-                  notification: notification,
-                  onTap: () {
-                    final data = notification['data'];
-                    if (data is Map && data['id'] != null) {
-                      context.push(AppRoutes.productDetail, extra: data);
-                    }
-                  },
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

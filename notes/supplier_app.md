@@ -330,12 +330,14 @@ suplain_application/
 **Planned Commit:** `feat(supplier): improve notification experience`
 
 ### Tasks
-1. [ ] Notification list (GET /api/notifications)
-2. [ ] Read/unread states (local tracking)
-3. [ ] Mark as read (local)
-4. [ ] Navigation to related order
-5. [ ] Refresh, loading, empty, error states
-6. [ ] Type-based icons and colors
+1. [x] Notification list (GET /api/notifications)
+2. [x] Read/unread states (local tracking via SharedPreferences)
+3. [x] Mark as read (local)
+4. [x] Navigation to related order
+5. [x] Refresh, loading, empty, error states
+6. [x] Type-based icons and colors
+
+**Completed:** Updated NotificationsPage with local read tracking using SharedPreferences, navigation to order detail when notification data contains order_id, EmptyState/ErrorState with action buttons, and Indonesian labels.
 
 ---
 
