@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../styles/style.dart';
 import '../../components/app_bar.dart';
@@ -7,6 +8,7 @@ import '../../components/toast_notification.dart';
 import '../../components/orders/product_selection_sheet.dart';
 import '../../api/services/order_service.dart';
 import '../../api/services/business_service.dart';
+import '../../api/services/payment_service.dart';
 import '../../api/services/role_service.dart';
 import '../../api/client/api_client.dart';
 import '../../utils/formatter_number.dart';
@@ -25,6 +27,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   List<dynamic> orderItems = [];
   List<dynamic> statusHistories = [];
   List<dynamic> businessProfiles = [];
+  Map<String, dynamic>? payment;
   bool isLoading = true;
   String? errorMessage;
   String? currentUserRole;
@@ -40,6 +43,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     await _loadUserRole();
     await _loadOrderDetail();
     await _loadBusinessProfiles();
+    await _loadPayment();
   }
 
   Future<void> _loadUserRole() async {
@@ -49,10 +53,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
-  // Loads business profiles so the supplier name can be resolved from the
-  // order's supplier_id (a users.id) via the profile's user_id. Reuses the
-  // shared Dio cache, so this is typically a no-op when the home screen
-  // already fetched the profiles.
   Future<void> _loadBusinessProfiles() async {
     try {
       final response = await ApiBusiness.getAllBusinessProfiles();
@@ -72,8 +72,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     return const [];
   }
 
-  // Numeric fields (total_price, quantity, unit_price, subtotal) may come
-  // back as JSON numbers or numeric strings depending on the response.
   double _parseNum(dynamic value) {
     if (value is num) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0;
@@ -91,15 +89,12 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     try {
       await APIClient.clearCache();
 
-      // Fetch the order itself first so a missing/unauthorized order shows a
-      // clean error state instead of being masked by the secondary calls.
       final orderResponse = await OrderService.getOrderById(widget.orderId);
 
       if (!mounted) return;
 
-      // Parse order: backend returns { success: true, message: "...", data: { ... } }
       if (orderResponse is Map && orderResponse['success'] == true && orderResponse['data'] != null) {
-        order = Map<String, dynamic>.from(orderResponse['data']);
+        order = Map<String, dynamic>.from(orderResponse['data'] as Map);
       } else if (orderResponse is Map) {
         order = Map<String, dynamic>.from(orderResponse);
       }
@@ -108,8 +103,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         throw Exception('Pesanan tidak ditemukan.');
       }
 
-      // Items and history are optional: a failure (e.g. 404) only means there
-      // is nothing to show, not that the page failed to load.
       try {
         final itemsResponse = await OrderService.getOrderItems(widget.orderId);
         if (!mounted) return;
@@ -139,6 +132,23 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
+  Future<void> _loadPayment() async {
+    if (order == null) return;
+
+    try {
+      final response = await PaymentService.getPaymentByOrder(widget.orderId);
+      if (!mounted) return;
+
+      if (response is Map && response['data'] != null) {
+        setState(() => payment = Map<String, dynamic>.from(response['data'] as Map<String, dynamic>));
+      } else if (response is Map) {
+        setState(() => payment = Map<String, dynamic>.from(response));
+      }
+    } catch (_) {
+      // Payment may not exist yet for pending orders — that's not an error.
+    }
+  }
+
   String _getStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'pending':
@@ -152,7 +162,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       case 'cancelled':
         return 'Dibatalkan';
       default:
-        return status ?? 'Unknown';
+        return status ?? 'Tidak diketahui';
     }
   }
 
@@ -183,12 +193,64 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
+  String _formatDateShort(dynamic dateValue) {
+    if (dateValue == null) return '-';
+    try {
+      final date = DateTime.parse(dateValue.toString());
+      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    } catch (_) {
+      return dateValue.toString();
+    }
+  }
+
   bool get _isPending => (order?['status'] ?? '').toLowerCase() == 'pending';
   bool get _isConfirmed => (order?['status'] ?? '').toLowerCase() == 'confirmed';
   bool get _isOwner => RoleService.isOwner(currentUserRole);
   bool get _isSupplier => RoleService.isSupplier(currentUserRole);
 
-  // Owner actions
+  // orders.supplier_id references users.id, not the business profile id.
+  // Resolve the profile by matching its user_id to the order's supplier_id.
+  Map<dynamic, dynamic>? _matchingProfile(String? userId) {
+    if (userId == null || userId.isEmpty) return null;
+
+    for (final profile in businessProfiles) {
+      if (profile is Map && profile['user_id']?.toString() == userId) {
+        return profile;
+      }
+    }
+
+    return null;
+  }
+
+
+
+  String _getProductColorSeed(dynamic item) {
+    final name = item['product_name']?.toString() ?? '';
+    if (name.isEmpty) return 'A';
+    return name[0].toUpperCase();
+  }
+
+  Color _getProductAvatarColor(dynamic item) {
+    final seed = _getProductColorSeed(item);
+    final colors = [
+      AppStyle.primary,
+      AppStyle.secondary,
+      AppStyle.accent,
+      const Color(0xFF6C5CE7),
+      const Color(0xFFE17055),
+      const Color(0xFF00B894),
+      const Color(0xFF0984E3),
+      const Color(0xFFD63031),
+    ];
+    int hash = 0;
+    for (int i = 0; i < seed.length; i++) {
+      hash = (hash * 31 + seed.codeUnitAt(i)) & 0x7FFFFFFF;
+    }
+    return colors[hash % colors.length];
+  }
+
+  // ── Owner actions ──────────────────────────────────────────────────────
+
   Future<void> _showEditNotesDialog() async {
     if (!_isPending) return;
 
@@ -197,6 +259,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Edit Catatan Pesanan'),
         content: TextField(
           controller: notesController,
@@ -221,7 +284,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
 
     if (confirmed != true) return;
-
     await _updateOrderNotes(notesController.text.trim());
   }
 
@@ -263,6 +325,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Batalkan Pesanan'),
         content: const Text('Apakah Anda yakin ingin membatalkan pesanan ini?'),
         actions: [
@@ -379,6 +442,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Ubah Jumlah Item'),
         content: TextField(
           controller: qtyController,
@@ -464,6 +528,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Hapus Item'),
         content: Text('Hapus "$productName" dari pesanan?'),
         actions: [
@@ -513,7 +578,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
-  // Supplier actions
+  // ── Supplier actions ───────────────────────────────────────────────────
+
   Future<void> _updateOrderStatus(String newStatus) async {
     String confirmMessage;
     String buttonText;
@@ -538,6 +604,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('$buttonText Pesanan'),
         content: Text(confirmMessage),
         actions: [
@@ -604,6 +671,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
+  // ── Build ──────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     final status = order?['status']?.toString() ?? 'pending';
@@ -663,7 +732,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
           children: [
             if (order == null)
               Center(
@@ -676,14 +744,22 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
               )
             else ...[
-            _buildOrderInfoCard(statusLabel, statusColor),
-            const SizedBox(height: 16),
-            if (_isOwner) _buildSupplierCard(),
-            if (_isOwner) const SizedBox(height: 16),
-            _buildOrderItemsCard(),
-            const SizedBox(height: 16),
-            if (statusHistories.isNotEmpty) _buildStatusHistoryCard(),
-            const SizedBox(height: 24),
+              _buildOrderHeaderCard(statusLabel, statusColor),
+              const SizedBox(height: 16),
+              if (_isOwner) _buildSupplierCard(),
+              if (_isOwner) const SizedBox(height: 16),
+              _buildOrderItemsCard(),
+              const SizedBox(height: 16),
+              _buildOrderSummaryCard(),
+              const SizedBox(height: 16),
+              if (payment != null) _buildPaymentCard(),
+              const SizedBox(height: 16),
+              if (order!['notes']?.toString().isNotEmpty == true) ...[
+                _buildNotesSection(),
+                const SizedBox(height: 16),
+              ],
+              if (statusHistories.isNotEmpty) _buildStatusHistoryCard(),
+              const SizedBox(height: 24),
             ],
           ],
         ),
@@ -691,48 +767,12 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
-  // orders.supplier_id references users.id, not the business profile id.
-  // Resolve the profile by matching its user_id to the order's supplier_id.
-  Map<dynamic, dynamic>? _matchingProfile(String? userId) {
-    if (userId == null || userId.isEmpty) return null;
+  // ── Order Header Card ────────────────────────────────────────────────
 
-    for (final profile in businessProfiles) {
-      if (profile is Map && profile['user_id']?.toString() == userId) {
-        return profile;
-      }
-    }
-
-    return null;
-  }
-
-  String _resolveBusinessName(String? userId) {
-    final profile = _matchingProfile(userId);
-    if (profile?['business_name']?.toString().isNotEmpty == true) {
-      return profile!['business_name'].toString();
-    }
-    return 'Supplier';
-  }
-
-  // The owner's business name is not exposed on orders (the backend sends only
-  // a buyer_id UUID), so show a generic label instead of a raw UUID.
-  String _resolveOwnerName() {
-    final buyer = order?['buyer'];
-    if (buyer is Map && buyer['business_name']?.toString().isNotEmpty == true) {
-      return buyer['business_name'].toString();
-    }
-    if (buyer is Map && buyer['name']?.toString().isNotEmpty == true) {
-      return buyer['name'].toString();
-    }
-    return 'Owner';
-  }
-
-  Widget _buildOrderInfoCard(String statusLabel, Color statusColor) {
+  Widget _buildOrderHeaderCard(String statusLabel, Color statusColor) {
     final orderNumber = order!['order_number']?.toString() ?? order!['id']?.toString() ?? '-';
     final orderDate = order!['ordered_at'] ?? order!['created_at'];
-    final notes = order!['notes']?.toString() ?? '';
     final totalPrice = _parseNum(order!['total_price']);
-
-    final supplierName = _resolveBusinessName(order!['supplier_id']?.toString());
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -743,53 +783,108 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header: title + status chip
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text('Detail Pesanan', style: AppStyle.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withAlpha(20),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: statusColor.withAlpha(50)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Nomor Pesanan',
+                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        orderNumber,
+                        style: AppStyle.title.copyWith(fontSize: 20, letterSpacing: -0.4),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                  child: Text(statusLabel, style: AppStyle.caption.copyWith(color: statusColor, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: statusColor.withAlpha(15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: statusColor.withAlpha(40)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        statusLabel,
+                        style: AppStyle.caption.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _formatDateShort(orderDate),
+                        style: AppStyle.caption.copyWith(
+                          color: AppStyle.textSecondary,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            // Info rows — each wraps safely
-            _infoRow('Nomor', orderNumber),
-            _infoRow('Tanggal', _formatDate(orderDate)),
-            if (_isOwner) _infoRow('Supplier', supplierName),
-            if (_isSupplier) _infoRow('Owner', _resolveOwnerName()),
-            if (notes.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _infoRow('Catatan', notes, isMultiline: true),
-            ],
-            const Divider(height: 24, color: AppStyle.border),
-            // Summary row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${orderItems.length} item',
-                  style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
-                ),
-                Flexible(
-                  child: Text(
-                    NumberFormat.rupiahFormat(totalPrice),
-                    style: AppStyle.title.copyWith(color: AppStyle.primary),
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppStyle.mint.withAlpha(25),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppStyle.mint.withAlpha(60)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppStyle.primary.withAlpha(20),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.attach_money_outlined,
+                      color: AppStyle.primary,
+                      size: 18,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total Pesanan',
+                          style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          NumberFormat.rupiahFormat(totalPrice),
+                          style: AppStyle.heading.copyWith(
+                            color: AppStyle.primary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -797,37 +892,25 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
-  Widget _infoRow(String label, String value, {bool isMultiline = false}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 72,
-            child: Text(label, style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
-              maxLines: isMultiline ? 3 : 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // ── Supplier Card ────────────────────────────────────────────────────
 
   Widget _buildSupplierCard() {
     final profile = _matchingProfile(order!['supplier_id']?.toString());
     if (profile == null) return const SizedBox.shrink();
 
+    final businessName = profile['business_name']?.toString().isNotEmpty == true
+        ? profile['business_name'].toString()
+        : 'Supplier';
+    final ownerName = profile['name']?.toString().isNotEmpty == true
+        ? profile['name'].toString()
+        : '';
     final phone = profile['business_phone']?.toString() ?? '';
     final email = profile['business_email']?.toString() ?? '';
     final address = profile['business_address']?.toString() ?? '';
-    if (phone.isEmpty && email.isEmpty && address.isEmpty) return const SizedBox.shrink();
+    final logo = profile['business_logo_url']?.toString() ?? '';
+    final description = profile['business_description']?.toString() ?? '';
+
+    final hasContact = phone.isNotEmpty || email.isNotEmpty || address.isNotEmpty;
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -838,16 +921,142 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Supplier', style: AppStyle.title),
-            const SizedBox(height: 10),
-            if (phone.isNotEmpty) _infoRow('Kontak', phone),
-            if (email.isNotEmpty) _infoRow('Email', email),
-            if (address.isNotEmpty) _infoRow('Alamat', address, isMultiline: true),
+            Row(
+              children: [
+                // Supplier avatar / logo
+                Stack(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: AppStyle.mint.withAlpha(40),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppStyle.border.withAlpha(80)),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: logo.isNotEmpty
+                            ? CachedNetworkImage(
+                                imageUrl: logo,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity,
+                                placeholder: (context, url) => Container(
+                                  color: AppStyle.mint.withAlpha(30),
+                                  child: const Icon(Icons.storefront_outlined, color: AppStyle.primary, size: 24),
+                                ),
+                                errorWidget: (context, url, error) => Container(
+                                  color: AppStyle.mint.withAlpha(30),
+                                  child: const Icon(Icons.storefront_outlined, color: AppStyle.textSecondary, size: 24),
+                                ),
+                              )
+                            : Center(
+                                child: Text(
+                                  businessName.isNotEmpty ? businessName[0].toUpperCase() : 'S',
+                                  style: TextStyle(
+                                    color: AppStyle.primary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 20,
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        businessName,
+                        style: AppStyle.title.copyWith(fontSize: 18),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (ownerName.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          ownerName,
+                          style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (hasContact) ...[
+              const SizedBox(height: 16),
+              if (phone.isNotEmpty) ...[
+                _buildContactRow(Icons.phone_outlined, phone),
+                const SizedBox(height: 10),
+              ],
+              if (email.isNotEmpty) ...[
+                _buildContactRow(Icons.email_outlined, email),
+                const SizedBox(height: 10),
+              ],
+              if (address.isNotEmpty) ...[
+                _buildContactRow(Icons.location_on_outlined, address, isMultiline: true),
+              ],
+            ],
+            if (description.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppStyle.background,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppStyle.border.withAlpha(50)),
+                ),
+                child: Text(
+                  description,
+                  style: AppStyle.body.copyWith(color: AppStyle.textSecondary, fontSize: 13),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+
+  Widget _buildContactRow(IconData icon, String text, {bool isMultiline = false}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            color: AppStyle.primary.withAlpha(15),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Center(
+            child: Icon(icon, size: 14, color: AppStyle.primary),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: AppStyle.body.copyWith(color: AppStyle.textPrimary, fontSize: 13),
+            maxLines: isMultiline ? 3 : 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Order Items Card ─────────────────────────────────────────────────
 
   Widget _buildOrderItemsCard() {
     final totalQuantity = orderItems.fold<double>(
@@ -872,18 +1081,24 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 if (orderItems.isNotEmpty)
                   Text(
                     '${orderItems.length} · ${NumberFormat.formatStock(totalQuantity)} total',
-                    style: AppStyle.caption,
+                    style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
                   ),
               ],
             ),
             const SizedBox(height: 12),
             if (orderItems.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  'Belum ada item dalam pesanan ini',
-                  style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                  textAlign: TextAlign.center,
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Column(
+                  children: [
+                    Icon(Icons.inventory_2_outlined, size: 48, color: AppStyle.textSecondary.withAlpha(100)),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Belum ada item dalam pesanan ini',
+                      style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               )
             else
@@ -900,19 +1115,15 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
-  // The order items API does not include a product image, so use a static tile.
-  Widget _buildItemImagePlaceholder() {
-    return Center(
-      child: Icon(Icons.storefront_outlined, color: AppStyle.primary, size: 24),
-    );
-  }
-
   Widget _buildOrderItemCard(dynamic item) {
     final productName = item['product_name']?.toString().isNotEmpty == true
         ? item['product_name'].toString()
         : '-';
     final productCode = item['product_code']?.toString().isNotEmpty == true
         ? item['product_code'].toString()
+        : '';
+    final category = item['category_name']?.toString().isNotEmpty == true
+        ? item['category_name'].toString()
         : '';
     final quantity = _parseNum(item['quantity']);
     final unit = item['unit_name']?.toString().isNotEmpty == true
@@ -926,93 +1137,420 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final canEditItem = _isOwner && _isPending;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top row: image + name/code + subtotal
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppStyle.mint,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: _buildItemImagePlaceholder(),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      productName,
-                      style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (productCode.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          productCode,
-                          style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
+          // Product avatar
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: _getProductAvatarColor(item).withAlpha(20),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: _getProductAvatarColor(item).withAlpha(60)),
+            ),
+            child: Center(
+              child: Text(
+                _getProductColorSeed(item),
+                style: TextStyle(
+                  color: _getProductAvatarColor(item),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
                 ),
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  NumberFormat.rupiahFormat(subtotal),
-                  style: AppStyle.body.copyWith(color: AppStyle.primary, fontWeight: FontWeight.w700),
-                  maxLines: 1,
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Product info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (category.isNotEmpty)
+                  Text(
+                    category,
+                    style: AppStyle.caption.copyWith(color: AppStyle.secondary, fontWeight: FontWeight.w600, fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                const SizedBox(height: 2),
+                Text(
+                  productName,
+                  style: AppStyle.body.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (productCode.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    productCode,
+                    style: AppStyle.caption.copyWith(color: AppStyle.textSecondary, fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppStyle.primary.withAlpha(15),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppStyle.primary.withAlpha(40)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.local_shipping_outlined, size: 12, color: AppStyle.primary),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${NumberFormat.formatStock(quantity)}${unit.isNotEmpty ? ' $unit' : ''}',
+                            style: AppStyle.caption.copyWith(
+                              color: AppStyle.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppStyle.border.withAlpha(60),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        NumberFormat.rupiahFormat(unitPrice),
+                        style: AppStyle.caption.copyWith(
+                          color: AppStyle.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // Subtotal
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                NumberFormat.rupiahFormat(subtotal),
+                style: AppStyle.body.copyWith(color: AppStyle.primary, fontWeight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          // Bottom row: qty + unit + price + edit/delete
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  '${NumberFormat.formatStock(quantity)}${unit.isNotEmpty ? ' $unit' : ''} @ ${NumberFormat.rupiahFormat(unitPrice)}',
-                  style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          const SizedBox(width: 8),
+          // Edit / Delete
+          if (canEditItem) ...[
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: () => _showUpdateItemQuantityDialog(item),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppStyle.primary.withAlpha(15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Icon(Icons.edit_outlined, size: 16, color: AppStyle.primary),
+                    ),
+                  ),
                 ),
-              ),
-              if (canEditItem) ...[
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  onPressed: () => _showUpdateItemQuantityDialog(item),
-                  tooltip: 'Ubah jumlah',
-                  color: AppStyle.primary,
-                  visualDensity: VisualDensity.compact,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                  onPressed: () => _deleteOrderItem(item),
-                  tooltip: 'Hapus item',
-                  color: AppStyle.error,
-                  visualDensity: VisualDensity.compact,
+                const SizedBox(height: 6),
+                GestureDetector(
+                  onTap: () => _deleteOrderItem(item),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppStyle.error.withAlpha(15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Icon(Icons.delete_outline, size: 16, color: AppStyle.error),
+                    ),
+                  ),
                 ),
               ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── Order Summary Card ───────────────────────────────────────────────
+
+  Widget _buildOrderSummaryCard() {
+    final subtotal = orderItems.fold<double>(
+      0,
+      (sum, item) => sum + _parseNum(item is Map ? item['subtotal'] ?? (_parseNum(item['unit_price']) * _parseNum(item['quantity'])) : null),
+    );
+    final totalPrice = _parseNum(order!['total_price']);
+
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
+      color: AppStyle.white,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Ringkasan Pesanan', style: AppStyle.title),
+            const SizedBox(height: 16),
+            _summaryRow('Subtotal', NumberFormat.rupiahFormat(subtotal), isTotal: false),
+            const Divider(height: 24, color: AppStyle.border),
+            _summaryRow('Total', NumberFormat.rupiahFormat(totalPrice), isTotal: true),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _summaryRow(String label, String value, {bool isTotal = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: AppStyle.body.copyWith(
+            color: AppStyle.textSecondary,
+            fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
+            fontSize: isTotal ? 16 : 14,
+          ),
+        ),
+        Text(
+          value,
+          style: AppStyle.body.copyWith(
+            color: isTotal ? AppStyle.primary : AppStyle.textPrimary,
+            fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
+            fontSize: isTotal ? 18 : 14,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Payment Card ─────────────────────────────────────────────────────
+
+  Widget _buildPaymentCard() {
+    if (payment == null) return const SizedBox.shrink();
+
+    final status = payment!['status']?.toString() ?? 'pending';
+    final method = payment!['payment_method']?.toString() ?? '';
+    final methodDisplay = method.isNotEmpty ? method : '-';
+    final amount = _parseNum(payment!['amount'] ?? payment!['total'] ?? payment!['total_price']);
+    final date = payment!['paid_at'] ?? payment!['created_at'] ?? payment!['updated_at'];
+    final ref = payment!['reference']?.toString() ?? '';
+
+    final statusLabel = _getPaymentStatusLabel(status);
+    final statusColor = _getPaymentStatusColor(status);
+
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
+      color: AppStyle.white,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: statusColor.withAlpha(15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Icon(
+                      _getPaymentStatusIcon(status),
+                      color: statusColor,
+                      size: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Pembayaran',
+                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        statusLabel,
+                        style: AppStyle.body.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            _paymentInfoRow('Metode', methodDisplay),
+            _paymentInfoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
+            if (date != null && date.toString().isNotEmpty && date.toString() != 'null') ...[
+              _paymentInfoRow('Tanggal', _formatDate(date)),
             ],
+            if (ref.isNotEmpty) ...[
+              _paymentInfoRow('Referensi', ref.toString()),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _paymentInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 80,
+            child: Text(
+              label,
+              style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: AppStyle.body.copyWith(color: AppStyle.textPrimary, fontWeight: FontWeight.w500),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
     );
   }
+
+  String _getPaymentStatusLabel(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'paid':
+        return 'Lunas';
+      case 'pending':
+        return 'Menunggu Pembayaran';
+      case 'failed':
+        return 'Gagal';
+      case 'expired':
+        return 'Kadaluarsa';
+      default:
+        return status ?? '-';
+    }
+  }
+
+  Color _getPaymentStatusColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'paid':
+        return AppStyle.primary;
+      case 'pending':
+        return AppStyle.accent;
+      case 'failed':
+        return AppStyle.error;
+      case 'expired':
+        return AppStyle.textSecondary;
+      default:
+        return AppStyle.textSecondary;
+    }
+  }
+
+  IconData _getPaymentStatusIcon(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'paid':
+        return Icons.check_circle_outline;
+      case 'pending':
+        return Icons.hourglass_empty;
+      case 'failed':
+        return Icons.error_outline;
+      case 'expired':
+        return Icons.access_time;
+      default:
+        return Icons.payment_outlined;
+    }
+  }
+
+  // ── Notes Section ────────────────────────────────────────────────────
+
+  Widget _buildNotesSection() {
+    final notes = order!['notes']?.toString() ?? '';
+    final isEditable = _isOwner && _isPending;
+
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
+      color: AppStyle.white,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('Catatan Pesanan', style: AppStyle.title),
+                const Spacer(),
+                if (isEditable)
+                  GestureDetector(
+                    onTap: _showEditNotesDialog,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: AppStyle.primary.withAlpha(15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Icon(Icons.edit_outlined, size: 16, color: AppStyle.primary),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppStyle.background,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppStyle.border.withAlpha(50)),
+              ),
+              child: Text(
+                notes,
+                style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Status History Card ──────────────────────────────────────────────
 
   Widget _buildStatusHistoryCard() {
     return Card(
@@ -1025,13 +1563,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Riwayat Status', style: AppStyle.title),
-            const SizedBox(height: 12),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: statusHistories.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 12),
-              itemBuilder: (context, index) => _buildStatusHistoryItem(statusHistories[index], index == 0),
+            const SizedBox(height: 16),
+            Column(
+              children: statusHistories.asMap().entries.map((entry) {
+                final index = entry.key;
+                final history = entry.value;
+                final isLast = index == statusHistories.length - 1;
+                return _buildStatusHistoryItem(history, isFirst: index == 0, isLast: isLast);
+              }).toList(),
             ),
           ],
         ),
@@ -1039,7 +1578,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
-  Widget _buildStatusHistoryItem(dynamic history, bool isFirst) {
+  Widget _buildStatusHistoryItem(dynamic history, {bool isFirst = false, bool isLast = false}) {
     final status = history['new_status']?.toString() ?? history['status']?.toString() ?? '';
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
@@ -1048,41 +1587,38 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final note = history['note']?.toString() ?? '';
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Timeline dot + line
-          SizedBox(
-            width: 20,
-            child: Column(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: statusColor,
-                    shape: BoxShape.circle,
-                  ),
+          // Timeline connector
+          Column(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: statusColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppStyle.white, width: 2),
                 ),
-                if (!isFirst)
-                  Expanded(
-                    child: Container(
-                      width: 1.5,
-                      color: AppStyle.border,
-                    ),
-                  ),
-              ],
-            ),
+              ),
+              if (!isLast)
+                Container(
+                  width: 2,
+                  height: 32,
+                  color: AppStyle.border,
+                ),
+            ],
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Flexible(
+                    Expanded(
                       child: Text(
                         statusLabel,
                         style: AppStyle.body.copyWith(fontWeight: FontWeight.w600, color: statusColor),
@@ -1090,10 +1626,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        _formatDate(changedAt),
+                        _formatDateShort(changedAt),
                         style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1101,22 +1637,30 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     ),
                   ],
                 ),
-                Text(
-                  'Oleh: $changedBy',
-                  style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (note.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      note,
-                      style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(Icons.person_outline, size: 12, color: AppStyle.textSecondary),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        'Oleh: $changedBy',
+                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
+                  ],
+                ),
+                if (note.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    note,
+                    style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
+                ],
               ],
             ),
           ),
@@ -1124,6 +1668,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       ),
     );
   }
+
+  // ── Bottom Actions ───────────────────────────────────────────────────
 
   Widget _buildBottomActions() {
     final isPending = _isPending;
@@ -1251,10 +1797,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     );
   }
 
+  // ── Skeletons ────────────────────────────────────────────────────────
+
   Widget _buildSkeleton() {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _buildCardSkeleton(),
+        const SizedBox(height: 16),
         _buildCardSkeleton(),
         const SizedBox(height: 16),
         _buildCardSkeleton(),
