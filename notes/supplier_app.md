@@ -312,13 +312,15 @@ suplain_application/
 **Planned Commit:** `feat(supplier): separate personal and business profiles`
 
 ### Tasks
-1. [ ] Personal information section (GET/PUT /api/profile)
-2. [ ] Business information section (GET/POST/PUT /api/business-profile)
-3. [ ] Separate editing flows
-4. [ ] Image upload for business logo/image
-5. [ ] Validation
-6. [ ] Save feedback
-7. [ ] Correct data relationships (user_id vs business_profile.id)
+1. [x] Personal information section (GET/PUT /api/profile)
+2. [x] Business information section (GET/POST/PUT /api/business-profile)
+3. [x] Separate editing flows
+4. [x] Image upload for business logo/image
+5. [x] Validation
+6. [x] Save feedback
+7. [x] Correct data relationships (user_id vs business_profile.id)
+
+**Completed:** Updated ProfilePage to show separate Business Profile section for suppliers. Added business profile editing with logo picker, business info fields (name, description, phone, email, address), and bank account fields. Business profile loads from GET /api/business-profile/home and saves via POST/PUT /api/business-profile.
 
 ---
 
