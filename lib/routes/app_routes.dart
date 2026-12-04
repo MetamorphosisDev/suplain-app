@@ -8,6 +8,7 @@ import '../pages/orders/order_detail_page.dart';
 import '../pages/products/product_detail_page.dart';
 import '../pages/products/create_product_page.dart';
 import '../pages/products/edit_product_page.dart';
+import '../pages/products/inventory_page.dart';
 import '../pages/no_connection_page.dart';
 
 class AppRoutes {
@@ -21,6 +22,7 @@ class AppRoutes {
   static const String productDetail = '/product-detail';
   static const String createProduct = '/products/create';
   static const String editProduct = '/products/edit';
+  static const String inventory = '/inventory';
   static const String orders = '/orders';
   static const String orderDetail = '/orders/:id';
   static const String notifications = '/notifications';
@@ -71,6 +73,11 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.editProduct,
         name: 'editProduct',
         builder: (context, state) => EditProductPage(product: state.extra),
+      ),
+      GoRoute(
+        path: AppRoutes.inventory,
+        name: 'inventory',
+        builder: (context, state) => const InventoryPage(),
       ),
       GoRoute(
         path: AppRoutes.orders,

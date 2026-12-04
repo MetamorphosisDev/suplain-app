@@ -6,6 +6,7 @@ import '../routes/app_routes.dart';
 import '../pages/orders/order_page.dart';
 import '../pages/products/products_page.dart';
 import '../pages/products/supplier_products_page.dart';
+import '../pages/products/inventory_page.dart';
 import '../pages/notifications/notifications_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../api/services/role_service.dart';
@@ -96,11 +97,18 @@ class _DashboardShellState extends State<DashboardShell> {
         return const SupplierProductsPage();
       case 1:
         return const OrderPage();
-      case 3:
-        return const NotificationsPage();
-      case 4:
-        return const ProfilePage();
       case 2:
+        return SupplierHomeDashboard(
+          onNavigateToProducts: _switchToProducts,
+          onNavigateToOrders: () => setState(() => selectedIndex = 1),
+          onProductTap: _openProductDetail,
+        );
+      case 3:
+        return const InventoryPage();
+      case 4:
+        return const NotificationsPage();
+      case 5:
+        return const ProfilePage();
       default:
         return SupplierHomeDashboard(
           onNavigateToProducts: _switchToProducts,
@@ -117,7 +125,9 @@ class _DashboardShellState extends State<DashboardShell> {
           return 'Produk Saya';
         case 1:
           return 'Pesanan Masuk';
-        case 4:
+        case 3:
+          return 'Inventaris';
+        case 5:
           return 'Profil';
         default:
           return null;
@@ -152,7 +162,11 @@ class _DashboardShellState extends State<DashboardShell> {
       ),
       body: SafeArea(child: _buildTabContent(selectedIndex)),
       bottomNavigationBar: SafeArea(
-        child: NavigationMenu(index: selectedIndex, onTap: _onTabTapped),
+        child: NavigationMenu(
+          index: selectedIndex,
+          onTap: _onTabTapped,
+          userRole: currentUserRole,
+        ),
       ),
     );
   }

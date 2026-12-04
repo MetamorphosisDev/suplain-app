@@ -243,12 +243,14 @@ suplain_application/
 **Planned Commit:** `feat(supplier): support product image uploads`
 
 ### Tasks
-1. [ ] Image picker integration
-2. [ ] Image preview
-3. [ ] Image validation (format, size)
-4. [ ] Multipart upload to `/api/products` and `/api/products/:code`
-5. [ ] Edit image replacement
-6. [ ] Error handling
+1. [x] Image picker integration
+2. [x] Image preview
+3. [x] Image validation (format, size)
+4. [x] Multipart upload to `/api/products` and `/api/products/:code`
+5. [x] Edit image replacement
+6. [x] Error handling
+
+**Completed:** Implemented as part of Phase 3 in CreateProductPage and EditProductPage.
 
 ---
 
@@ -258,11 +260,13 @@ suplain_application/
 **Planned Commit:** `feat(supplier): implement inventory management`
 
 ### Tasks
-1. [ ] Stock overview
-2. [ ] Stock update (PATCH /api/products/:code/stock)
-3. [ ] Stock movement history (GET /api/product/stock-movements)
-4. [ ] Low stock indication
-5. [ ] Validation
+1. [x] Stock overview
+2. [x] Stock update (PATCH /api/products/:code/stock)
+3. [x] Stock movement history (GET /api/product/stock-movements)
+4. [x] Low stock indication
+5. [x] Validation
+
+**Completed:** Implemented InventoryPage with stock overview cards, product stock list with update dialog, stock movement history with filtering by product. Added inventory tab to supplier navigation (6 tabs: Products, Orders, Home, Inventory, Notifications, Profile).
 
 ---
 
