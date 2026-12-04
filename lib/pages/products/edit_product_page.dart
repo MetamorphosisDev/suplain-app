@@ -354,7 +354,7 @@ class _EditProductPageState extends State<EditProductPage> {
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
-                value: _selectedCategoryId,
+                initialValue: _selectedCategoryId,
                 decoration: InputDecoration(
                   labelText: 'Kategori',
                   labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
@@ -396,7 +396,7 @@ class _EditProductPageState extends State<EditProductPage> {
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
-                value: _selectedUnitId,
+                initialValue: _selectedUnitId,
                 decoration: InputDecoration(
                   labelText: 'Satuan',
                   labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
