@@ -5,6 +5,7 @@ import '../styles/style.dart';
 import '../routes/app_routes.dart';
 import '../pages/orders/order_page.dart';
 import '../pages/products/products_page.dart';
+import '../pages/products/supplier_products_page.dart';
 import '../pages/notifications/notifications_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../api/services/role_service.dart';
@@ -92,7 +93,7 @@ class _DashboardShellState extends State<DashboardShell> {
   Widget _buildSupplierTabContent(int index) {
     switch (index) {
       case 0:
-        return const ProductsPage();
+        return const SupplierProductsPage();
       case 1:
         return const OrderPage();
       case 3:

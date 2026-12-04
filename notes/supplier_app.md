@@ -190,11 +190,13 @@ suplain_application/
 **Planned Commit:** `feat(supplier): establish supplier application foundation`
 
 ### Tasks
-1. [ ] Create Supplier navigation structure
-2. [ ] Make DashboardShell role-aware
-3. [ ] Create Supplier home dashboard page
-4. [ ] Update routing for Supplier-specific pages
-5. [ ] Ensure role-based content in shared components
+1. [x] Create Supplier navigation structure
+2. [x] Make DashboardShell role-aware
+3. [x] Create Supplier home dashboard page
+4. [x] Update routing for Supplier-specific pages
+5. [x] Ensure role-based content in shared components
+
+**Completed:** Commit `2bd8242` - Implemented SupplierHomeDashboard with greeting, operational overview, quick actions, product overview, incoming orders overview, and loading/empty/error states. DashboardShell is now role-aware with different tab content for Supplier vs Owner.
 
 ---
 
@@ -204,12 +206,14 @@ suplain_application/
 **Planned Commit:** `feat(supplier): implement supplier dashboard`
 
 ### Tasks
-1. [ ] Supplier greeting with business identity
-2. [ ] Operational overview (active products, pending orders, stock alerts)
-3. [ ] Quick actions (Add Product, Manage Products, View Orders, Inventory)
-4. [ ] Product overview (supplier's products)
-5. [ ] Incoming order overview
-6. [ ] Loading, empty, error states
+1. [x] Supplier greeting with business identity
+2. [x] Operational overview (active products, pending orders, stock alerts)
+3. [x] Quick actions (Add Product, Manage Products, View Orders, Inventory)
+4. [x] Product overview (supplier's products)
+5. [x] Incoming order overview
+6. [x] Loading, empty, error states
+
+**Completed:** Implemented as part of Phase 1 in SupplierHomeDashboard component.
 
 ---
 
@@ -219,15 +223,17 @@ suplain_application/
 **Planned Commit:** `feat(supplier): add product management`
 
 ### Tasks
-1. [ ] Supplier product catalogue (GET /api/products/my)
-2. [ ] Search and filtering
-3. [ ] Product detail view
-4. [ ] Create product page with form
-5. [ ] Edit product page
-6. [ ] Delete/deactivate product
-7. [ ] Form validation
-8. [ ] Product availability toggle
-9. [ ] Refresh behavior
+1. [x] Supplier product catalogue (GET /api/products/my)
+2. [x] Search and filtering
+3. [x] Product detail view (uses existing ProductDetailPage)
+4. [x] Create product page with form (CreateProductPage)
+5. [x] Edit product page (EditProductPage)
+6. [x] Delete/deactivate product
+7. [x] Form validation
+8. [x] Product availability toggle
+9. [x] Refresh behavior
+
+**Completed:** Commit - Implemented SupplierProductsPage with catalogue, search, category filtering, create/edit pages with image upload, form validation, availability toggle, and deactivate functionality. DashboardShell now routes supplier to SupplierProductsPage.
 
 ---
 

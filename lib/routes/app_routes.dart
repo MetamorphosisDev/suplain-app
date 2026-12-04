@@ -6,6 +6,8 @@ import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/orders/order_detail_page.dart';
 import '../pages/products/product_detail_page.dart';
+import '../pages/products/create_product_page.dart';
+import '../pages/products/edit_product_page.dart';
 import '../pages/no_connection_page.dart';
 
 class AppRoutes {
@@ -17,6 +19,8 @@ class AppRoutes {
   static const String home = '/home';
   static const String products = '/products';
   static const String productDetail = '/product-detail';
+  static const String createProduct = '/products/create';
+  static const String editProduct = '/products/edit';
   static const String orders = '/orders';
   static const String orderDetail = '/orders/:id';
   static const String notifications = '/notifications';
@@ -57,6 +61,16 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.productDetail,
         name: 'productDetail',
         builder: (context, state) => ProductDetailPage(product: state.extra),
+      ),
+      GoRoute(
+        path: AppRoutes.createProduct,
+        name: 'createProduct',
+        builder: (context, state) => const CreateProductPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.editProduct,
+        name: 'editProduct',
+        builder: (context, state) => EditProductPage(product: state.extra),
       ),
       GoRoute(
         path: AppRoutes.orders,
