@@ -4,6 +4,7 @@ import '../../styles/style.dart';
 import '../../components/app_bar.dart';
 import '../../components/skeleton_loading.dart';
 import '../../components/toast_notification.dart';
+import '../../components/orders/product_selection_sheet.dart';
 import '../../api/services/order_service.dart';
 import '../../api/services/business_service.dart';
 import '../../api/services/role_service.dart';
@@ -69,6 +70,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       return response['data'] as List;
     }
     return const [];
+  }
+
+  // Numeric fields (total_price, quantity, unit_price, subtotal) may come
+  // back as JSON numbers or numeric strings depending on the response.
+  double _parseNum(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0;
+    return 0;
   }
 
   Future<void> _loadOrderDetail() async {
@@ -303,71 +312,24 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
-  Future<void> _showAddItemDialog() async {
+  Future<void> _showAddItemSheet() async {
     if (!_isPending || !_isOwner) return;
+    final supplierId = order?['supplier_id']?.toString();
+    if (supplierId == null || supplierId.isEmpty) return;
 
-    final codeController = TextEditingController();
-    final qtyController = TextEditingController();
-
-    final confirmed = await showDialog<bool>(
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tambah Item Pesanan'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: codeController,
-              decoration: const InputDecoration(
-                hintText: 'Kode produk (PR-XXXXXX)',
-                labelText: 'Kode Produk',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: qtyController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                hintText: 'Contoh: 5 atau 5.500',
-                labelText: 'Jumlah',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary),
-            child: const Text('Tambah'),
-          ),
-        ],
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ProductSelectionSheet(supplierId: supplierId),
     );
 
-    if (confirmed != true) return;
-    if (!mounted) return;
-
-    final productCode = codeController.text.trim();
-    final quantity = double.tryParse(qtyController.text.trim());
-
-    if (productCode.isEmpty || quantity == null || quantity <= 0) {
-      if (!mounted) return;
-      CustomToast.show(
-        context,
-        message: 'Kode produk dan jumlah wajib diisi dengan benar',
-        icon: Icons.error_outline,
-        color: AppStyle.error,
-      );
-      return;
-    }
-
-    await _addOrderItem(productCode, quantity);
+    if (result == null) return;
+    final code = result['product_code']?.toString() ?? '';
+    final qty = _parseNum(result['quantity']);
+    if (code.isEmpty || qty <= 0) return;
+    await _addOrderItem(code, qty);
   }
 
   Future<void> _addOrderItem(String productCode, double quantity) async {
@@ -765,10 +727,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   Widget _buildOrderInfoCard(String statusLabel, Color statusColor) {
-    final orderNumber = order!['order_number'] ?? order!['id'] ?? '-';
+    final orderNumber = order!['order_number']?.toString() ?? order!['id']?.toString() ?? '-';
     final orderDate = order!['ordered_at'] ?? order!['created_at'];
     final notes = order!['notes']?.toString() ?? '';
-    final totalPrice = (order!['total_price'] as num?)?.toDouble() ?? 0;
+    final totalPrice = _parseNum(order!['total_price']);
 
     final supplierName = _resolveBusinessName(order!['supplier_id']?.toString());
 
@@ -781,10 +743,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header: title + status chip
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Informasi Pesanan', style: AppStyle.title),
+                Expanded(
+                  child: Text('Detail Pesanan', style: AppStyle.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
@@ -796,28 +761,33 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            _infoRow('Nomor Pesanan', orderNumber.toString()),
-            _infoRow('Tanggal Pesanan', _formatDate(orderDate)),
+            const SizedBox(height: 14),
+            // Info rows — each wraps safely
+            _infoRow('Nomor', orderNumber),
+            _infoRow('Tanggal', _formatDate(orderDate)),
             if (_isOwner) _infoRow('Supplier', supplierName),
             if (_isSupplier) _infoRow('Owner', _resolveOwnerName()),
             if (notes.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               _infoRow('Catatan', notes, isMultiline: true),
             ],
-            const Divider(height: 24),
+            const Divider(height: 24, color: AppStyle.border),
+            // Summary row
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  orderItems.isEmpty
-                      ? 'Jumlah item'
-                      : '${orderItems.length} item',
+                  '${orderItems.length} item',
                   style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
                 ),
-                Text(
-                  NumberFormat.rupiahFormat(totalPrice),
-                  style: AppStyle.title.copyWith(color: AppStyle.primary),
+                Flexible(
+                  child: Text(
+                    NumberFormat.rupiahFormat(totalPrice),
+                    style: AppStyle.title.copyWith(color: AppStyle.primary),
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -829,17 +799,21 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
   Widget _infoRow(String label, String value, {bool isMultiline = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
-            maxLines: isMultiline ? 3 : null,
-            overflow: isMultiline ? TextOverflow.ellipsis : null,
+          SizedBox(
+            width: 72,
+            child: Text(label, style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
+              maxLines: isMultiline ? 3 : 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
@@ -850,15 +824,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final profile = _matchingProfile(order!['supplier_id']?.toString());
     if (profile == null) return const SizedBox.shrink();
 
-    final rows = <String, String>{
-      if (profile['business_phone']?.toString().isNotEmpty == true)
-        'Kontak': profile['business_phone'].toString(),
-      if (profile['business_email']?.toString().isNotEmpty == true)
-        'Email': profile['business_email'].toString(),
-      if (profile['business_address']?.toString().isNotEmpty == true)
-        'Alamat': profile['business_address'].toString(),
-    };
-    if (rows.isEmpty) return const SizedBox.shrink();
+    final phone = profile['business_phone']?.toString() ?? '';
+    final email = profile['business_email']?.toString() ?? '';
+    final address = profile['business_address']?.toString() ?? '';
+    if (phone.isEmpty && email.isEmpty && address.isEmpty) return const SizedBox.shrink();
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -869,11 +838,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Informasi Supplier', style: AppStyle.title),
-            const SizedBox(height: 12),
-            for (final entry in rows.entries) ...[
-              _infoRow(entry.key, entry.value, isMultiline: entry.key == 'Alamat'),
-            ],
+            Text('Supplier', style: AppStyle.title),
+            const SizedBox(height: 10),
+            if (phone.isNotEmpty) _infoRow('Kontak', phone),
+            if (email.isNotEmpty) _infoRow('Email', email),
+            if (address.isNotEmpty) _infoRow('Alamat', address, isMultiline: true),
           ],
         ),
       ),
@@ -881,10 +850,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   Widget _buildOrderItemsCard() {
-    final totalQuantity = orderItems.fold<double>(0, (sum, item) {
-      final quantity = (item is Map ? item['quantity'] : null);
-      return sum + ((quantity as num?)?.toDouble() ?? 0);
-    });
+    final totalQuantity = orderItems.fold<double>(
+      0,
+      (sum, item) => sum + _parseNum(item is Map ? item['quantity'] : null),
+    );
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -896,19 +865,25 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Item Pesanan', style: AppStyle.title),
+                Expanded(
+                  child: Text('Item Pesanan', style: AppStyle.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
                 if (orderItems.isNotEmpty)
-                  Text('${orderItems.length} item · ${NumberFormat.formatStock(totalQuantity)} total', style: AppStyle.caption),
+                  Text(
+                    '${orderItems.length} · ${NumberFormat.formatStock(totalQuantity)} total',
+                    style: AppStyle.caption,
+                  ),
               ],
             ),
             const SizedBox(height: 12),
             if (orderItems.isEmpty)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text('Tidak ada item pesanan', style: AppStyle.body.copyWith(color: AppStyle.textSecondary)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'Belum ada item dalam pesanan ini',
+                  style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                  textAlign: TextAlign.center,
                 ),
               )
             else
@@ -916,7 +891,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: orderItems.length,
-                separatorBuilder: (context, index) => const Divider(),
+                separatorBuilder: (context, index) => Divider(height: 1, color: AppStyle.border.withAlpha(80)),
                 itemBuilder: (context, index) => _buildOrderItemCard(orderItems[index]),
               ),
           ],
@@ -939,13 +914,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final productCode = item['product_code']?.toString().isNotEmpty == true
         ? item['product_code'].toString()
         : '';
-    final quantity = (item['quantity'] as num?)?.toDouble() ?? 0;
+    final quantity = _parseNum(item['quantity']);
     final unit = item['unit_name']?.toString().isNotEmpty == true
         ? item['unit_name'].toString()
         : '';
-    final unitPrice = (item['unit_price'] as num?)?.toDouble() ?? 0;
-    final subtotal = (item['subtotal'] as num?)?.toDouble() ??
-        (unitPrice * quantity).roundToDouble();
+    final unitPrice = _parseNum(item['unit_price']);
+    final subtotal = item['subtotal'] == null
+        ? (unitPrice * quantity).roundToDouble()
+        : _parseNum(item['subtotal']);
 
     final canEditItem = _isOwner && _isPending;
 
@@ -954,52 +930,81 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Top row: image + name/code + subtotal
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: AppStyle.mint,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: _buildItemImagePlaceholder(),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(productName, style: AppStyle.body.copyWith(fontWeight: FontWeight.w600)),
+                    Text(
+                      productName,
+                      style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     if (productCode.isNotEmpty)
-                      Text('Kode: $productCode', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          productCode,
+                          style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              Text(NumberFormat.rupiahFormat(subtotal), style: AppStyle.body.copyWith(color: AppStyle.primary, fontWeight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  NumberFormat.rupiahFormat(subtotal),
+                  style: AppStyle.body.copyWith(color: AppStyle.primary, fontWeight: FontWeight.w700),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
+          // Bottom row: qty + unit + price + edit/delete
           Row(
             children: [
-              Text(NumberFormat.formatStock(quantity), style: AppStyle.body),
-              if (unit.isNotEmpty) Text(' $unit', style: AppStyle.body.copyWith(color: AppStyle.textSecondary)),
-              const SizedBox(width: 12),
-              Text('@ ${NumberFormat.rupiahFormat(unitPrice)}', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+              Flexible(
+                child: Text(
+                  '${NumberFormat.formatStock(quantity)}${unit.isNotEmpty ? ' $unit' : ''} @ ${NumberFormat.rupiahFormat(unitPrice)}',
+                  style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               if (canEditItem) ...[
-                const Spacer(),
+                const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   onPressed: () => _showUpdateItemQuantityDialog(item),
                   tooltip: 'Ubah jumlah',
                   color: AppStyle.primary,
+                  visualDensity: VisualDensity.compact,
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline, size: 18),
                   onPressed: () => _deleteOrderItem(item),
                   tooltip: 'Hapus item',
                   color: AppStyle.error,
+                  visualDensity: VisualDensity.compact,
                 ),
               ],
             ],
@@ -1035,60 +1040,88 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   Widget _buildStatusHistoryItem(dynamic history, bool isFirst) {
-    // Backend history fields: previous_status, new_status, created_at, note
     final status = history['new_status']?.toString() ?? history['status']?.toString() ?? '';
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
     final changedAt = history['created_at'] ?? history['changed_at'];
-    // changed_by is a users.id UUID; the user's display name is not exposed.
     final changedBy = history['changed_by']?.toString() ?? 'Sistem';
+    final note = history['note']?.toString() ?? '';
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          children: [
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: statusColor,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppStyle.white, width: 3),
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Timeline dot + line
+          SizedBox(
+            width: 20,
+            child: Column(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: statusColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                if (!isFirst)
+                  Expanded(
+                    child: Container(
+                      width: 1.5,
+                      color: AppStyle.border,
+                    ),
+                  ),
+              ],
             ),
-            if (!isFirst)
-              Expanded(
-                child: Container(
-                  width: 2,
-                  color: AppStyle.border,
-                  margin: const EdgeInsets.only(left: 9),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(statusLabel, style: AppStyle.body.copyWith(fontWeight: FontWeight.w600, color: statusColor)),
-                  const SizedBox(width: 8),
-                  Text(_formatDate(changedAt), style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
-                ],
-              ),
-              Text('Oleh: $changedBy', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
-              if (history['note'] != null && history['note'].toString().isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text('Catatan: ${history['note']}', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
-                ),
-            ],
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        statusLabel,
+                        style: AppStyle.body.copyWith(fontWeight: FontWeight.w600, color: statusColor),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        _formatDate(changedAt),
+                        style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  'Oleh: $changedBy',
+                  style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (note.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      note,
+                      style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1101,12 +1134,12 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     if (isProcessing) {
       return SafeArea(
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: AppStyle.white,
             border: Border(top: BorderSide(color: AppStyle.border)),
           ),
-          child: const Center(child: CircularProgressIndicator()),
+          child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
         ),
       );
     }
@@ -1117,21 +1150,21 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       actions.addAll([
         _buildActionButton(
           icon: Icons.edit_outlined,
-          label: 'Edit Catatan',
+          label: 'Catatan',
           onPressed: _showEditNotesDialog,
           isPrimary: false,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         _buildActionButton(
           icon: Icons.add_shopping_cart_outlined,
-          label: 'Tambah Item',
-          onPressed: _showAddItemDialog,
+          label: 'Tambah',
+          onPressed: _showAddItemSheet,
           isPrimary: false,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         _buildActionButton(
           icon: Icons.cancel_outlined,
-          label: 'Batalkan',
+          label: 'Batal',
           onPressed: _cancelOrder,
           isPrimary: false,
           isDestructive: true,
@@ -1147,7 +1180,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             isPrimary: false,
             isDestructive: true,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           _buildActionButton(
             icon: Icons.check_outlined,
             label: 'Konfirmasi',
@@ -1173,13 +1206,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
     return SafeArea(
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: AppStyle.white,
           border: Border(top: BorderSide(color: AppStyle.border)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
           children: actions,
         ),
       ),
@@ -1193,22 +1227,25 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     bool isPrimary = false,
     bool isDestructive = false,
   }) {
-    return SizedBox(
-      height: 44,
+    final bg = isPrimary ? AppStyle.primary : isDestructive ? AppStyle.error : AppStyle.white;
+    final fg = (isPrimary || isDestructive) ? AppStyle.white : AppStyle.primary;
+    final side = (!isPrimary && !isDestructive)
+        ? BorderSide(color: AppStyle.primary)
+        : BorderSide.none;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 110, minWidth: 72),
       child: ElevatedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label, style: AppStyle.body.copyWith(fontWeight: FontWeight.w600)),
+        icon: Icon(icon, size: 16),
+        label: Text(label, style: AppStyle.caption.copyWith(fontWeight: FontWeight.w700, color: fg)),
         style: ElevatedButton.styleFrom(
-          backgroundColor: isPrimary
-              ? AppStyle.primary
-              : isDestructive
-                  ? AppStyle.error
-                  : AppStyle.white,
-          foregroundColor: isPrimary || isDestructive ? AppStyle.white : AppStyle.primary,
-          side: (!isPrimary && !isDestructive) ? BorderSide(color: AppStyle.primary) : BorderSide.none,
+          backgroundColor: bg,
+          foregroundColor: fg,
+          side: side,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         ),
       ),
     );
