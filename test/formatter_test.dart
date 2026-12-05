@@ -35,6 +35,34 @@ void main() {
       });
     });
 
+    group('parseNumericInput', () {
+      test('parses plain integer strings', () {
+        expect(NumberFormat.parseNumericInput('0'), equals(0.0));
+        expect(NumberFormat.parseNumericInput('1500'), equals(1500.0));
+        expect(NumberFormat.parseNumericInput('1000000'), equals(1000000.0));
+      });
+
+      test('parses decimal strings', () {
+        expect(NumberFormat.parseNumericInput('5.5'), equals(5.5));
+        expect(NumberFormat.parseNumericInput('12.75'), equals(12.75));
+      });
+
+      test('tolerates comma thousands grouping', () {
+        expect(NumberFormat.parseNumericInput('1,500'), equals(1500.0));
+      });
+
+      test('returns 0.0 for empty or whitespace input (no crash)', () {
+        expect(NumberFormat.parseNumericInput(''), equals(0.0));
+        expect(NumberFormat.parseNumericInput('   '), equals(0.0));
+        expect(NumberFormat.parseNumericInput(null), equals(0.0));
+      });
+
+      test('returns 0.0 for non-numeric input (no crash)', () {
+        expect(NumberFormat.parseNumericInput('abc'), equals(0.0));
+        expect(NumberFormat.parseNumericInput('12abc'), equals(0.0));
+      });
+    });
+
     group('rupiahFormat', () {
       test('formats positive values with Rp prefix', () {
         expect(NumberFormat.rupiahFormat(0), equals('Rp 0'));
