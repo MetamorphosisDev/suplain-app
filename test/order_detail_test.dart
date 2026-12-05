@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suplain_application/pages/orders/order_detail_page.dart';
+import 'package:suplain_application/features/owner/orders/pages/owner_order_detail_page.dart';
 
 void main() {
-  testWidgets('Order Detail renders backend-shaped data without crashing', (
+  testWidgets('Owner Order Detail renders backend-shaped data without crashing', (
     WidgetTester tester,
   ) async {
     // One pump per frame; network calls from initState settle between pumps
     // and the skeleton stops once the first load attempt finishes.
     await tester.pumpWidget(
-      const MaterialApp(home: OrderDetailPage(orderId: '1')),
+      const MaterialApp(home: OwnerOrderDetailPage(orderId: '1')),
     );
 
     // Seed the state with the shapes the API returns: order items carry no
     // image fields, and the supplier name is resolved via user_id match.
-    final state = tester.state(find.byType(OrderDetailPage)) as dynamic;
+    final state = tester.state(find.byType(OwnerOrderDetailPage)) as dynamic;
     state.order = {
       'id': 1,
       'order_number': 'PO-000001',
@@ -59,14 +59,14 @@ void main() {
     expect(find.text('1 · 5 total'), findsOneWidget);
   });
 
-  testWidgets('Order Detail renders numeric-string values without crashing', (
+  testWidgets('Owner Order Detail renders numeric-string values without crashing', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: OrderDetailPage(orderId: '1')),
+      const MaterialApp(home: OwnerOrderDetailPage(orderId: '1')),
     );
 
-    final state = tester.state(find.byType(OrderDetailPage)) as dynamic;
+    final state = tester.state(find.byType(OwnerOrderDetailPage)) as dynamic;
     state.order = {
       'id': 1,
       'order_number': 'PO-000002',

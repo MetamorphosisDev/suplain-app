@@ -1,0 +1,569 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../../../core/theme/app_style.dart';
+import '../../../../../core/widgets/navigation/app_bar.dart';
+import '../../../../../core/widgets/buttons/app_button.dart';
+import '../../../../../core/widgets/inputs/app_text_field.dart';
+import '../../../../../core/widgets/inputs/section_widgets.dart';
+import '../../../../../api/services/product_service.dart';
+import '../../../../../api/services/category_service.dart';
+import '../../../../../api/services/product_units_service.dart';
+import '../../../../../core/utils/api_helpers.dart';
+import '../../../../../core/utils/formatter_number.dart';
+
+class SupplierCreateProductPage extends StatefulWidget {
+  const SupplierCreateProductPage({super.key});
+
+  @override
+  State<SupplierCreateProductPage> createState() => _SupplierCreateProductPageState();
+}
+
+class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _nameController = TextEditingController();
+  final _skuController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _stockController = TextEditingController();
+  final _moqController = TextEditingController();
+
+  String? _selectedCategoryId;
+  String? _selectedUnitId;
+  bool _isAvailable = true;
+
+  List<dynamic> _categories = [];
+  List<dynamic> _productUnits = [];
+
+  XFile? _selectedImage;
+  String? _imageError;
+
+  bool _isLoadingCategories = true;
+  bool _isLoadingUnits = true;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCategories();
+    _loadProductUnits();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _skuController.dispose();
+    _descriptionController.dispose();
+    _priceController.dispose();
+    _stockController.dispose();
+    _moqController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final response = await CategoriesService.getAllCategories();
+      if (!mounted) return;
+      _categories = parseListResponse(response);
+    } catch (_) {
+      _categories = [];
+    } finally {
+      if (mounted) setState(() => _isLoadingCategories = false);
+    }
+  }
+
+  Future<void> _loadProductUnits() async {
+    try {
+      final response = await ProductunitsService.getAllProductUnits();
+      if (!mounted) return;
+      _productUnits = parseListResponse(response);
+    } catch (_) {
+      _productUnits = [];
+    } finally {
+      if (mounted) setState(() => _isLoadingUnits = false);
+    }
+  }
+
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1920,
+      maxHeight: 1920,
+      imageQuality: 85,
+    );
+
+    if (picked != null && mounted) {
+      final file = File(picked.path);
+      final sizeInMb = await file.length() / (1024 * 1024);
+
+      if (sizeInMb > 5) {
+        setState(() {
+          _imageError = 'Image must be less than 5MB';
+          _selectedImage = null;
+        });
+        return;
+      }
+
+      setState(() {
+        _selectedImage = picked;
+        _imageError = null;
+      });
+    }
+  }
+
+  void _removeImage() {
+    setState(() {
+      _selectedImage = null;
+      _imageError = null;
+    });
+  }
+
+  String? _validateRequired(String? value, String fieldName) {
+    if (value == null || value.trim().isEmpty) {
+      return '$fieldName is required';
+    }
+    return null;
+  }
+
+  String? _validatePrice(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Price is required';
+    }
+    final price = double.tryParse(value.replaceAll(',', ''));
+    if (price == null || price < 0) {
+      return 'Enter a valid price';
+    }
+    return null;
+  }
+
+  String? _validateStock(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Stock is required';
+    }
+    final stock = int.tryParse(value);
+    if (stock == null || stock < 0) {
+      return 'Enter a valid stock number';
+    }
+    return null;
+  }
+
+  String? _validateMoq(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'MOQ is required';
+    }
+    final moq = int.tryParse(value);
+    if (moq == null || moq < 1) {
+      return 'MOQ must be at least 1';
+    }
+    return null;
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_selectedCategoryId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Please select a category'),
+          backgroundColor: AppStyle.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    if (_selectedUnitId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Please select a unit'),
+          backgroundColor: AppStyle.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      final formData = <String, dynamic>{
+        'name': _nameController.text.trim(),
+        'sku': _skuController.text.trim(),
+        'description': _descriptionController.text.trim(),
+        'price': NumberFormat.parseNumericInput(_priceController.text),
+        'stock': parseInt(_stockController.text),
+        'minimum_order_quantity': parseInt(_moqController.text),
+        'category_id': _selectedCategoryId!,
+        'unit_id': _selectedUnitId!,
+        'is_available': _isAvailable,
+      };
+
+      if (_selectedImage != null) {
+        formData['image'] = _selectedImage!;
+      }
+
+      await ProductService.createProduct(formData);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Product created successfully'),
+          backgroundColor: AppStyle.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      context.pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to create product: ${e.toString()}'),
+          backgroundColor: AppStyle.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppStyle.background,
+      appBar: const Appbar(
+        logout: false,
+        title: 'Create Product',
+      ),
+      body: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Basic Info Section
+              AppSectionHeader(title: 'Basic Information'),
+              const SizedBox(height: 16),
+
+              AppTextField(
+                controller: _nameController,
+                label: 'Product Name',
+                hintText: 'Enter product name',
+                validator: (v) => _validateRequired(v, 'Product name'),
+                prefixIcon: const Icon(Icons.inventory_2_outlined),
+              ),
+              const SizedBox(height: 16),
+
+              AppTextField(
+                controller: _skuController,
+                label: 'SKU',
+                hintText: 'Unique product code (optional)',
+                prefixIcon: const Icon(Icons.qr_code_outlined),
+              ),
+              const SizedBox(height: 16),
+
+              AppTextField(
+                controller: _descriptionController,
+                label: 'Description',
+                hintText: 'Product description',
+                maxLines: 4,
+                prefixIcon: const Icon(Icons.description_outlined),
+              ),
+              const SizedBox(height: 24),
+
+              // Pricing & Stock Section
+              AppSectionHeader(title: 'Price & Stock'),
+              const SizedBox(height: 16),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      controller: _priceController,
+                      label: 'Price (Rp)',
+                      hintText: '0',
+                      keyboardType: TextInputType.number,
+                      validator: _validatePrice,
+                      prefixIcon: const Icon(Icons.attach_money_outlined),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: AppTextField(
+                      controller: _stockController,
+                      label: 'Stock',
+                      hintText: '0',
+                      keyboardType: TextInputType.number,
+                      validator: _validateStock,
+                      prefixIcon: const Icon(Icons.inventory_outlined),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              AppTextField(
+                controller: _moqController,
+                label: 'Minimum Order Quantity (MOQ)',
+                hintText: '1',
+                keyboardType: TextInputType.number,
+                validator: _validateMoq,
+                prefixIcon: const Icon(Icons.shopping_cart_outlined),
+              ),
+              const SizedBox(height: 24),
+
+              // Category & Unit Section
+              AppSectionHeader(title: 'Category & Unit'),
+              const SizedBox(height: 16),
+
+              DropdownButtonFormField<String>(
+                initialValue: _selectedCategoryId,
+                decoration: InputDecoration(
+                  labelText: 'Category',
+                  labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                  prefixIcon: const Icon(Icons.category_outlined, color: AppStyle.textSecondary),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppStyle.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppStyle.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppStyle.secondary),
+                  ),
+                ),
+                items: [
+                  if (_isLoadingCategories)
+                    const DropdownMenuItem(
+                      value: '',
+                      enabled: false,
+                      child: Text('Loading categories...'),
+                    )
+                  else ..._categories.map((cat) => DropdownMenuItem(
+                        value: cat['id'].toString(),
+                        child: Text(cat['name']?.toString() ?? ''),
+                      )),
+                ],
+                onChanged: _isLoadingCategories
+                    ? null
+                    : (value) => setState(() => _selectedCategoryId = value),
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Please select a category'
+                    : null,
+              ),
+              const SizedBox(height: 16),
+
+              DropdownButtonFormField<String>(
+                initialValue: _selectedUnitId,
+                decoration: InputDecoration(
+                  labelText: 'Unit',
+                  labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                  prefixIcon: const Icon(Icons.straighten_outlined, color: AppStyle.textSecondary),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppStyle.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppStyle.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppStyle.secondary),
+                  ),
+                ),
+                items: [
+                  if (_isLoadingUnits)
+                    const DropdownMenuItem(
+                      value: '',
+                      enabled: false,
+                      child: Text('Loading units...'),
+                    )
+                  else ..._productUnits.map((unit) => DropdownMenuItem(
+                        value: unit['id'].toString(),
+                        child: Text('${unit['name']} (${unit['abbreviation']})'),
+                      )),
+                ],
+                onChanged: _isLoadingUnits
+                    ? null
+                    : (value) => setState(() => _selectedUnitId = value),
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Please select a unit'
+                    : null,
+              ),
+              const SizedBox(height: 24),
+
+              // Availability Section
+              AppSectionHeader(title: 'Availability'),
+              const SizedBox(height: 16),
+
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppStyle.border),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Product Status',
+                            style: AppStyle.body.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _isAvailable
+                                ? 'Product is available for purchase'
+                                : 'Product is hidden from catalog',
+                            style: AppStyle.caption.copyWith(
+                              color: AppStyle.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch.adaptive(
+                      value: _isAvailable,
+                      onChanged: (value) => setState(() => _isAvailable = value),
+                      activeThumbColor: AppStyle.primary,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Image Section
+              AppSectionHeader(title: 'Product Image'),
+              const SizedBox(height: 16),
+
+              GestureDetector(
+                onTap: _selectedImage == null ? _pickImage : null,
+                child: Container(
+                  width: double.infinity,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _imageError != null
+                          ? AppStyle.error
+                          : (_selectedImage != null
+                              ? AppStyle.primary
+                              : AppStyle.border),
+                      width: _selectedImage != null ? 2 : 1,
+                      style: BorderStyle.solid,
+                    ),
+                  ),
+                  child: _selectedImage != null
+                      ? Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(15),
+                              child: Image.file(
+                                File(_selectedImage!.path),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: GestureDetector(
+                                onTap: _removeImage,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.cloud_upload_outlined,
+                              size: 48,
+                              color: AppStyle.textSecondary,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Tap to upload product image',
+                              style: AppStyle.body.copyWith(
+                                color: AppStyle.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Max 5MB • JPG, PNG',
+                              style: AppStyle.caption.copyWith(
+                                color: AppStyle.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+
+              if (_imageError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _imageError!,
+                  style: AppStyle.caption.copyWith(color: AppStyle.error),
+                ),
+              ],
+              const SizedBox(height: 24),
+
+              // Submit + Cancel Actions
+              AppButtonBuilder(
+                button: AppButtonBuilder.primary(
+                  label: _isSubmitting ? 'Menciptakan…' : 'Buat Produk',
+                  onPressed: _isSubmitting ? null : _submit,
+                  isLoading: _isSubmitting,
+                  width: double.infinity,
+                ),
+              ),
+              const SizedBox(height: AppStyle.space3),
+              AppButtonBuilder(
+                button: AppButtonBuilder.outline(
+                  label: 'Cancel',
+                  onPressed: _isSubmitting ? null : () => context.pop(false),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

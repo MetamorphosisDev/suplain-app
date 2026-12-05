@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:suplain_application/app.dart';
-import 'package:suplain_application/routes/app_routes.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
 
 void main() {
   testWidgets('App builds and shows welcome screen', (

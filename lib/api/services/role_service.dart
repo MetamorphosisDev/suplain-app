@@ -1,6 +1,6 @@
 import 'package:jwt_decoder/jwt_decoder.dart';
 
-import '../../utils/token_storage.dart';
+import '../../../core/utils/token_storage.dart';
 
 class RoleService {
   static Map<String, dynamic>? _cachedPayload;

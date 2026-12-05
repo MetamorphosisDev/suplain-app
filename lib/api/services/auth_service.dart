@@ -1,4 +1,4 @@
-import '../../utils/token_storage.dart';
+import '../../../core/utils/token_storage.dart';
 import '../client/api_client.dart';
 
 class AuthService {

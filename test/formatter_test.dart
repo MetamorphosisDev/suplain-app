@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suplain_application/utils/formatter_number.dart';
-import 'package:suplain_application/utils/api_helpers.dart';
+import 'package:suplain_application/core/utils/formatter_number.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 
 void main() {
   group('NumberFormat', () {
