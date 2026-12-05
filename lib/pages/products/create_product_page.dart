@@ -13,6 +13,7 @@ import '../../../api/services/product_service.dart';
 import '../../../api/services/category_service.dart';
 import '../../../api/services/product_units_service.dart';
 import '../../../utils/api_helpers.dart';
+import '../../../utils/formatter_number.dart';
 
 class CreateProductPage extends StatefulWidget {
   const CreateProductPage({super.key});
@@ -133,7 +134,7 @@ class _CreateProductPageState extends State<CreateProductPage> {
     if (value == null || value.trim().isEmpty) {
       return 'Price is required';
     }
-    final price = double.tryParse(value.replaceAll(',', '').replaceAll('.', ''));
+    final price = double.tryParse(value.replaceAll(',', ''));
     if (price == null || price < 0) {
       return 'Enter a valid price';
     }
@@ -194,9 +195,9 @@ class _CreateProductPageState extends State<CreateProductPage> {
         'name': _nameController.text.trim(),
         'sku': _skuController.text.trim(),
         'description': _descriptionController.text.trim(),
-        'price': double.parse(_priceController.text.replaceAll(',', '').replaceAll('.', '')),
-        'stock': int.parse(_stockController.text),
-        'minimum_order_quantity': int.parse(_moqController.text),
+        'price': NumberFormat.parseNumericInput(_priceController.text),
+        'stock': int.tryParse(_stockController.text) ?? 0,
+        'minimum_order_quantity': int.tryParse(_moqController.text) ?? 1,
         'category_id': _selectedCategoryId!,
         'unit_id': _selectedUnitId!,
         'is_available': _isAvailable,

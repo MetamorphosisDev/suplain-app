@@ -214,17 +214,17 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Deactivate Product'),
-        content: Text('Are you sure you want to deactivate "$name"?'),
+        title: const Text('Hapus Produk'),
+        content: Text('Produk "$name" akan dihapus dari katalog. Tindakan ini dapat dibatalkan dari riwayat, tetapi produk tidak lagi terlihat. Lanjutkan?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: AppStyle.error),
-            child: const Text('Deactivate'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -238,7 +238,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('$name deactivated'),
+          content: Text('$name berhasil dihapus'),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -248,7 +248,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to deactivate: ${e.toString()}'),
+          content: Text('Gagal menghapus: ${e.toString()}'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -569,7 +569,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             children: [
               Icon(Icons.edit_outlined, size: 20),
               SizedBox(width: 8),
-              Text('Edit'),
+              Text('Ubah'),
             ],
           ),
         ),
@@ -584,7 +584,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(product['is_available'] == true ? 'Deactivate' : 'Activate'),
+              Text(product['is_available'] == true ? 'Nonaktifkan' : 'Aktifkan'),
             ],
           ),
         ),
@@ -594,7 +594,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             children: [
               Icon(Icons.delete_outline, size: 20, color: Colors.red),
               SizedBox(width: 8),
-              Text('Deactivate', style: TextStyle(color: Colors.red)),
+              Text('Hapus', style: TextStyle(color: Colors.red)),
             ],
           ),
         ),

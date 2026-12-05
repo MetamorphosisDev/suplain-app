@@ -1,4 +1,16 @@
 class NumberFormat {
+  /// Safely parses a user-entered price/quantity string into a `double`.
+  ///
+  /// The product forms use [TextInputType.number], which does not emit
+  /// thousands separators, so the input is plain digits (optionally with a
+  /// decimal point). This helper tolerates stray `,` grouping characters and
+  /// never throws, returning 0.0 for empty or non-numeric input.
+  static double parseNumericInput(dynamic raw) {
+    final s = (raw?.toString() ?? '').trim();
+    if (s.isEmpty) return 0.0;
+    return double.tryParse(s.replaceAll(',', '')) ?? 0.0;
+  }
+
   /// Formats a decimal number for display (stock, quantity, measurements).
   ///
   /// Rules:
