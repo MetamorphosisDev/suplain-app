@@ -406,9 +406,25 @@ Each phase creates a feature branch from the previous phase's completed branch:
 
 ---
 
-## Next Steps
+## Final Status
 
-1. Create `feat/supplier-foundation` branch
-2. Implement role-aware DashboardShell and navigation
-3. Create Supplier home dashboard page
-4. Commit with `feat(supplier): establish supplier application foundation`
+All 10 phases complete. The Supplier experience is finished and the accumulated work lives on the `feat/supplier-qa` branch.
+
+### Safety hardening (final QA pass)
+During the final review pass the supplier-relevant files were audited for unsafe type
+casts that could throw `TypeCastException` at runtime if the API returned a value of an
+unexpected type. The following were replaced with the safe `parseNum` / `parseInt`
+helpers from `lib/utils/api_helpers.dart` or with `is` type guards:
+
+- `lib/pages/products/inventory_page.dart` — `_getTotalStock`, `_getLowStockCount`,
+  `_getOutOfStockCount` now use `parseInt` / `parseNum` instead of `(p['stock'] as num?)`.
+- `lib/components/home/supplier_home_dashboard.dart` — `_getLowStockProductsCount` and
+  `_formatCurrency` use `parseNum`; `_buildOrderCard` uses an `is List` guard instead of
+  `(order['order_items'] as List?)`.
+- `lib/pages/orders/order_detail_page.dart` — the order and payment `data` lookups are
+  now guarded with `is Map` before `Map<String, dynamic>.from(...)`.
+
+No supplier feature required any backend change; all work stayed within the existing
+read-only API surface. `flutter analyze` reports 0 issues and all 46 tests pass.
+
+---

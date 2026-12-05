@@ -111,7 +111,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
       if (orderResponse is Map &&
           orderResponse['success'] == true &&
-          orderResponse['data'] != null) {
+          orderResponse['data'] is Map) {
         order = Map<String, dynamic>.from(orderResponse['data'] as Map);
       } else if (orderResponse is Map) {
         order = Map<String, dynamic>.from(orderResponse);
@@ -159,7 +159,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       final response = await PaymentService.getPaymentByOrder(widget.orderId);
       if (!mounted) return;
 
-      if (response is Map && response['data'] != null) {
+      if (response is Map && response['data'] is Map) {
         setState(
           () => payment = Map<String, dynamic>.from(
             response['data'] as Map<String, dynamic>,

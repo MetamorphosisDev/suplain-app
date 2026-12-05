@@ -97,19 +97,19 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 
   int _getTotalStock() {
-    return myProducts.fold<int>(0, (sum, p) => sum + ((p['stock'] as num?)?.toInt() ?? 0));
+    return myProducts.fold<int>(0, (sum, p) => sum + parseInt(p['stock']));
   }
 
   int _getLowStockCount() {
     return myProducts.where((p) {
-      final stock = (p['stock'] as num?)?.toDouble() ?? 0;
-      final moq = (p['minimum_order_quantity'] as num?)?.toDouble() ?? 1;
+      final stock = parseNum(p['stock']);
+      final moq = parseNum(p['minimum_order_quantity']);
       return stock > 0 && stock <= moq * 2;
     }).length;
   }
 
   int _getOutOfStockCount() {
-    return myProducts.where((p) => ((p['stock'] as num?)?.toInt() ?? 0) == 0).length;
+    return myProducts.where((p) => parseInt(p['stock']) == 0).length;
   }
 
   void _showUpdateStockDialog(dynamic product) {

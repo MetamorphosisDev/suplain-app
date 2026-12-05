@@ -164,14 +164,14 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
 
   int _getLowStockProductsCount() {
     return myProducts.where((p) {
-      final stock = (p['stock'] as num?)?.toDouble() ?? 0;
-      final moq = (p['minimum_order_quantity'] as num?)?.toDouble() ?? 1;
+      final stock = parseNum(p['stock']);
+      final moq = parseNum(p['minimum_order_quantity']);
       return stock > 0 && stock <= moq * 2;
     }).length;
   }
 
   String _formatCurrency(dynamic value) {
-    final numVal = (value as num?)?.toDouble() ?? 0;
+    final numVal = parseNum(value);
     return numVal.toStringAsFixed(0).replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
@@ -517,7 +517,8 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     final orderNumber = order['order_number'] ?? order['id'] ?? '-';
     final status = order['status']?.toString() ?? 'pending';
     final orderDate = order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
-    final itemCount = (order['order_items'] as List?)?.length ?? 0;
+    final orderItemsRaw = order['order_items'];
+    final itemCount = orderItemsRaw is List ? orderItemsRaw.length : 0;
 
     String statusLabel;
     Color statusColor;
