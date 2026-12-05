@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../styles/style.dart';
 import '../../components/skeleton_loading.dart';
+import '../../components/app_text_field.dart';
 import '../../components/home/product_section.dart';
 
 import '../../api/services/category_service.dart';
@@ -67,39 +68,14 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Widget _buildSearchBar() {
-    return TextField(
+    return AppSearchField(
       controller: _searchController,
+      hintText: 'Cari produk...',
+      onClear: () {
+        _searchController.clear();
+        _onSearchChanged('');
+      },
       onChanged: _onSearchChanged,
-      style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
-      decoration: InputDecoration(
-        hintText: 'Search products...',
-        hintStyle: AppStyle.caption,
-        prefixIcon: const Icon(Icons.search, color: AppStyle.textSecondary),
-        suffixIcon: searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: () {
-                  _searchController.clear();
-                  _onSearchChanged('');
-                },
-                icon: const Icon(Icons.clear, color: AppStyle.textSecondary),
-              )
-            : null,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.secondary),
-        ),
-      ),
     );
   }
 
@@ -116,7 +92,7 @@ class _ProductsPageState extends State<ProductsPage> {
 
           if (index == 0) {
             id = null;
-            name = 'All';
+            name = 'Semua';
           } else {
             id = categories[index - 1]['id'].toString();
             name = categories[index - 1]['name'].toString();
@@ -165,10 +141,10 @@ class _ProductsPageState extends State<ProductsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Products', style: AppStyle.heading),
+            Text('Produk', style: AppStyle.heading),
             const SizedBox(height: 8),
             Text(
-              'Find the raw materials your business needs.',
+              'Temukan bahan baku untuk kebutuhan bisnismu.',
               style: AppStyle.caption,
             ),
             const SizedBox(height: 20),

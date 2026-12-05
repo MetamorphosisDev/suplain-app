@@ -101,6 +101,7 @@ class _DashboardShellState extends State<DashboardShell> {
         return SupplierHomeDashboard(
           onNavigateToProducts: _switchToProducts,
           onNavigateToOrders: () => setState(() => selectedIndex = 1),
+          onNavigateToInventory: () => setState(() => selectedIndex = 3),
           onProductTap: _openProductDetail,
         );
       case 3:
@@ -113,6 +114,7 @@ class _DashboardShellState extends State<DashboardShell> {
         return SupplierHomeDashboard(
           onNavigateToProducts: _switchToProducts,
           onNavigateToOrders: () => setState(() => selectedIndex = 1),
+          onNavigateToInventory: () => setState(() => selectedIndex = 3),
           onProductTap: _openProductDetail,
         );
     }

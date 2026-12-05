@@ -17,6 +17,7 @@ class SupplierHomeDashboard extends StatefulWidget {
   final VoidCallback? onViewAllOrders;
   final VoidCallback? onNavigateToProducts;
   final VoidCallback? onNavigateToOrders;
+  final VoidCallback? onNavigateToInventory;
 
   const SupplierHomeDashboard({
     super.key,
@@ -25,6 +26,7 @@ class SupplierHomeDashboard extends StatefulWidget {
     this.onViewAllOrders,
     this.onNavigateToProducts,
     this.onNavigateToOrders,
+    this.onNavigateToInventory,
   });
 
   @override
@@ -344,10 +346,9 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             _buildActionCard(
               Icons.analytics_outlined,
               'Stok & Inventaris',
-              Colors.teal,
+              AppStyle.secondary,
               () {
-                // TODO: Navigate to inventory page
-                widget.onNavigateToProducts?.call();
+                widget.onNavigateToInventory?.call();
               },
             ),
           ],

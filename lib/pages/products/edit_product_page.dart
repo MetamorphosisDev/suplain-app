@@ -243,7 +243,7 @@ class _EditProductPageState extends State<EditProductPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Product updated successfully'),
+          content: const Text('Produk berhasil diperbarui'),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -254,7 +254,7 @@ class _EditProductPageState extends State<EditProductPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update product: ${e.toString()}'),
+          content: Text('Gagal memperbarui produk: ${e.toString()}'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -584,18 +584,25 @@ class _EditProductPageState extends State<EditProductPage> {
                   style: AppStyle.caption.copyWith(color: AppStyle.error),
                 ),
               ],
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
-              // Submit Button
+              // Submit + Cancel Actions
               AppButtonBuilder(
                 button: AppButtonBuilder.primary(
-                  label: _isSubmitting ? 'Updating...' : 'Update Product',
+                  label: _isSubmitting ? 'Memperbarui…' : 'Perbarui Produk',
                   onPressed: _isSubmitting ? null : _submit,
                   isLoading: _isSubmitting,
                   width: double.infinity,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppStyle.space3),
+              AppButtonBuilder(
+                button: AppButtonBuilder.outline(
+                  label: 'Batal',
+                  onPressed: _isSubmitting ? null : () => context.pop(false),
+                ),
+              ),
+              const SizedBox(height: 16),
             ],
           ),
         ),

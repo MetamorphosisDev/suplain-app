@@ -213,7 +213,7 @@ class _CreateProductPageState extends State<CreateProductPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Product created successfully'),
+          content: const Text('Produk berhasil dibuat'),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -224,7 +224,7 @@ class _CreateProductPageState extends State<CreateProductPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to create product: ${e.toString()}'),
+          content: Text('Gagal membuat produk: ${e.toString()}'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -541,18 +541,25 @@ class _CreateProductPageState extends State<CreateProductPage> {
                   style: AppStyle.caption.copyWith(color: AppStyle.error),
                 ),
               ],
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
-              // Submit Button
+              // Submit + Cancel Actions
               AppButtonBuilder(
                 button: AppButtonBuilder.primary(
-                  label: _isSubmitting ? 'Creating...' : 'Create Product',
+                  label: _isSubmitting ? 'Menciptakan…' : 'Buat Produk',
                   onPressed: _isSubmitting ? null : _submit,
                   isLoading: _isSubmitting,
                   width: double.infinity,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppStyle.space3),
+              AppButtonBuilder(
+                button: AppButtonBuilder.outline(
+                  label: 'Batal',
+                  onPressed: _isSubmitting ? null : () => context.pop(false),
+                ),
+              ),
+              const SizedBox(height: 16),
             ],
           ),
         ),

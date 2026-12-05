@@ -14,6 +14,7 @@ import '../../components/profile/profile_error.dart';
 import '../../components/profile/profile_edit_form.dart';
 import '../../components/profile/profile_delete_dialog.dart';
 import '../../components/app_text_field.dart';
+import '../../components/app_button.dart';
 import '../../components/section_widgets.dart';
 import '../../components/app_bar.dart';
 import '../../components/toast_notification.dart';
@@ -827,44 +828,35 @@ class _ProfilePageState extends State<ProfilePage> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => setState(() => isEditingBusiness = false),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppStyle.textSecondary,
-                      side: BorderSide(color: AppStyle.border),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: AppButtonBuilder(
+                    button: AppButtonBuilder.outline(
+                      label: 'Batal',
+                      onPressed: () => setState(() => isEditingBusiness = false),
                     ),
-                    child: Text('Batal', style: AppStyle.body.copyWith(fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: ElevatedButton(
-                    onPressed: isSavingBusiness
-                        ? null
-                        : () {
-                            final data = {
-                              'business_name': nameController.text.trim(),
-                              'business_description': descController.text.trim(),
-                              'business_phone': phoneController.text.trim(),
-                              'business_email': emailController.text.trim(),
-                              'business_address': addressController.text.trim(),
-                              'bank_name': bankNameController.text.trim(),
-                              'bank_account_number': bankAccountController.text.trim(),
-                              'bank_account_name': bankAccountNameController.text.trim(),
-                            };
-                            _saveBusinessProfile(data);
-                          },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppStyle.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: AppButtonBuilder(
+                    button: AppButtonBuilder.primary(
+                      label: isSavingBusiness ? 'Menyimpan…' : 'Simpan',
+                      isLoading: isSavingBusiness,
+                      onPressed: isSavingBusiness
+                          ? null
+                          : () {
+                              final data = {
+                                'business_name': nameController.text.trim(),
+                                'business_description': descController.text.trim(),
+                                'business_phone': phoneController.text.trim(),
+                                'business_email': emailController.text.trim(),
+                                'business_address': addressController.text.trim(),
+                                'bank_name': bankNameController.text.trim(),
+                                'bank_account_number': bankAccountController.text.trim(),
+                                'bank_account_name': bankAccountNameController.text.trim(),
+                              };
+                              _saveBusinessProfile(data);
+                            },
                     ),
-                    child: isSavingBusiness
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : Text('Simpan', style: AppStyle.body.copyWith(fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
