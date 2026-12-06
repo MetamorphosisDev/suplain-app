@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/theme/app_style.dart';
-import '../../../../../api/services/product_service.dart';
-import '../../../../../api/services/order_service.dart';
-import '../../../../../api/services/business_service.dart';
-import '../../../../../core/utils/api_helpers.dart';
-import '../../../../../core/utils/formatter_number.dart';
-import '../../../../../core/widgets/loading/skeleton_loading.dart';
-import '../../../../../core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/api/services/product_service.dart';
+import 'package:suplain_application/api/services/order_service.dart';
+import 'package:suplain_application/api/services/business_service.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
+import 'package:suplain_application/core/utils/formatter_number.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/widgets/status/state_views.dart';
 
 class SupplierHomeDashboard extends StatefulWidget {
   final VoidCallback? onViewAllProducts;
@@ -182,11 +182,11 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     String greeting;
 
     if (hour < 12) {
-      greeting = 'Good Morning';
+      greeting = 'Selamat Pagi';
     } else if (hour < 17) {
-      greeting = 'Good Afternoon';
+      greeting = 'Selamat Siang';
     } else {
-      greeting = 'Good Evening';
+      greeting = 'Selamat Malam';
     }
 
     return Container(
@@ -219,7 +219,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           ),
           const SizedBox(height: 6),
           Text(
-            businessName ?? 'My Store',
+            businessName ?? 'Bisnis Saya',
             style: AppStyle.heading.copyWith(
               color: AppStyle.white,
               fontSize: 21,
@@ -231,32 +231,45 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           const SizedBox(height: 22),
           Container(height: 1, color: AppStyle.white.withValues(alpha: 0.15)),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatChip(
-                  Icons.inventory_2_outlined,
-                  _getActiveProductsCount().toString(),
-                  'Active Products',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildStatChip(
-                  Icons.shopping_bag_outlined,
-                  _getPendingOrdersCount().toString(),
-                  'Incoming Orders',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildStatChip(
-                  Icons.warning_amber_rounded,
-                  _getLowStockProductsCount().toString(),
-                  'Low Stock',
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompact = constraints.maxWidth < 360;
+              final spacing = 10.0;
+              final itemWidth = isCompact
+                  ? (constraints.maxWidth - spacing) / 2
+                  : (constraints.maxWidth - spacing * 2) / 3;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: [
+                  SizedBox(
+                    width: itemWidth,
+                    child: _buildStatChip(
+                      Icons.inventory_2_outlined,
+                      _getActiveProductsCount().toString(),
+                      'Produk Aktif',
+                    ),
+                  ),
+                  SizedBox(
+                    width: itemWidth,
+                    child: _buildStatChip(
+                      Icons.shopping_bag_outlined,
+                      _getPendingOrdersCount().toString(),
+                      'Pesanan Masuk',
+                    ),
+                  ),
+                  SizedBox(
+                    width: itemWidth,
+                    child: _buildStatChip(
+                      Icons.warning_amber_rounded,
+                      _getLowStockProductsCount().toString(),
+                      'Stok Menipis',
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -293,7 +306,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             label,
             style: AppStyle.caption.copyWith(
               color: AppStyle.white.withValues(alpha: 0.78),
-              fontSize: 9,
+              fontSize: 10,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -340,7 +353,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                 ),
                 _buildActionCard(
                   Icons.shopping_bag_outlined,
-                  'Incoming Orders',
+                  'Pesanan Masuk',
                   AppStyle.accent,
                   () => widget.onNavigateToOrders?.call(),
                 ),
@@ -609,7 +622,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                   'ORDER NUMBER',
                   style: AppStyle.caption.copyWith(
                     color: AppStyle.textSecondary,
-                    fontSize: 9,
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.7,
                   ),
@@ -687,7 +700,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               Text(
                 'ORDERED BY',
                 style: AppStyle.caption.copyWith(
-                  fontSize: 9,
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.6,
                   color: AppStyle.textSecondary,
@@ -724,7 +737,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               Text(
                 label,
                 style: AppStyle.caption.copyWith(
-                  fontSize: 9,
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.4,
                   color: AppStyle.textSecondary,
@@ -758,7 +771,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               Text(
                 'TOTAL ORDER',
                 style: AppStyle.caption.copyWith(
-                  fontSize: 9,
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.7,
                   color: AppStyle.textSecondary,
