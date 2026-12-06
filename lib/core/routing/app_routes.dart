@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../widgets/status/no_connection_page.dart';
@@ -10,6 +11,9 @@ import '../../features/supplier/products/pages/supplier_create_product_page.dart
 import '../../features/supplier/products/pages/supplier_edit_product_page.dart';
 import '../../features/supplier/inventory/pages/supplier_inventory_page.dart';
 import '../../features/owner/orders/pages/owner_order_detail_page.dart';
+import '../../features/supplier/orders/pages/supplier_order_detail_page.dart';
+import '../../api/services/role_service.dart';
+import '../theme/app_style.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -90,7 +94,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.orderDetail,
         name: 'orderDetail',
         builder: (context, state) =>
-            OwnerOrderDetailPage(orderId: state.pathParameters['id']!),
+            _RoleAwareOrderDetailPage(orderId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.notifications,
@@ -109,4 +113,64 @@ GoRouter buildAppRouter({required String initialLocation}) {
       ),
     ],
   );
+}
+
+class _RoleAwareOrderDetailPage extends StatefulWidget {
+  final String orderId;
+
+  const _RoleAwareOrderDetailPage({required this.orderId});
+
+  @override
+  State<_RoleAwareOrderDetailPage> createState() =>
+      _RoleAwareOrderDetailPageState();
+}
+
+class _RoleAwareOrderDetailPageState extends State<_RoleAwareOrderDetailPage> {
+  late final Future<String?> _roleFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _roleFuture = RoleService.getCurrentUserRole();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: _roleFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            backgroundColor: AppStyle.background,
+            body: Center(
+              child: CircularProgressIndicator(color: AppStyle.primary),
+            ),
+          );
+        }
+
+        switch (snapshot.data) {
+          case 'owner':
+            return OwnerOrderDetailPage(orderId: widget.orderId);
+          case 'supplier':
+            return SupplierOrderDetailPage(orderId: widget.orderId);
+          default:
+            return Scaffold(
+              backgroundColor: AppStyle.background,
+              body: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppStyle.space6),
+                    child: Text(
+                      'Sesi tidak valid. Silakan masuk kembali.',
+                      textAlign: TextAlign.center,
+                      style: AppStyle.bodyMd,
+                    ),
+                  ),
+                ),
+              ),
+            );
+        }
+      },
+    );
+  }
 }

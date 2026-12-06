@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_style.dart';
-import '../../../../api/services/role_service.dart';
+import 'package:suplain_application/api/services/role_service.dart';
 import '../widgets/navigation/app_bar.dart';
 import '../widgets/navigation/navigation_menu.dart';
 import 'app_routes.dart';
@@ -79,7 +79,11 @@ class _DashboardShellState extends State<DashboardShell> {
       return _buildSupplierTabContent(index);
     }
 
-    return _buildOwnerTabContent(index);
+    if (isOwner) {
+      return _buildOwnerTabContent(index);
+    }
+
+    return const SizedBox.shrink();
   }
 
   Widget _buildOwnerTabContent(int index) {
@@ -170,6 +174,48 @@ class _DashboardShellState extends State<DashboardShell> {
         backgroundColor: AppStyle.background,
         body: const Center(
           child: CircularProgressIndicator(color: AppStyle.primary),
+        ),
+      );
+    }
+
+    if (!isOwner && !isSupplier) {
+      return Scaffold(
+        backgroundColor: AppStyle.background,
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppStyle.space6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.lock_outline_rounded,
+                    size: 40,
+                    color: AppStyle.textSecondary,
+                  ),
+                  const SizedBox(height: AppStyle.space3),
+                  Text(
+                    'Sesi tidak valid',
+                    style: AppStyle.headingSm,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppStyle.space2),
+                  Text(
+                    'Silakan masuk kembali untuk melanjutkan.',
+                    style: AppStyle.bodyMd.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppStyle.space4),
+                  TextButton(
+                    onPressed: () => context.go(AppRoutes.welcome),
+                    child: const Text('Kembali ke halaman awal'),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       );
     }
