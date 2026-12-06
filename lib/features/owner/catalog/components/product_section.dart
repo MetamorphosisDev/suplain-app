@@ -186,17 +186,16 @@ class _ProductSectionState extends State<ProductSection> {
     }
 
     if (errorMessage != null) {
-      return ErrorState(
-        message: errorMessage,
-        onAction: loadData,
-      );
+      return ErrorState(message: errorMessage, onAction: loadData);
     }
 
     if (items.isEmpty) {
       final searching =
           widget.searchQuery != null && widget.searchQuery!.trim().isNotEmpty;
       return EmptyState(
-        icon: searching ? Icons.search_off_outlined : Icons.inventory_2_outlined,
+        icon: searching
+            ? Icons.search_off_outlined
+            : Icons.inventory_2_outlined,
         title: searching ? 'Tidak Ada Hasil Pencarian' : 'Belum Ada Produk',
         message: searching
             ? 'Coba ubah kata kunci pencarianmu.'

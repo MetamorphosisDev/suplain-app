@@ -23,7 +23,8 @@ class SupplierEditProductPage extends StatefulWidget {
   const SupplierEditProductPage({super.key, required this.product});
 
   @override
-  State<SupplierEditProductPage> createState() => _SupplierEditProductPageState();
+  State<SupplierEditProductPage> createState() =>
+      _SupplierEditProductPageState();
 }
 
 class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
@@ -63,7 +64,9 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
     final p = widget.product;
     _nameController = TextEditingController(text: p['name']?.toString() ?? '');
     _skuController = TextEditingController(text: p['sku']?.toString() ?? '');
-    _descriptionController = TextEditingController(text: p['description']?.toString() ?? '');
+    _descriptionController = TextEditingController(
+      text: p['description']?.toString() ?? '',
+    );
     _priceController = TextEditingController(
       text: parseNum(p['price']).toString(),
     );
@@ -268,10 +271,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(
-        logout: false,
-        title: 'Edit Produk',
-      ),
+      appBar: const Appbar(logout: false, title: 'Edit Produk'),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -358,8 +358,13 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                 initialValue: _selectedCategoryId,
                 decoration: InputDecoration(
                   labelText: 'Kategori',
-                  labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                  prefixIcon: const Icon(Icons.category_outlined, color: AppStyle.textSecondary),
+                  labelStyle: AppStyle.body.copyWith(
+                    color: AppStyle.textSecondary,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.category_outlined,
+                    color: AppStyle.textSecondary,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -382,10 +387,13 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                       enabled: false,
                       child: Text('Memuat kategori...'),
                     )
-                  else ..._categories.map((cat) => DropdownMenuItem(
+                  else
+                    ..._categories.map(
+                      (cat) => DropdownMenuItem(
                         value: cat['id'].toString(),
                         child: Text(cat['name']?.toString() ?? ''),
-                      )),
+                      ),
+                    ),
                 ],
                 onChanged: _isLoadingCategories
                     ? null
@@ -400,8 +408,13 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                 initialValue: _selectedUnitId,
                 decoration: InputDecoration(
                   labelText: 'Satuan',
-                  labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                  prefixIcon: const Icon(Icons.straighten_outlined, color: AppStyle.textSecondary),
+                  labelStyle: AppStyle.body.copyWith(
+                    color: AppStyle.textSecondary,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.straighten_outlined,
+                    color: AppStyle.textSecondary,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -424,10 +437,15 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                       enabled: false,
                       child: Text('Memuat satuan...'),
                     )
-                  else ..._productUnits.map((unit) => DropdownMenuItem(
+                  else
+                    ..._productUnits.map(
+                      (unit) => DropdownMenuItem(
                         value: unit['id'].toString(),
-                        child: Text('${unit['name']} (${unit['abbreviation']})'),
-                      )),
+                        child: Text(
+                          '${unit['name']} (${unit['abbreviation']})',
+                        ),
+                      ),
+                    ),
                 ],
                 onChanged: _isLoadingUnits
                     ? null
@@ -475,7 +493,8 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                     ),
                     Switch.adaptive(
                       value: _isAvailable,
-                      onChanged: (value) => setState(() => _isAvailable = value),
+                      onChanged: (value) =>
+                          setState(() => _isAvailable = value),
                       activeThumbColor: AppStyle.primary,
                     ),
                   ],
@@ -488,7 +507,9 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               const SizedBox(height: 16),
 
               GestureDetector(
-                onTap: _selectedImage == null && _currentImageUrl == null ? _pickImage : null,
+                onTap: _selectedImage == null && _currentImageUrl == null
+                    ? _pickImage
+                    : null,
                 child: Container(
                   width: double.infinity,
                   height: 200,
@@ -499,9 +520,12 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                       color: _imageError != null
                           ? AppStyle.error
                           : (_selectedImage != null || _currentImageUrl != null
-                              ? AppStyle.primary
-                              : AppStyle.border),
-                      width: (_selectedImage != null || _currentImageUrl != null) ? 2 : 1,
+                                ? AppStyle.primary
+                                : AppStyle.border),
+                      width:
+                          (_selectedImage != null || _currentImageUrl != null)
+                          ? 2
+                          : 1,
                       style: BorderStyle.solid,
                     ),
                   ),
@@ -521,10 +545,10 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                                       fit: BoxFit.cover,
                                       placeholder: (context, url) =>
                                           const SkeletonLoading(
-                                        height: double.infinity,
-                                        width: double.infinity,
-                                        borderRadius: 0,
-                                      ),
+                                            height: double.infinity,
+                                            width: double.infinity,
+                                            borderRadius: 0,
+                                          ),
                                       errorWidget: (context, url, error) =>
                                           const _ImagePlaceholder(),
                                     ),

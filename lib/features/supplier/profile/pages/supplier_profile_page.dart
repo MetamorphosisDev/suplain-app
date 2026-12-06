@@ -604,7 +604,9 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               onPressed: () => setState(() => isEditingBusiness = true),
               icon: const Icon(Icons.edit_outlined, size: 20),
               label: Text(
-                businessProfile != null ? 'Edit Profil Bisnis' : 'Buat Profil Bisnis',
+                businessProfile != null
+                    ? 'Edit Profil Bisnis'
+                    : 'Buat Profil Bisnis',
                 style: AppStyle.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppStyle.primary,
@@ -697,14 +699,30 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
   }
 
   Widget _buildBusinessEditForm() {
-    final nameController = TextEditingController(text: businessProfile?['business_name'] ?? '');
-    final descController = TextEditingController(text: businessProfile?['business_description'] ?? '');
-    final phoneController = TextEditingController(text: businessProfile?['business_phone'] ?? '');
-    final emailController = TextEditingController(text: businessProfile?['business_email'] ?? '');
-    final addressController = TextEditingController(text: businessProfile?['business_address'] ?? '');
-    final bankNameController = TextEditingController(text: businessProfile?['bank_name'] ?? '');
-    final bankAccountController = TextEditingController(text: businessProfile?['bank_account_number'] ?? '');
-    final bankAccountNameController = TextEditingController(text: businessProfile?['bank_account_name'] ?? '');
+    final nameController = TextEditingController(
+      text: businessProfile?['business_name'] ?? '',
+    );
+    final descController = TextEditingController(
+      text: businessProfile?['business_description'] ?? '',
+    );
+    final phoneController = TextEditingController(
+      text: businessProfile?['business_phone'] ?? '',
+    );
+    final emailController = TextEditingController(
+      text: businessProfile?['business_email'] ?? '',
+    );
+    final addressController = TextEditingController(
+      text: businessProfile?['business_address'] ?? '',
+    );
+    final bankNameController = TextEditingController(
+      text: businessProfile?['bank_name'] ?? '',
+    );
+    final bankAccountController = TextEditingController(
+      text: businessProfile?['bank_account_number'] ?? '',
+    );
+    final bankAccountNameController = TextEditingController(
+      text: businessProfile?['bank_account_name'] ?? '',
+    );
 
     return Scaffold(
       backgroundColor: AppStyle.background,
@@ -731,16 +749,31 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(14),
                           child: _businessLogoFile != null
-                              ? Image.file(_businessLogoFile!, fit: BoxFit.cover, width: 100, height: 100)
-                              : (isPresent(businessProfile?['business_logo_url'])
-                                  ? Image.network(
-                                      businessProfile!['business_logo_url'],
-                                      fit: BoxFit.cover,
-                                      width: 100,
-                                      height: 100,
-                                      errorBuilder: (_, _, _) => const Icon(Icons.storefront_outlined, size: 40, color: Colors.grey),
+                              ? Image.file(
+                                  _businessLogoFile!,
+                                  fit: BoxFit.cover,
+                                  width: 100,
+                                  height: 100,
+                                )
+                              : (isPresent(
+                                      businessProfile?['business_logo_url'],
                                     )
-                                  : const Icon(Icons.storefront_outlined, size: 40, color: Colors.grey)),
+                                    ? Image.network(
+                                        businessProfile!['business_logo_url'],
+                                        fit: BoxFit.cover,
+                                        width: 100,
+                                        height: 100,
+                                        errorBuilder: (_, _, _) => const Icon(
+                                          Icons.storefront_outlined,
+                                          size: 40,
+                                          color: Colors.grey,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.storefront_outlined,
+                                        size: 40,
+                                        color: Colors.grey,
+                                      )),
                         ),
                       ),
                       Positioned(
@@ -755,19 +788,26 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: Colors.white, width: 2),
                             ),
-                            child: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
+                            child: const Icon(
+                              Icons.camera_alt,
+                              color: Colors.white,
+                              size: 18,
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  if (_businessLogoFile != null || isPresent(businessProfile?['business_logo_url'])) ...[
+                  if (_businessLogoFile != null ||
+                      isPresent(businessProfile?['business_logo_url'])) ...[
                     const SizedBox(height: 8),
                     TextButton.icon(
                       onPressed: _removeBusinessLogo,
                       icon: const Icon(Icons.delete_outline, size: 16),
                       label: const Text('Hapus Logo'),
-                      style: TextButton.styleFrom(foregroundColor: AppStyle.error),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppStyle.error,
+                      ),
                     ),
                   ],
                 ],
@@ -782,7 +822,8 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               controller: nameController,
               label: 'Nama Bisnis *',
               hintText: 'Masukkan nama bisnis',
-              validator: (v) => v == null || v.trim().isEmpty ? 'Wajib diisi' : null,
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 16),
 
@@ -850,7 +891,8 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                   child: AppButtonBuilder(
                     button: AppButtonBuilder.outline(
                       label: 'Batal',
-                      onPressed: () => setState(() => isEditingBusiness = false),
+                      onPressed: () =>
+                          setState(() => isEditingBusiness = false),
                     ),
                   ),
                 ),
@@ -865,13 +907,19 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                           : () {
                               final data = {
                                 'business_name': nameController.text.trim(),
-                                'business_description': descController.text.trim(),
+                                'business_description': descController.text
+                                    .trim(),
                                 'business_phone': phoneController.text.trim(),
                                 'business_email': emailController.text.trim(),
-                                'business_address': addressController.text.trim(),
+                                'business_address': addressController.text
+                                    .trim(),
                                 'bank_name': bankNameController.text.trim(),
-                                'bank_account_number': bankAccountController.text.trim(),
-                                'bank_account_name': bankAccountNameController.text.trim(),
+                                'bank_account_number': bankAccountController
+                                    .text
+                                    .trim(),
+                                'bank_account_name': bankAccountNameController
+                                    .text
+                                    .trim(),
                               };
                               _saveBusinessProfile(data);
                             },
@@ -923,7 +971,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       return '${date.day.toString().padLeft(2, '0')}/'
           '${date.month.toString().padLeft(2, '0')}/'
           '${date.year} '
-          '${date.hour.toString().padLeft(2, '0')}:' 
+          '${date.hour.toString().padLeft(2, '0')}:'
           '${date.minute.toString().padLeft(2, '0')}';
     } catch (_) {
       return value.toString();

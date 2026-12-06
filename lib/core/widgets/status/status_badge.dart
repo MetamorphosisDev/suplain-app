@@ -124,7 +124,8 @@ class StatusBadge extends StatelessWidget {
     final (fgColor, bgColor, icon) = _resolveColorsAndIcon();
 
     final badge = Container(
-      padding: padding ??
+      padding:
+          padding ??
           EdgeInsets.symmetric(
             horizontal: spec.horizontalPadding,
             vertical: spec.verticalPadding,
@@ -174,92 +175,92 @@ class StatusBadge extends StatelessWidget {
 
     return switch (type) {
       StatusBadgeType.success => (
-          AppStyle.success,
-          AppStyle.mint,
-          Icons.check_circle_outline,
-        ),
+        AppStyle.success,
+        AppStyle.mint,
+        Icons.check_circle_outline,
+      ),
       StatusBadgeType.warning => (
-          AppStyle.accent,
-          Color(0xFFFEF3E2),
-          Icons.warning_amber_outlined,
-        ),
+        AppStyle.accent,
+        Color(0xFFFEF3E2),
+        Icons.warning_amber_outlined,
+      ),
       StatusBadgeType.destructive => (
-          AppStyle.error,
-          Color(0xFFFDECEC),
-          Icons.cancel_outlined,
-        ),
+        AppStyle.error,
+        Color(0xFFFDECEC),
+        Icons.cancel_outlined,
+      ),
       StatusBadgeType.info => (
-          AppStyle.secondary,
-          Color(0xFFE0F2F1),
-          Icons.info_outline,
-        ),
+        AppStyle.secondary,
+        Color(0xFFE0F2F1),
+        Icons.info_outline,
+      ),
       StatusBadgeType.neutral => (
-          AppStyle.textSecondary,
-          AppStyle.background,
-          Icons.remove_outlined,
-        ),
+        AppStyle.textSecondary,
+        AppStyle.background,
+        Icons.remove_outlined,
+      ),
       StatusBadgeType.pending => (
-          AppStyle.accent,
-          Color(0xFFFEF3E2),
-          Icons.hourglass_empty,
-        ),
+        AppStyle.accent,
+        Color(0xFFFEF3E2),
+        Icons.hourglass_empty,
+      ),
       StatusBadgeType.processing => (
-          AppStyle.primary,
-          AppStyle.mint,
-          Icons.sync_outlined,
-        ),
+        AppStyle.primary,
+        AppStyle.mint,
+        Icons.sync_outlined,
+      ),
       StatusBadgeType.completed => (
-          AppStyle.success,
-          AppStyle.mint,
-          Icons.check_circle_outline,
-        ),
+        AppStyle.success,
+        AppStyle.mint,
+        Icons.check_circle_outline,
+      ),
       StatusBadgeType.cancelled => (
-          AppStyle.textSecondary,
-          AppStyle.background,
-          Icons.cancel_outlined,
-        ),
+        AppStyle.textSecondary,
+        AppStyle.background,
+        Icons.cancel_outlined,
+      ),
       StatusBadgeType.custom => (
-          customColor ?? AppStyle.textPrimary,
-          customBackgroundColor ?? AppStyle.background,
-          customIcon,
-        ),
+        customColor ?? AppStyle.textPrimary,
+        customBackgroundColor ?? AppStyle.background,
+        customIcon,
+      ),
     };
   }
 
   _SizeSpec _getSizeSpec(StatusBadgeSize size) {
     return switch (size) {
       StatusBadgeSize.xs => _SizeSpec(
-          radius: AppStyle.radiusXs,
-          horizontalPadding: AppStyle.space2,
-          verticalPadding: AppStyle.space0,
-          iconSize: AppStyle.iconXs,
-          iconGap: AppStyle.space1,
-          textStyle: AppStyle.overline,
-        ),
+        radius: AppStyle.radiusXs,
+        horizontalPadding: AppStyle.space2,
+        verticalPadding: AppStyle.space0,
+        iconSize: AppStyle.iconXs,
+        iconGap: AppStyle.space1,
+        textStyle: AppStyle.overline,
+      ),
       StatusBadgeSize.sm => _SizeSpec(
-          radius: AppStyle.radiusSm,
-          horizontalPadding: AppStyle.space3,
-          verticalPadding: AppStyle.space1,
-          iconSize: AppStyle.iconSm,
-          iconGap: AppStyle.space2,
-          textStyle: AppStyle.captionSm,
-        ),
+        radius: AppStyle.radiusSm,
+        horizontalPadding: AppStyle.space3,
+        verticalPadding: AppStyle.space1,
+        iconSize: AppStyle.iconSm,
+        iconGap: AppStyle.space2,
+        textStyle: AppStyle.captionSm,
+      ),
       StatusBadgeSize.md => _SizeSpec(
-          radius: AppStyle.radiusMd,
-          horizontalPadding: AppStyle.space3,
-          verticalPadding: AppStyle.space2,
-          iconSize: AppStyle.iconSm,
-          iconGap: AppStyle.space2,
-          textStyle: AppStyle.captionMd,
-        ),
+        radius: AppStyle.radiusMd,
+        horizontalPadding: AppStyle.space3,
+        verticalPadding: AppStyle.space2,
+        iconSize: AppStyle.iconSm,
+        iconGap: AppStyle.space2,
+        textStyle: AppStyle.captionMd,
+      ),
       StatusBadgeSize.lg => _SizeSpec(
-          radius: AppStyle.radiusLg,
-          horizontalPadding: AppStyle.space4,
-          verticalPadding: AppStyle.space2,
-          iconSize: AppStyle.iconMd,
-          iconGap: AppStyle.space2,
-          textStyle: AppStyle.captionLg,
-        ),
+        radius: AppStyle.radiusLg,
+        horizontalPadding: AppStyle.space4,
+        verticalPadding: AppStyle.space2,
+        iconSize: AppStyle.iconMd,
+        iconGap: AppStyle.space2,
+        textStyle: AppStyle.captionLg,
+      ),
     };
   }
 
@@ -321,12 +322,7 @@ enum StatusBadgeType {
   custom,
 }
 
-enum StatusBadgeSize {
-  xs,
-  sm,
-  md,
-  lg,
-}
+enum StatusBadgeSize { xs, sm, md, lg }
 
 class _SizeSpec {
   final double radius;
@@ -375,10 +371,7 @@ class StatusDotBadge extends StatelessWidget {
         Container(
           width: dotSize,
           height: dotSize,
-          decoration: BoxDecoration(
-            color: dotColor,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
         ),
         SizedBox(width: gap),
         Text(

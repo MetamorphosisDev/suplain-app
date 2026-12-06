@@ -51,15 +51,27 @@ class ProfileLoading extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
                 child: Row(
                   children: [
-                    const SkeletonLoading(height: 22, width: 22, borderRadius: 6),
+                    const SkeletonLoading(
+                      height: 22,
+                      width: 22,
+                      borderRadius: 6,
+                    ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SkeletonLoading(height: 12, width: 80, borderRadius: 6),
+                          const SkeletonLoading(
+                            height: 12,
+                            width: 80,
+                            borderRadius: 6,
+                          ),
                           const SizedBox(height: 2),
-                          const SkeletonLoading(height: 14, width: 160, borderRadius: 6),
+                          const SkeletonLoading(
+                            height: 14,
+                            width: 160,
+                            borderRadius: 6,
+                          ),
                         ],
                       ),
                     ),

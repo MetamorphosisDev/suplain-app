@@ -6,11 +6,7 @@ class ProfileError extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const ProfileError({
-    super.key,
-    required this.message,
-    required this.onRetry,
-  });
+  const ProfileError({super.key, required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +42,10 @@ class ProfileError extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 14,
+                ),
               ),
               child: const Text('Try Again'),
             ),

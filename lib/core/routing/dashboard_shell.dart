@@ -184,10 +184,7 @@ class _DashboardShellState extends State<DashboardShell> {
       ),
       body: SafeArea(child: _buildTabContent(selectedIndex)),
       bottomNavigationBar: SafeArea(
-        child: NavigationMenu(
-          index: selectedIndex,
-          onTap: _onTabTapped,
-        ),
+        child: NavigationMenu(index: selectedIndex, onTap: _onTabTapped),
       ),
     );
   }

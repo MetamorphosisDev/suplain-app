@@ -46,10 +46,7 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
   }
 
   Future<void> _loadInitialData() async {
-    await Future.wait([
-      _loadUserRole(),
-      loadLookups(),
-    ]);
+    await Future.wait([_loadUserRole(), loadLookups()]);
   }
 
   Future<void> _loadUserRole() async {
@@ -262,20 +259,21 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
 
       final qty = double.parse(_quantity.toStringAsFixed(3));
       if (qty < _minOrder) {
-        throw Exception('Jumlah pesanan tidak boleh kurang dari minimum order (${NumberFormat.formatStock(_minOrder)} ${_getUnitName()})');
+        throw Exception(
+          'Jumlah pesanan tidak boleh kurang dari minimum order (${NumberFormat.formatStock(_minOrder)} ${_getUnitName()})',
+        );
       }
       if (qty > _stock) {
-        throw Exception('Jumlah pesanan melebihi stok tersedia (${NumberFormat.formatStock(_stock)} ${_getUnitName()})');
+        throw Exception(
+          'Jumlah pesanan melebihi stok tersedia (${NumberFormat.formatStock(_stock)} ${_getUnitName()})',
+        );
       }
 
       final orderData = {
         'supplier_id': supplierId,
         'notes': notes.isEmpty ? null : notes,
         'items': [
-          {
-            'product_code': productCode,
-            'quantity': qty,
-          }
+          {'product_code': productCode, 'quantity': qty},
         ],
       };
 

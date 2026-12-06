@@ -121,20 +121,21 @@ class _AppTextFieldState extends State<AppTextField> {
     final isError = widget.errorText != null && widget.errorText!.isNotEmpty;
     final isDisabled = !widget.enabled;
 
-    final effectiveBorderRadius = widget.borderRadius ??
-        BorderRadius.circular(AppStyle.radiusMd);
+    final effectiveBorderRadius =
+        widget.borderRadius ?? BorderRadius.circular(AppStyle.radiusMd);
 
     final effectiveBorderColor = isError
         ? (widget.errorBorderColor ?? AppStyle.error)
         : (_isFocused
-            ? (widget.focusedBorderColor ?? AppStyle.borderFocus)
-            : (widget.borderColor ?? AppStyle.border));
+              ? (widget.focusedBorderColor ?? AppStyle.borderFocus)
+              : (widget.borderColor ?? AppStyle.border));
 
     final effectiveFillColor = isDisabled
         ? AppStyle.background
         : (widget.fillColor ?? AppStyle.surface);
 
-    final contentPadding = widget.contentPadding ??
+    final contentPadding =
+        widget.contentPadding ??
         const EdgeInsets.symmetric(
           horizontal: AppStyle.space4,
           vertical: AppStyle.space3,
@@ -252,7 +253,9 @@ class _AppTextFieldState extends State<AppTextField> {
     if (widget.obscureText) {
       return IconButton(
         icon: Icon(
-          _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          _obscureText
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
           size: AppStyle.iconMd,
           color: _isFocused ? AppStyle.borderFocus : AppStyle.textTertiary,
         ),
@@ -292,10 +295,18 @@ class AppSearchField extends StatelessWidget {
       focusNode: focusNode,
       hintText: hintText,
       autofocus: autofocus,
-      prefixIcon: Icon(Icons.search_outlined, size: AppStyle.iconMd, color: AppStyle.textTertiary),
+      prefixIcon: Icon(
+        Icons.search_outlined,
+        size: AppStyle.iconMd,
+        color: AppStyle.textTertiary,
+      ),
       suffixIcon: controller != null && controller!.text.isNotEmpty
           ? IconButton(
-              icon: Icon(Icons.clear_outlined, size: AppStyle.iconMd, color: AppStyle.textTertiary),
+              icon: Icon(
+                Icons.clear_outlined,
+                size: AppStyle.iconMd,
+                color: AppStyle.textTertiary,
+              ),
               onPressed: () {
                 controller?.clear();
                 onClear?.call();

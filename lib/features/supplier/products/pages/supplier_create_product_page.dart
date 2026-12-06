@@ -19,7 +19,8 @@ class SupplierCreateProductPage extends StatefulWidget {
   const SupplierCreateProductPage({super.key});
 
   @override
-  State<SupplierCreateProductPage> createState() => _SupplierCreateProductPageState();
+  State<SupplierCreateProductPage> createState() =>
+      _SupplierCreateProductPageState();
 }
 
 class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
@@ -238,10 +239,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(
-        logout: false,
-        title: 'Buat Produk',
-      ),
+      appBar: const Appbar(logout: false, title: 'Buat Produk'),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -328,8 +326,13 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                 initialValue: _selectedCategoryId,
                 decoration: InputDecoration(
                   labelText: 'Kategori',
-                  labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                  prefixIcon: const Icon(Icons.category_outlined, color: AppStyle.textSecondary),
+                  labelStyle: AppStyle.body.copyWith(
+                    color: AppStyle.textSecondary,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.category_outlined,
+                    color: AppStyle.textSecondary,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -352,10 +355,13 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                       enabled: false,
                       child: Text('Memuat kategori...'),
                     )
-                  else ..._categories.map((cat) => DropdownMenuItem(
+                  else
+                    ..._categories.map(
+                      (cat) => DropdownMenuItem(
                         value: cat['id'].toString(),
                         child: Text(cat['name']?.toString() ?? ''),
-                      )),
+                      ),
+                    ),
                 ],
                 onChanged: _isLoadingCategories
                     ? null
@@ -370,8 +376,13 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                 initialValue: _selectedUnitId,
                 decoration: InputDecoration(
                   labelText: 'Satuan',
-                  labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                  prefixIcon: const Icon(Icons.straighten_outlined, color: AppStyle.textSecondary),
+                  labelStyle: AppStyle.body.copyWith(
+                    color: AppStyle.textSecondary,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.straighten_outlined,
+                    color: AppStyle.textSecondary,
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -394,10 +405,15 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                       enabled: false,
                       child: Text('Memuat satuan...'),
                     )
-                  else ..._productUnits.map((unit) => DropdownMenuItem(
+                  else
+                    ..._productUnits.map(
+                      (unit) => DropdownMenuItem(
                         value: unit['id'].toString(),
-                        child: Text('${unit['name']} (${unit['abbreviation']})'),
-                      )),
+                        child: Text(
+                          '${unit['name']} (${unit['abbreviation']})',
+                        ),
+                      ),
+                    ),
                 ],
                 onChanged: _isLoadingUnits
                     ? null
@@ -445,7 +461,8 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                     ),
                     Switch.adaptive(
                       value: _isAvailable,
-                      onChanged: (value) => setState(() => _isAvailable = value),
+                      onChanged: (value) =>
+                          setState(() => _isAvailable = value),
                       activeThumbColor: AppStyle.primary,
                     ),
                   ],
@@ -469,8 +486,8 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                       color: _imageError != null
                           ? AppStyle.error
                           : (_selectedImage != null
-                              ? AppStyle.primary
-                              : AppStyle.border),
+                                ? AppStyle.primary
+                                : AppStyle.border),
                       width: _selectedImage != null ? 2 : 1,
                       style: BorderStyle.solid,
                     ),

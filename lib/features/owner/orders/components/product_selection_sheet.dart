@@ -153,7 +153,9 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           _buildSearchAndFilter(),
           const Divider(height: 1, color: AppStyle.border),
           Expanded(
-            child: _selectedProduct != null ? _buildProductDetail() : _buildProductList(),
+            child: _selectedProduct != null
+                ? _buildProductDetail()
+                : _buildProductList(),
           ),
         ],
       ),
@@ -214,16 +216,25 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
               children: [
                 const Padding(
                   padding: EdgeInsets.only(left: 12),
-                  child: Icon(Icons.search, size: 18, color: AppStyle.textSecondary),
+                  child: Icon(
+                    Icons.search,
+                    size: 18,
+                    color: AppStyle.textSecondary,
+                  ),
                 ),
                 Expanded(
                   child: TextField(
                     onChanged: (v) => setState(() => _search = v),
                     decoration: InputDecoration(
                       hintText: 'Cari produk…',
-                      hintStyle: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                      hintStyle: AppStyle.caption.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 13,
+                      ),
                     ),
                   ),
                 ),
@@ -274,7 +285,9 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           decoration: BoxDecoration(
             color: isSelected ? AppStyle.primary : AppStyle.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: isSelected ? AppStyle.primary : AppStyle.border),
+            border: Border.all(
+              color: isSelected ? AppStyle.primary : AppStyle.border,
+            ),
           ),
           child: Text(
             label,
@@ -304,13 +317,23 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 40, color: AppStyle.error.withAlpha(100)),
+              Icon(
+                Icons.error_outline,
+                size: 40,
+                color: AppStyle.error.withAlpha(100),
+              ),
               const SizedBox(height: 10),
-              Text(_errorMessage!, style: AppStyle.body.copyWith(color: AppStyle.textSecondary)),
+              Text(
+                _errorMessage!,
+                style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+              ),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: _loadProducts,
-                style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary, elevation: 0),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppStyle.primary,
+                  elevation: 0,
+                ),
                 child: const Text('Coba Lagi'),
               ),
             ],
@@ -327,10 +350,16 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.search_off, size: 40, color: AppStyle.textSecondary.withAlpha(60)),
+              Icon(
+                Icons.search_off,
+                size: 40,
+                color: AppStyle.textSecondary.withAlpha(60),
+              ),
               const SizedBox(height: 10),
               Text(
-                _search.isNotEmpty ? 'Tidak ada hasil untuk "$_search"' : 'Belum ada produk tersedia',
+                _search.isNotEmpty
+                    ? 'Tidak ada hasil untuk "$_search"'
+                    : 'Belum ada produk tersedia',
                 style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
                 textAlign: TextAlign.center,
               ),
@@ -378,10 +407,17 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
             children: [
               GestureDetector(
                 onTap: () => setState(() => _selectedProduct = null),
-                child: Icon(Icons.arrow_back, size: 18, color: AppStyle.textSecondary),
+                child: Icon(
+                  Icons.arrow_back,
+                  size: 18,
+                  color: AppStyle.textSecondary,
+                ),
               ),
               const SizedBox(width: 8),
-              Text('Kembali ke daftar', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+              Text(
+                'Kembali ke daftar',
+                style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -400,10 +436,19 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                 if (category.isNotEmpty)
                   Text(
                     category.toUpperCase(),
-                    style: AppStyle.caption.copyWith(color: AppStyle.secondary, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.secondary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
                   ),
                 const SizedBox(height: 3),
-                Text(name, style: AppStyle.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text(
+                  name,
+                  style: AppStyle.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -411,23 +456,42 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                     Flexible(
                       child: Text(
                         NumberFormat.rupiahFormat(price),
-                        style: AppStyle.heading.copyWith(color: AppStyle.primary, fontSize: 19),
+                        style: AppStyle.heading.copyWith(
+                          color: AppStyle.primary,
+                          fontSize: 19,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (unit.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4, left: 4),
-                        child: Text('/ $unit', style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+                        child: Text(
+                          '/ $unit',
+                          style: AppStyle.caption.copyWith(
+                            color: AppStyle.textSecondary,
+                          ),
+                        ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Expanded(child: _detailTile('Stok', NumberFormat.formatStock(stock), stock <= 0)),
+                    Expanded(
+                      child: _detailTile(
+                        'Stok',
+                        NumberFormat.formatStock(stock),
+                        stock <= 0,
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: _detailTile('Min. order', NumberFormat.formatStock(floor))),
+                    Expanded(
+                      child: _detailTile(
+                        'Min. order',
+                        NumberFormat.formatStock(floor),
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -456,13 +520,18 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                         const SizedBox(height: 2),
                         Text(
                           NumberFormat.rupiahFormat(subtotal),
-                          style: AppStyle.title.copyWith(color: AppStyle.primary, fontSize: 17),
+                          style: AppStyle.title.copyWith(
+                            color: AppStyle.primary,
+                            fontSize: 17,
+                          ),
                         ),
                       ],
                     ),
                     Text(
                       '${NumberFormat.formatStock(_quantity)} $unit'.trim(),
-                      style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                      style: AppStyle.caption.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -470,24 +539,44 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _stepperButton(Icons.remove, canDecrease, () => _changeQuantity(-1)),
+                    _stepperButton(
+                      Icons.remove,
+                      canDecrease,
+                      () => _changeQuantity(-1),
+                    ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(NumberFormat.formatStock(_quantity), style: AppStyle.heading.copyWith(fontSize: 20)),
+                        Text(
+                          NumberFormat.formatStock(_quantity),
+                          style: AppStyle.heading.copyWith(fontSize: 20),
+                        ),
                         if (unit.isNotEmpty)
-                          Text(unit, style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+                          Text(
+                            unit,
+                            style: AppStyle.caption.copyWith(
+                              color: AppStyle.textSecondary,
+                            ),
+                          ),
                       ],
                     ),
-                    _stepperButton(Icons.add, canIncrease, () => _changeQuantity(1)),
+                    _stepperButton(
+                      Icons.add,
+                      canIncrease,
+                      () => _changeQuantity(1),
+                    ),
                   ],
                 ),
                 if (stock > 0 && _quantity >= stock)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'Maksimal stok: ${NumberFormat.formatStock(stock)} $unit'.trim(),
-                      style: AppStyle.caption.copyWith(color: AppStyle.accent, fontWeight: FontWeight.w600),
+                      'Maksimal stok: ${NumberFormat.formatStock(stock)} $unit'
+                          .trim(),
+                      style: AppStyle.caption.copyWith(
+                        color: AppStyle.accent,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
               ],
@@ -503,7 +592,9 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppStyle.primary,
                 foregroundColor: AppStyle.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 elevation: 0,
               ),
               child: const Text(
@@ -521,17 +612,28 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
-        color: isWarning ? AppStyle.error.withAlpha(20) : AppStyle.mint.withAlpha(40),
+        color: isWarning
+            ? AppStyle.error.withAlpha(20)
+            : AppStyle.mint.withAlpha(40),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppStyle.caption.copyWith(color: AppStyle.textSecondary, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: AppStyle.caption.copyWith(
+              color: AppStyle.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 1),
           Text(
             value,
-            style: AppStyle.body.copyWith(fontWeight: FontWeight.w700, color: isWarning ? AppStyle.error : AppStyle.textPrimary),
+            style: AppStyle.body.copyWith(
+              fontWeight: FontWeight.w700,
+              color: isWarning ? AppStyle.error : AppStyle.textPrimary,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -549,9 +651,15 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
         decoration: BoxDecoration(
           color: enabled ? AppStyle.primary : AppStyle.background,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: enabled ? AppStyle.primary : AppStyle.border),
+          border: Border.all(
+            color: enabled ? AppStyle.primary : AppStyle.border,
+          ),
         ),
-        child: Icon(icon, color: enabled ? AppStyle.white : AppStyle.textSecondary, size: 19),
+        child: Icon(
+          icon,
+          color: enabled ? AppStyle.white : AppStyle.textSecondary,
+          size: 19,
+        ),
       ),
     );
   }
@@ -564,7 +672,11 @@ class _ProductCard extends StatelessWidget {
   final String categoryName;
   final VoidCallback onTap;
 
-  const _ProductCard({required this.product, required this.categoryName, required this.onTap});
+  const _ProductCard({
+    required this.product,
+    required this.categoryName,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -584,7 +696,11 @@ class _ProductCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppStyle.white,
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: isAvailable ? AppStyle.border : AppStyle.border.withAlpha(100)),
+          border: Border.all(
+            color: isAvailable
+                ? AppStyle.border
+                : AppStyle.border.withAlpha(100),
+          ),
         ),
         child: Row(
           children: [
@@ -615,13 +731,17 @@ class _ProductCard extends StatelessWidget {
                         ),
                         errorWidget: (context, url, error) => Icon(
                           Icons.storefront_outlined,
-                          color: isAvailable ? AppStyle.primary : AppStyle.textSecondary.withAlpha(100),
+                          color: isAvailable
+                              ? AppStyle.primary
+                              : AppStyle.textSecondary.withAlpha(100),
                           size: 22,
                         ),
                       )
                     : Icon(
                         Icons.storefront_outlined,
-                        color: isAvailable ? AppStyle.primary : AppStyle.textSecondary.withAlpha(100),
+                        color: isAvailable
+                            ? AppStyle.primary
+                            : AppStyle.textSecondary.withAlpha(100),
                         size: 22,
                       ),
               ),
@@ -634,14 +754,21 @@ class _ProductCard extends StatelessWidget {
                   if (categoryName.isNotEmpty)
                     Text(
                       categoryName,
-                      style: AppStyle.caption.copyWith(color: AppStyle.secondary, fontWeight: FontWeight.w600, fontSize: 11),
+                      style: AppStyle.caption.copyWith(
+                        color: AppStyle.secondary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   const SizedBox(height: 1),
                   Text(
                     name,
-                    style: AppStyle.body.copyWith(fontWeight: FontWeight.w600, fontSize: 13.5),
+                    style: AppStyle.body.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -651,7 +778,9 @@ class _ProductCard extends StatelessWidget {
                         ? 'Stok ${NumberFormat.formatStock(stock)}${unit.isNotEmpty ? ' $unit' : ''}'
                         : 'Stok habis',
                     style: AppStyle.caption.copyWith(
-                      color: isAvailable ? AppStyle.textSecondary : AppStyle.error,
+                      color: isAvailable
+                          ? AppStyle.textSecondary
+                          : AppStyle.error,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -663,7 +792,11 @@ class _ProductCard extends StatelessWidget {
             Flexible(
               child: Text(
                 NumberFormat.rupiahFormat(price),
-                style: AppStyle.body.copyWith(color: AppStyle.primary, fontWeight: FontWeight.w700, fontSize: 13),
+                style: AppStyle.body.copyWith(
+                  color: AppStyle.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
@@ -712,13 +845,19 @@ class _ProductSkeleton extends StatelessWidget {
                   Container(
                     height: 11,
                     width: 110,
-                    decoration: BoxDecoration(color: AppStyle.border.withAlpha(80), borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(
+                      color: AppStyle.border.withAlpha(80),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                   const SizedBox(height: 7),
                   Container(
                     height: 9,
                     width: 70,
-                    decoration: BoxDecoration(color: AppStyle.border.withAlpha(50), borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(
+                      color: AppStyle.border.withAlpha(50),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                 ],
               ),

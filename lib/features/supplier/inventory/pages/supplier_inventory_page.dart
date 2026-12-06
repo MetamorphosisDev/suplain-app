@@ -48,10 +48,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     });
 
     try {
-      await Future.wait([
-        _loadMyProducts(),
-        _loadStockMovements(),
-      ]);
+      await Future.wait([_loadMyProducts(), _loadStockMovements()]);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -79,7 +76,9 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       final response = await ProductStockMovementService.getStockMovements();
       if (!mounted) return;
 
-      if (response is Map && response['success'] == true && response['data'] is List) {
+      if (response is Map &&
+          response['success'] == true &&
+          response['data'] is List) {
         stockMovements = response['data'];
       } else if (response is List) {
         stockMovements = response;
@@ -168,15 +167,15 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     Navigator.pop(context);
 
     try {
-      await ProductService.updateProductStock(code, {
-        'stock': newStock,
-      });
+      await ProductService.updateProductStock(code, {'stock': newStock});
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Stok untuk $_editingProductName diperbarui menjadi ${NumberFormat.formatStock(newStock)}'),
+          content: Text(
+            'Stok untuk $_editingProductName diperbarui menjadi ${NumberFormat.formatStock(newStock)}',
+          ),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -266,7 +265,12 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     );
   }
 
-  Widget _buildStatCard(String label, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 140, maxWidth: 180),
       child: Container(
@@ -374,18 +378,25 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                       children: [
                         Text(
                           product['name']?.toString() ?? 'Tidak diketahui',
-                          style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
+                          style: AppStyle.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         if (product['sku']?.toString().isNotEmpty == true)
                           Text(
                             'SKU: ${product['sku']}',
-                            style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                            style: AppStyle.caption.copyWith(
+                              color: AppStyle.textSecondary,
+                            ),
                           ),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withAlpha(15),
                       borderRadius: BorderRadius.circular(8),
@@ -425,7 +436,10 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                 children: [
                   if (isAvailable)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.green.withAlpha(15),
                         borderRadius: BorderRadius.circular(6),
@@ -441,7 +455,10 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                     )
                   else
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey.withAlpha(15),
                         borderRadius: BorderRadius.circular(6),
@@ -482,7 +499,10 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
           children: [
             Icon(icon, size: 14, color: AppStyle.textSecondary),
             const SizedBox(width: 4),
-            Text(label, style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+            Text(
+              label,
+              style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+            ),
           ],
         ),
         const SizedBox(height: 2),
@@ -506,13 +526,22 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                 value: selectedProductCode,
                 hint: const Text('Semua Produk'),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('Semua Produk')),
-                  ...myProducts.map((p) => DropdownMenuItem(
-                        value: p['code']?.toString(),
-                        child: Text(p['name']?.toString() ?? ''),
-                      )),
+                  const DropdownMenuItem(
+                    value: '',
+                    child: Text('Semua Produk'),
+                  ),
+                  ...myProducts.map(
+                    (p) => DropdownMenuItem(
+                      value: p['code']?.toString(),
+                      child: Text(p['name']?.toString() ?? ''),
+                    ),
+                  ),
                 ],
-                onChanged: (value) => setState(() => selectedProductCode = value?.isEmpty == true ? null : value),
+                onChanged: (value) => setState(
+                  () => selectedProductCode = value?.isEmpty == true
+                      ? null
+                      : value,
+                ),
               ),
           ],
         ),
@@ -538,7 +567,10 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                 children: [
                   Icon(Icons.history, size: 48, color: Colors.grey),
                   SizedBox(height: 12),
-                  Text('Belum ada riwayat stok', style: TextStyle(color: Colors.grey)),
+                  Text(
+                    'Belum ada riwayat stok',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                 ],
               ),
             ),
@@ -587,12 +619,16 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
   }
 
   Widget _buildMovementCard(dynamic m) {
-    final productName = m['product_name']?.toString() ?? m['product_code']?.toString() ?? 'Tidak diketahui';
+    final productName =
+        m['product_name']?.toString() ??
+        m['product_code']?.toString() ??
+        'Tidak diketahui';
     final type = _getMovementTypeLabel(m['movement_type']);
     final typeColor = _getMovementTypeColor(m['movement_type']);
     final quantity = parseNum(m['quantity']);
     final date = _formatDate(m['created_at']);
-    final reference = m['reference_type']?.toString() ?? m['notes']?.toString() ?? '';
+    final reference =
+        m['reference_type']?.toString() ?? m['notes']?.toString() ?? '';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -607,7 +643,10 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: typeColor.withAlpha(15),
                   borderRadius: BorderRadius.circular(6),
@@ -642,17 +681,30 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(Icons.calendar_today_outlined, size: 14, color: AppStyle.textSecondary),
+              Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: AppStyle.textSecondary,
+              ),
               const SizedBox(width: 6),
-              Text(date, style: AppStyle.caption.copyWith(color: AppStyle.textSecondary)),
+              Text(
+                date,
+                style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+              ),
               if (reference.isNotEmpty) ...[
                 const SizedBox(width: 16),
-                Icon(Icons.receipt_outlined, size: 14, color: AppStyle.textSecondary),
+                Icon(
+                  Icons.receipt_outlined,
+                  size: 14,
+                  color: AppStyle.textSecondary,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     reference,
-                    style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -672,12 +724,15 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: List.generate(4, (index) => Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: index < 3 ? 12 : 0),
-                child: const SkeletonLoading(height: 100, borderRadius: 16),
+            children: List.generate(
+              4,
+              (index) => Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: index < 3 ? 12 : 0),
+                  child: const SkeletonLoading(height: 100, borderRadius: 16),
+                ),
               ),
-            )),
+            ),
           ),
           const SizedBox(height: 24),
           _buildProductStockSkeleton(),
@@ -759,51 +814,45 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(
-        logout: false,
-        title: 'Inventaris',
-      ),
+      appBar: const Appbar(logout: false, title: 'Inventaris'),
       body: RefreshIndicator(
         color: AppStyle.primary,
         onRefresh: _loadInitialData,
         child: isLoading
             ? _buildLoadingState()
             : errorMessage != null
-                ? ErrorState(
-                    message: errorMessage!,
-                    onAction: _loadInitialData,
-                  )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Inventaris', style: AppStyle.heading),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Kelola stok dan riwayat pergerakan produk.',
-                          style: AppStyle.caption,
-                        ),
-                        const SizedBox(height: 24),
-
-                        _buildStatCards(),
-                        const SizedBox(height: 24),
-
-                        AppSectionHeader(title: 'Daftar Stok Produk'),
-                        const SizedBox(height: 16),
-
-                        _buildProductStockList(),
-                        const SizedBox(height: 24),
-
-                        AppSectionHeader(title: 'Riwayat Pergerakan Stok'),
-                        const SizedBox(height: 16),
-
-                        _buildStockMovementsSection(),
-                        const SizedBox(height: 24),
-                      ],
+            ? ErrorState(message: errorMessage!, onAction: _loadInitialData)
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Inventaris', style: AppStyle.heading),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Kelola stok dan riwayat pergerakan produk.',
+                      style: AppStyle.caption,
                     ),
-                  ),
+                    const SizedBox(height: 24),
+
+                    _buildStatCards(),
+                    const SizedBox(height: 24),
+
+                    AppSectionHeader(title: 'Daftar Stok Produk'),
+                    const SizedBox(height: 16),
+
+                    _buildProductStockList(),
+                    const SizedBox(height: 24),
+
+                    AppSectionHeader(title: 'Riwayat Pergerakan Stok'),
+                    const SizedBox(height: 16),
+
+                    _buildStockMovementsSection(),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
       ),
     );
   }

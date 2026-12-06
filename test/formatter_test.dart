@@ -91,18 +91,39 @@ void main() {
       });
 
       test('returns list as-is for direct list', () {
-        final list = [{'id': 1}, {'id': 2}];
+        final list = [
+          {'id': 1},
+          {'id': 2},
+        ];
         expect(parseListResponse(list), equals(list));
       });
 
       test('extracts data from map with data key', () {
-        final response = {'data': [{'id': 1}, {'id': 2}]};
-        expect(parseListResponse(response), equals([{'id': 1}, {'id': 2}]));
+        final response = {
+          'data': [
+            {'id': 1},
+            {'id': 2},
+          ],
+        };
+        expect(
+          parseListResponse(response),
+          equals([
+            {'id': 1},
+            {'id': 2},
+          ]),
+        );
       });
 
       test('wraps single map in data as list', () {
-        final response = {'data': {'id': 1, 'name': 'test'}};
-        expect(parseListResponse(response), equals([{'id': 1, 'name': 'test'}]));
+        final response = {
+          'data': {'id': 1, 'name': 'test'},
+        };
+        expect(
+          parseListResponse(response),
+          equals([
+            {'id': 1, 'name': 'test'},
+          ]),
+        );
       });
 
       test('returns empty list for unknown structure', () {
@@ -169,7 +190,10 @@ void main() {
       });
 
       test('formats date with time', () {
-        expect(formatDateIndonesian('2024-01-15T10:30:00'), equals('15/01/2024'));
+        expect(
+          formatDateIndonesian('2024-01-15T10:30:00'),
+          equals('15/01/2024'),
+        );
       });
 
       test('returns original string for invalid format', () {
@@ -180,8 +204,14 @@ void main() {
 
     group('formatDateTimeIndonesian', () {
       test('formats ISO datetime string', () {
-        expect(formatDateTimeIndonesian('2024-01-15T10:30:00'), equals('15/01/2024 10:30'));
-        expect(formatDateTimeIndonesian('2024-12-04T23:05:00'), equals('04/12/2024 23:05'));
+        expect(
+          formatDateTimeIndonesian('2024-01-15T10:30:00'),
+          equals('15/01/2024 10:30'),
+        );
+        expect(
+          formatDateTimeIndonesian('2024-12-04T23:05:00'),
+          equals('04/12/2024 23:05'),
+        );
       });
 
       test('returns original string for invalid format', () {
@@ -202,7 +232,10 @@ void main() {
       test('returns original status for unknown', () {
         expect(getOrderStatusLabel('unknown'), equals('unknown'));
         expect(getOrderStatusLabel(null), equals('Tidak diketahui'));
-        expect(getOrderStatusLabel(''), equals('')); // empty string returns empty
+        expect(
+          getOrderStatusLabel(''),
+          equals(''),
+        ); // empty string returns empty
       });
 
       test('is case insensitive', () {
@@ -256,7 +289,10 @@ void main() {
 
       test('returns fallback for missing key', () {
         final map = {'key': 'value'};
-        expect(getString(map, 'missing', fallback: 'fallback'), equals('fallback'));
+        expect(
+          getString(map, 'missing', fallback: 'fallback'),
+          equals('fallback'),
+        );
       });
 
       test('returns fallback for null value', () {

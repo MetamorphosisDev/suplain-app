@@ -214,9 +214,13 @@ class AppInfoRowGroup extends StatelessWidget {
         if (title.isNotEmpty) ...[
           Padding(
             padding: EdgeInsets.fromLTRB(
-              effectivePadding is EdgeInsets ? effectivePadding.left : AppStyle.space4,
+              effectivePadding is EdgeInsets
+                  ? effectivePadding.left
+                  : AppStyle.space4,
               0,
-              effectivePadding is EdgeInsets ? effectivePadding.right : AppStyle.space4,
+              effectivePadding is EdgeInsets
+                  ? effectivePadding.right
+                  : AppStyle.space4,
               AppStyle.space2,
             ),
             child: Text(
@@ -232,7 +236,9 @@ class AppInfoRowGroup extends StatelessWidget {
         ...rows.map(
           (row) => Padding(
             padding: EdgeInsets.only(
-              left: effectivePadding is EdgeInsets ? effectivePadding.left : AppStyle.space4,
+              left: effectivePadding is EdgeInsets
+                  ? effectivePadding.left
+                  : AppStyle.space4,
             ),
             child: row,
           ),
@@ -242,10 +248,7 @@ class AppInfoRowGroup extends StatelessWidget {
 
     if (!showCardBackground) return content;
 
-    return AppCard(
-      padding: effectivePadding,
-      child: content,
-    );
+    return AppCard(padding: effectivePadding, child: content);
   }
 }
 
@@ -282,9 +285,7 @@ class AppChipRow extends StatelessWidget {
     return SingleChildScrollView(
       padding: padding,
       scrollDirection: Axis.horizontal,
-      child: Row(
-        children: chips,
-      ),
+      child: Row(children: chips),
     );
   }
 
@@ -403,7 +404,11 @@ class AppStatCard extends StatelessWidget {
                 color: (iconColor ?? AppStyle.primary).withAlpha(15),
                 borderRadius: BorderRadius.circular(AppStyle.radiusSm),
               ),
-              child: Icon(icon, size: AppStyle.iconMd, color: iconColor ?? AppStyle.primary),
+              child: Icon(
+                icon,
+                size: AppStyle.iconMd,
+                color: iconColor ?? AppStyle.primary,
+              ),
             ),
           if (icon != null) const SizedBox(height: AppStyle.space2),
           Text(
@@ -462,7 +467,9 @@ class AppTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor = color ?? AppStyle.textSecondary;
-    final effectiveBg = filled ? backgroundColor ?? AppStyle.mint : Colors.transparent;
+    final effectiveBg = filled
+        ? backgroundColor ?? AppStyle.mint
+        : Colors.transparent;
 
     return Container(
       padding: const EdgeInsets.symmetric(

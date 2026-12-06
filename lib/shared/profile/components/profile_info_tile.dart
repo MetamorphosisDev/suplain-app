@@ -20,7 +20,9 @@ class ProfileInfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayValue = (value != null && value!.isNotEmpty) ? value! : emptyText;
+    final displayValue = (value != null && value!.isNotEmpty)
+        ? value!
+        : emptyText;
     final isEmpty = value == null || value!.isEmpty;
 
     return Padding(
@@ -36,7 +38,9 @@ class ProfileInfoTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+                  style: AppStyle.caption.copyWith(
+                    color: AppStyle.textSecondary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -44,7 +48,9 @@ class ProfileInfoTile extends StatelessWidget {
                 Text(
                   displayValue,
                   style: AppStyle.body.copyWith(
-                    color: isEmpty ? AppStyle.textSecondary.withAlpha(120) : AppStyle.textPrimary,
+                    color: isEmpty
+                        ? AppStyle.textSecondary.withAlpha(120)
+                        : AppStyle.textPrimary,
                     fontStyle: isEmpty ? FontStyle.italic : FontStyle.normal,
                   ),
                   maxLines: 3,
@@ -88,7 +94,10 @@ class ProfileInfoTileEditable extends StatelessWidget {
             children: [
               Icon(icon, size: 20, color: AppStyle.textSecondary),
               const SizedBox(width: 12),
-              Text(label, style: AppStyle.body.copyWith(fontWeight: FontWeight.w500)),
+              Text(
+                label,
+                style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -98,7 +107,10 @@ class ProfileInfoTileEditable extends StatelessWidget {
             style: AppStyle.body,
             decoration: InputDecoration(
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
               filled: true,
               fillColor: AppStyle.background,
               border: OutlineInputBorder(
@@ -157,7 +169,10 @@ class ProfileDateTileEditable extends StatelessWidget {
             children: [
               Icon(icon, size: 20, color: AppStyle.textSecondary),
               const SizedBox(width: 12),
-              Text(label, style: AppStyle.body.copyWith(fontWeight: FontWeight.w500)),
+              Text(
+                label,
+                style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -168,10 +183,17 @@ class ProfileDateTileEditable extends StatelessWidget {
             style: AppStyle.body,
             decoration: InputDecoration(
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
               filled: true,
               fillColor: AppStyle.background,
-              suffixIcon: Icon(Icons.calendar_today_outlined, size: 20, color: AppStyle.textSecondary),
+              suffixIcon: Icon(
+                Icons.calendar_today_outlined,
+                size: 20,
+                color: AppStyle.textSecondary,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,

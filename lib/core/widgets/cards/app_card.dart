@@ -180,16 +180,21 @@ class AppCardAccented extends StatelessWidget {
             decoration: BoxDecoration(
               color: accentColor,
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular((borderRadius ?? BorderRadius.circular(AppStyle.radiusLg)).topLeft.x),
-                bottomLeft: Radius.circular((borderRadius ?? BorderRadius.circular(AppStyle.radiusLg)).bottomLeft.x),
+                topLeft: Radius.circular(
+                  (borderRadius ?? BorderRadius.circular(AppStyle.radiusLg))
+                      .topLeft
+                      .x,
+                ),
+                bottomLeft: Radius.circular(
+                  (borderRadius ?? BorderRadius.circular(AppStyle.radiusLg))
+                      .bottomLeft
+                      .x,
+                ),
               ),
             ),
           ),
           Expanded(
-            child: Padding(
-              padding: padding!,
-              child: child,
-            ),
+            child: Padding(padding: padding!, child: child),
           ),
         ],
       ),

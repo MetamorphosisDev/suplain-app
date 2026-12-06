@@ -31,7 +31,11 @@ class ProfileDeleteDialog extends StatelessWidget {
               color: AppStyle.error.withAlpha(50),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(Icons.warning_amber_rounded, color: AppStyle.error, size: 24),
+            child: Icon(
+              Icons.warning_amber_rounded,
+              color: AppStyle.error,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -68,7 +72,10 @@ class ProfileDeleteDialog extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Account to be deleted:', style: AppStyle.caption.copyWith(fontWeight: FontWeight.w500)),
+                Text(
+                  'Account to be deleted:',
+                  style: AppStyle.caption.copyWith(fontWeight: FontWeight.w500),
+                ),
                 const SizedBox(height: 4),
                 Text(userName, style: AppStyle.body),
                 Text(userEmail, style: AppStyle.caption),
@@ -108,7 +115,10 @@ class ProfileDeleteDialog extends StatelessWidget {
                 ? const SizedBox(
                     height: 20,
                     width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : Text(
                     'Delete Permanently',
@@ -133,15 +143,22 @@ class ProfileDeleteDialog extends StatelessWidget {
       'Notifications',
     ];
 
-    return items.map((item) => Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('• ', style: AppStyle.body.copyWith(color: AppStyle.error)),
-          Expanded(child: Text(item, style: AppStyle.caption)),
-        ],
-      ),
-    )).toList();
+    return items
+        .map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '• ',
+                  style: AppStyle.body.copyWith(color: AppStyle.error),
+                ),
+                Expanded(child: Text(item, style: AppStyle.caption)),
+              ],
+            ),
+          ),
+        )
+        .toList();
   }
 }

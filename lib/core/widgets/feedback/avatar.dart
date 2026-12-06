@@ -125,7 +125,10 @@ class AppAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveShape = shape;
     final effectiveSize = size;
-    final effectiveBorderRadius = _getBorderRadius(effectiveShape, effectiveSize);
+    final effectiveBorderRadius = _getBorderRadius(
+      effectiveShape,
+      effectiveSize,
+    );
 
     Widget avatar;
 
@@ -135,8 +138,10 @@ class AppAvatar extends StatelessWidget {
         width: effectiveSize,
         height: effectiveSize,
         fit: fit,
-        placeholder: (context, url) => _buildPlaceholder(effectiveSize, effectiveBorderRadius),
-        errorWidget: (context, url, error) => _buildErrorOrInitials(effectiveSize, effectiveBorderRadius),
+        placeholder: (context, url) =>
+            _buildPlaceholder(effectiveSize, effectiveBorderRadius),
+        errorWidget: (context, url, error) =>
+            _buildErrorOrInitials(effectiveSize, effectiveBorderRadius),
         imageBuilder: (context, imageProvider) => Container(
           width: effectiveSize,
           height: effectiveSize,
@@ -148,7 +153,10 @@ class AppAvatar extends StatelessWidget {
         ),
       );
     } else {
-      avatar = _buildInitialsOrPlaceholder(effectiveSize, effectiveBorderRadius);
+      avatar = _buildInitialsOrPlaceholder(
+        effectiveSize,
+        effectiveBorderRadius,
+      );
     }
 
     if (onTap != null || showEditIcon) {
@@ -185,14 +193,20 @@ class AppAvatar extends StatelessWidget {
     return avatar;
   }
 
-  BorderRadius _getBorderRadius(AppAvatarShape effectiveShape, double effectiveSize) {
+  BorderRadius _getBorderRadius(
+    AppAvatarShape effectiveShape,
+    double effectiveSize,
+  ) {
     if (borderRadius != null) return borderRadius!;
     return effectiveShape == AppAvatarShape.rounded
         ? BorderRadius.circular(AppStyle.radiusMd)
         : BorderRadius.circular(effectiveSize / 2);
   }
 
-  Widget _buildPlaceholder(double effectiveSize, BorderRadius effectiveBorderRadius) {
+  Widget _buildPlaceholder(
+    double effectiveSize,
+    BorderRadius effectiveBorderRadius,
+  ) {
     if (placeholder != null) return placeholder!;
 
     return Container(
@@ -216,12 +230,18 @@ class AppAvatar extends StatelessWidget {
     );
   }
 
-  Widget _buildErrorOrInitials(double effectiveSize, BorderRadius effectiveBorderRadius) {
+  Widget _buildErrorOrInitials(
+    double effectiveSize,
+    BorderRadius effectiveBorderRadius,
+  ) {
     if (errorWidget != null) return errorWidget!;
     return _buildInitialsOrPlaceholder(effectiveSize, effectiveBorderRadius);
   }
 
-  Widget _buildInitialsOrPlaceholder(double effectiveSize, BorderRadius effectiveBorderRadius) {
+  Widget _buildInitialsOrPlaceholder(
+    double effectiveSize,
+    BorderRadius effectiveBorderRadius,
+  ) {
     if (initials != null && initials!.isNotEmpty) {
       return Container(
         width: effectiveSize,
@@ -237,7 +257,11 @@ class AppAvatar extends StatelessWidget {
             style: TextStyle(
               fontSize: effectiveSize * 0.35,
               fontWeight: FontWeight.w700,
-              color: textColor ?? (backgroundColor == AppStyle.mint ? AppStyle.primary : Colors.white),
+              color:
+                  textColor ??
+                  (backgroundColor == AppStyle.mint
+                      ? AppStyle.primary
+                      : Colors.white),
               height: 1,
             ),
           ),
@@ -269,11 +293,7 @@ class AppAvatar extends StatelessWidget {
   }
 }
 
-enum AppAvatarShape {
-  circle,
-  rounded,
-  square,
-}
+enum AppAvatarShape { circle, rounded, square }
 
 /// Avatar with a status indicator dot
 class AppAvatarWithStatus extends StatelessWidget {
@@ -380,11 +400,7 @@ class AppAvatarGroup extends StatelessWidget {
           final avatar = entry.value;
           return Container(
             margin: EdgeInsets.only(left: index == 0 ? 0 : -overlap),
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: avatar,
-            ),
+            child: SizedBox(width: size, height: size, child: avatar),
           );
         }),
         if (showCount && remainingCount > 0)
@@ -400,7 +416,8 @@ class AppAvatarGroup extends StatelessWidget {
             child: Center(
               child: Text(
                 '+$remainingCount',
-                style: countStyle ??
+                style:
+                    countStyle ??
                     AppStyle.captionMd.copyWith(
                       color: AppStyle.textSecondary,
                       fontWeight: FontWeight.w600,

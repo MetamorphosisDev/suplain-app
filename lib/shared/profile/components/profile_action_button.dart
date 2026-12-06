@@ -46,7 +46,10 @@ class ProfileActionButton extends StatelessWidget {
         ? const SizedBox(
             height: 20,
             width: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
@@ -69,8 +72,16 @@ class ProfileActionButton extends StatelessWidget {
     return SizedBox(
       width: width ?? double.infinity,
       child: isPrimary
-          ? ElevatedButton(onPressed: onPressed, style: buttonStyle, child: child)
-          : OutlinedButton(onPressed: onPressed, style: buttonStyle, child: child),
+          ? ElevatedButton(
+              onPressed: onPressed,
+              style: buttonStyle,
+              child: child,
+            )
+          : OutlinedButton(
+              onPressed: onPressed,
+              style: buttonStyle,
+              child: child,
+            ),
     );
   }
 }
@@ -104,7 +115,10 @@ class ProfileDeleteButton extends StatelessWidget {
             ? const SizedBox(
                 height: 20,
                 width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: AppStyle.error),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppStyle.error,
+                ),
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,

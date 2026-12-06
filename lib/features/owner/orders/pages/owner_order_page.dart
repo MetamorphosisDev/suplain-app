@@ -66,16 +66,16 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     });
 
     try {
-      await Future.wait([
-        APIClient.clearCache(),
-      ]);
+      await Future.wait([APIClient.clearCache()]);
 
       final response = await OrderService.getOrders();
 
       if (!mounted) return;
 
       List<dynamic> orderList = [];
-      if (response is Map && response['success'] == true && response['data'] is List) {
+      if (response is Map &&
+          response['success'] == true &&
+          response['data'] is List) {
         orderList = response['data'];
       } else if (response is List) {
         orderList = response;
@@ -123,7 +123,8 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     final orderNumber = order['order_number'] ?? order['id'] ?? '-';
     final totalPrice = order['total_price'] ?? order['total'] ?? 0;
     final status = order['status']?.toString() ?? 'pending';
-    final orderDate = order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
+    final orderDate =
+        order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
 
     final supplierId = order['supplier_id']?.toString();
     final supplierName = _resolveBusinessName(supplierId);
@@ -156,7 +157,10 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withAlpha(20),
                       borderRadius: BorderRadius.circular(8),
@@ -184,7 +188,9 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
                   Expanded(
                     child: Text(
                       supplierName.toString(),
-                      style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -194,14 +200,24 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 14, color: AppStyle.textSecondary),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 14,
+                    color: AppStyle.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     _formatDate(orderDate),
-                    style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                    style: AppStyle.body.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.attach_money_outlined, size: 14, color: AppStyle.textSecondary),
+                  Icon(
+                    Icons.attach_money_outlined,
+                    size: 14,
+                    color: AppStyle.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     NumberFormat.rupiahFormat(totalPrice),
@@ -216,11 +232,17 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(Icons.list_alt_outlined, size: 14, color: AppStyle.textSecondary),
+                    Icon(
+                      Icons.list_alt_outlined,
+                      size: 14,
+                      color: AppStyle.textSecondary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       _itemCountLabel(order)!,
-                      style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -299,10 +321,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     }
 
     if (errorMessage != null) {
-      return ErrorState(
-        message: errorMessage,
-        onAction: _loadOrders,
-      );
+      return ErrorState(message: errorMessage, onAction: _loadOrders);
     }
 
     if (orders.isEmpty) {

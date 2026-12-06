@@ -21,7 +21,8 @@ class SupplierOrderDetailPage extends StatefulWidget {
   const SupplierOrderDetailPage({super.key, required this.orderId});
 
   @override
-  State<SupplierOrderDetailPage> createState() => _SupplierOrderDetailPageState();
+  State<SupplierOrderDetailPage> createState() =>
+      _SupplierOrderDetailPageState();
 }
 
 class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
@@ -327,7 +328,8 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                   child: const EmptyState(
                     icon: Icons.receipt_long_outlined,
                     title: 'Pesanan Tidak Ditemukan',
-                    message: 'Pesanan yang Anda cari tidak ada atau telah dihapus.',
+                    message:
+                        'Pesanan yang Anda cari tidak ada atau telah dihapus.',
                   ),
                 ),
               )
@@ -567,17 +569,23 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         ? item['product_code'].toString()
         : '';
     final quantity = parseNum(item['quantity']);
-    final unit = isPresent(item['unit_name']) ? item['unit_name'].toString() : '';
+    final unit = isPresent(item['unit_name'])
+        ? item['unit_name'].toString()
+        : '';
     final unitPrice = parseNum(item['unit_price']);
     final subtotal = item['subtotal'] == null
         ? (unitPrice * quantity).roundToDouble()
         : parseNum(item['subtotal']);
 
-    final productData = productCode.isNotEmpty ? _productLookup[productCode] : null;
+    final productData = productCode.isNotEmpty
+        ? _productLookup[productCode]
+        : null;
     final imageUrl = productData?['image_url']?.toString() ?? '';
     final category = isPresent(productData?['category_name'])
         ? productData!['category_name'].toString()
-        : (isPresent(item['category_name']) ? item['category_name'].toString() : '');
+        : (isPresent(item['category_name'])
+              ? item['category_name'].toString()
+              : '');
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),

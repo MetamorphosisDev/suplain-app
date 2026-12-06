@@ -188,7 +188,6 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
 
     if (confirmed != true) return;
 
-
     setState(() => isDeleting = true);
 
     try {
@@ -504,7 +503,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
       return '${date.day.toString().padLeft(2, '0')}/'
           '${date.month.toString().padLeft(2, '0')}/'
           '${date.year} '
-          '${date.hour.toString().padLeft(2, '0')}:' 
+          '${date.hour.toString().padLeft(2, '0')}:'
           '${date.minute.toString().padLeft(2, '0')}';
     } catch (_) {
       return value.toString();

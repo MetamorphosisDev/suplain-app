@@ -592,7 +592,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                   child: const EmptyState(
                     icon: Icons.receipt_long_outlined,
                     title: 'Pesanan Tidak Ditemukan',
-                    message: 'Pesanan yang Anda cari tidak ada atau telah dihapus.',
+                    message:
+                        'Pesanan yang Anda cari tidak ada atau telah dihapus.',
                   ),
                 ),
               )
@@ -761,7 +762,9 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     final businessName = isPresent(profile['business_name'])
         ? profile['business_name'].toString()
         : 'Supplier';
-    final ownerName = isPresent(profile['name']) ? profile['name'].toString() : '';
+    final ownerName = isPresent(profile['name'])
+        ? profile['name'].toString()
+        : '';
     final phone = profile['business_phone']?.toString() ?? '';
     final email = profile['business_email']?.toString() ?? '';
     final address = profile['business_address']?.toString() ?? '';
@@ -1016,17 +1019,23 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         ? item['product_code'].toString()
         : '';
     final quantity = parseNum(item['quantity']);
-    final unit = isPresent(item['unit_name']) ? item['unit_name'].toString() : '';
+    final unit = isPresent(item['unit_name'])
+        ? item['unit_name'].toString()
+        : '';
     final unitPrice = parseNum(item['unit_price']);
     final subtotal = item['subtotal'] == null
         ? (unitPrice * quantity).roundToDouble()
         : parseNum(item['subtotal']);
 
-    final productData = productCode.isNotEmpty ? _productLookup[productCode] : null;
+    final productData = productCode.isNotEmpty
+        ? _productLookup[productCode]
+        : null;
     final imageUrl = productData?['image_url']?.toString() ?? '';
     final category = isPresent(productData?['category_name'])
         ? productData!['category_name'].toString()
-        : (isPresent(item['category_name']) ? item['category_name'].toString() : '');
+        : (isPresent(item['category_name'])
+              ? item['category_name'].toString()
+              : '');
 
     final canEditItem = _isOwner && _isPending;
 

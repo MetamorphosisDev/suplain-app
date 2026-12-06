@@ -125,15 +125,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
             if (isLoading)
               _buildLoading()
             else if (errorMessage != null)
-              ErrorState(
-                message: errorMessage!,
-                onAction: loadNotifications,
-              )
+              ErrorState(message: errorMessage!, onAction: loadNotifications)
             else if (notifications.isEmpty)
               EmptyState(
                 icon: Icons.notifications_none_outlined,
                 title: 'Belum ada notifikasi',
-                message: 'Notifikasi akan muncul di sini saat ada aktivitas baru.',
+                message:
+                    'Notifikasi akan muncul di sini saat ada aktivitas baru.',
                 actionLabel: 'Muat Ulang',
                 onAction: loadNotifications,
               )

@@ -31,9 +31,7 @@ class ProfileHeader extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: AppStyle.border, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: AppStyle.border, width: 1)),
       ),
       child: Column(
         children: [
@@ -120,7 +118,11 @@ class _BusinessBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.business_outlined, size: 14, color: AppStyle.textSecondary),
+          Icon(
+            Icons.business_outlined,
+            size: 14,
+            color: AppStyle.textSecondary,
+          ),
           const SizedBox(width: 4),
           Text(
             businessName,

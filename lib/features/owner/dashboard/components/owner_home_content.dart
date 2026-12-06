@@ -69,13 +69,18 @@ class OwnerHomeContent extends StatelessWidget {
                 if (progress == null) return child;
                 return const SizedBox(
                   height: 180,
-                  child: Center(child: CircularProgressIndicator(color: AppStyle.primary)),
+                  child: Center(
+                    child: CircularProgressIndicator(color: AppStyle.primary),
+                  ),
                 );
               },
               errorBuilder: (context, url, error) => const SizedBox(
                 height: 180,
                 child: Center(
-                  child: Icon(Icons.business_outlined, color: AppStyle.textSecondary),
+                  child: Icon(
+                    Icons.business_outlined,
+                    color: AppStyle.textSecondary,
+                  ),
                 ),
               ),
             ),
