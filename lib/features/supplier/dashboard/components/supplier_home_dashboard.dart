@@ -5,12 +5,9 @@ import '../../../../../core/theme/app_style.dart';
 import '../../../../../api/services/product_service.dart';
 import '../../../../../api/services/order_service.dart';
 import '../../../../../api/services/business_service.dart';
-import '../../../../../api/services/category_service.dart';
-import '../../../../../api/services/product_units_service.dart';
 import '../../../../../core/utils/api_helpers.dart';
+import '../../../../../core/utils/formatter_number.dart';
 import '../../../../../core/widgets/loading/skeleton_loading.dart';
-import '../../../../../shared/products/components/product_card.dart';
-import './business_profile_section.dart';
 import '../../../../../core/widgets/status/state_views.dart';
 
 class SupplierHomeDashboard extends StatefulWidget {
@@ -38,14 +35,10 @@ class SupplierHomeDashboard extends StatefulWidget {
 class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   List<dynamic> myProducts = [];
   List<dynamic> orders = [];
-  List<dynamic> businessProfiles = [];
-  List<dynamic> categories = [];
-  List<dynamic> productUnits = [];
 
   bool isLoading = true;
   String? errorMessage;
   String? businessName;
-  String? businessLogoUrl;
 
   @override
   void initState() {
@@ -54,20 +47,22 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   }
 
   Future<void> _loadInitialData() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+        errorMessage = null;
+      });
+    }
 
     try {
       await Future.wait([
         _loadBusinessInfo(),
         _loadMyProducts(),
         _loadOrders(),
-        _loadCategoriesAndUnits(),
       ]);
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         errorMessage = e.toString().replaceFirst('Exception: ', '');
       });
@@ -81,6 +76,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   Future<void> _loadBusinessInfo() async {
     try {
       final response = await ApiBusiness.getBusinessProfileInHome();
+
       if (!mounted) return;
 
       if (response is Map &&
@@ -88,19 +84,20 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           response['data'] is List &&
           response['data'].isNotEmpty) {
         final data = response['data'][0];
+
         setState(() {
           businessName = data['business_name']?.toString();
-          businessLogoUrl = data['business_logo_url']?.toString();
         });
       }
     } catch (_) {
-      // Business profile may not exist yet
+      // Business profile may not exist yet.
     }
   }
 
   Future<void> _loadMyProducts() async {
     try {
       final response = await ProductService.getMyProducts();
+
       if (!mounted) return;
 
       myProducts = parseListResponse(response);
@@ -112,78 +109,78 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   Future<void> _loadOrders() async {
     try {
       final response = await OrderService.getOrders();
+
       if (!mounted) return;
 
-      if (response is Map && response['success'] == true && response['data'] is List) {
-        orders = response['data'];
+      if (response is Map &&
+          response['success'] == true &&
+          response['data'] is List) {
+        orders = List<dynamic>.from(response['data']);
       } else if (response is List) {
-        orders = response;
+        orders = List<dynamic>.from(response);
+      } else {
+        orders = [];
       }
+
+      orders.sort((a, b) {
+        final dateA = _parseOrderDate(a);
+        final dateB = _parseOrderDate(b);
+
+        if (dateA == null && dateB == null) return 0;
+        if (dateA == null) return 1;
+        if (dateB == null) return -1;
+
+        return dateB.compareTo(dateA);
+      });
     } catch (_) {
       orders = [];
     }
   }
 
-  Future<void> _loadCategoriesAndUnits() async {
-    try {
-      final results = await Future.wait([
-        _fetchCategories(),
-        _fetchProductUnits(),
-      ]);
-      if (!mounted) return;
-      categories = results[0];
-      productUnits = results[1];
-    } catch (_) {
-      categories = [];
-      productUnits = [];
-    }
-  }
+  DateTime? _parseOrderDate(dynamic order) {
+    if (order is! Map) return null;
 
-  Future<List<dynamic>> _fetchCategories() async {
-    try {
-      final response = await CategoriesService.getAllCategories();
-      return parseListResponse(response);
-    } catch (_) {
-      return [];
-    }
-  }
+    final value =
+        order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
 
-  Future<List<dynamic>> _fetchProductUnits() async {
-    try {
-      final response = await ProductunitsService.getAllProductUnits();
-      return parseListResponse(response);
-    } catch (_) {
-      return [];
-    }
+    if (value == null) return null;
+
+    return DateTime.tryParse(value.toString());
   }
 
   int _getPendingOrdersCount() {
-    return orders.where((o) => (o['status']?.toString() ?? '') == 'pending').length;
+    return orders
+        .where(
+          (order) => order['status']?.toString().toLowerCase() == 'pending',
+        )
+        .length;
   }
 
   int _getActiveProductsCount() {
-    return myProducts.where((p) => (p['is_available'] ?? false) == true).length;
+    return myProducts
+        .where((product) => (product['is_available'] ?? false) == true)
+        .length;
   }
 
   int _getLowStockProductsCount() {
-    return myProducts.where((p) {
-      final stock = parseNum(p['stock']);
-      final moq = parseNum(p['minimum_order_quantity']);
-      return stock > 0 && stock <= moq * 2;
+    return myProducts.where((product) {
+      final stock = parseNum(product['stock']);
+      final moq = parseNum(product['minimum_order_quantity']);
+      final effectiveMoq = moq > 0 ? moq : 5;
+
+      return stock > 0 && stock <= effectiveMoq * 2;
     }).length;
   }
 
-  String _formatCurrency(dynamic value) {
-    final numVal = parseNum(value);
-    return numVal.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    );
-  }
+  // ============================================================
+  // GREETING SECTION
+  // ============================================================
 
   Widget _buildGreetingSection() {
     final hour = DateTime.now().hour;
+
     String greeting;
+
     if (hour < 12) {
       greeting = 'Good Morning';
     } else if (hour < 17) {
@@ -194,7 +191,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppStyle.primary, AppStyle.primaryHover],
@@ -202,69 +199,62 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppStyle.primary.withValues(alpha: 0.15),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            greeting,
+            style: AppStyle.body.copyWith(
+              color: AppStyle.white.withValues(alpha: 0.78),
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            businessName ?? 'My Store',
+            style: AppStyle.heading.copyWith(
+              color: AppStyle.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w700,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 22),
+          Container(height: 1, color: AppStyle.white.withValues(alpha: 0.15)),
+          const SizedBox(height: 16),
           Row(
             children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: AppStyle.white.withAlpha(30),
-                backgroundImage: businessLogoUrl != null && businessLogoUrl!.isNotEmpty
-                    ? NetworkImage(businessLogoUrl!)
-                    : null,
-                child: businessLogoUrl == null || businessLogoUrl!.isEmpty
-                    ? Icon(Icons.storefront_rounded, size: 28, color: AppStyle.white)
-                    : null,
-              ),
-              const SizedBox(width: 16),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      greeting,
-                      style: AppStyle.body.copyWith(
-                        color: AppStyle.white.withAlpha(200),
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      businessName ?? 'My Store',
-                      style: AppStyle.heading.copyWith(
-                        color: AppStyle.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                child: _buildStatChip(
+                  Icons.inventory_2_outlined,
+                  _getActiveProductsCount().toString(),
+                  'Active Products',
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              _buildStatChip(
-                Icons.inventory_2_outlined,
-                _getActiveProductsCount().toString(),
-                'Active Products',
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildStatChip(
+                  Icons.shopping_bag_outlined,
+                  _getPendingOrdersCount().toString(),
+                  'Incoming Orders',
+                ),
               ),
-              const SizedBox(width: 16),
-              _buildStatChip(
-                Icons.shopping_bag_outlined,
-                _getPendingOrdersCount().toString(),
-                'Incoming Orders',
-              ),
-              const SizedBox(width: 16),
-              _buildStatChip(
-                Icons.warning_amber_rounded,
-                _getLowStockProductsCount().toString(),
-                'Low Stock',
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildStatChip(
+                  Icons.warning_amber_rounded,
+                  _getLowStockProductsCount().toString(),
+                  'Low Stock',
+                ),
               ),
             ],
           ),
@@ -274,99 +264,95 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   }
 
   Widget _buildStatChip(IconData icon, String value, String label) {
-    return Flexible(
-      fit: FlexFit.loose,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 80),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-          decoration: BoxDecoration(
-            color: AppStyle.white.withAlpha(20),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppStyle.white.withAlpha(40)),
+    return Container(
+      constraints: const BoxConstraints(minHeight: 94),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppStyle.white.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: AppStyle.white.withValues(alpha: 0.13)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: AppStyle.white.withValues(alpha: 0.9), size: 19),
+          const SizedBox(height: 7),
+          Text(
+            value,
+            style: AppStyle.title.copyWith(
+              color: AppStyle.white,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: AppStyle.white, size: 20),
-              const SizedBox(height: 4),
-              Flexible(
-                child: Text(
-                  value,
-                  style: AppStyle.title.copyWith(
-                    color: AppStyle.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              Flexible(
-                child: Text(
-                  label,
-                  style: AppStyle.caption.copyWith(
-                    color: AppStyle.white.withAlpha(200),
-                    fontSize: 11,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: AppStyle.caption.copyWith(
+              color: AppStyle.white.withValues(alpha: 0.78),
+              fontSize: 9,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
           ),
-        ),
+        ],
       ),
     );
   }
+
+  // ============================================================
+  // QUICK ACTIONS
+  // ============================================================
 
   Widget _buildQuickActions() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Quick Actions', style: AppStyle.title),
-          ],
-        ),
-        const SizedBox(height: 16),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 4,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.85,
-          children: [
-            _buildActionCard(
-              Icons.add_box_rounded,
-              'Add Product',
-              AppStyle.primary,
-              () => widget.onNavigateToProducts?.call(),
-            ),
-            _buildActionCard(
-              Icons.inventory_2_outlined,
-              'Manage Products',
-              AppStyle.secondary,
-              () => widget.onNavigateToProducts?.call(),
-            ),
-            _buildActionCard(
-              Icons.shopping_bag_outlined,
-              'Incoming Orders',
-              AppStyle.accent,
-              () => widget.onNavigateToOrders?.call(),
-            ),
-            _buildActionCard(
-              Icons.analytics_outlined,
-              'Stock & Inventory',
-              AppStyle.secondary,
-              () {
-                widget.onNavigateToInventory?.call();
-              },
-            ),
-          ],
+        Text('Quick Actions', style: AppStyle.title),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 600;
+
+            return GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: isWide ? 4 : 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: isWide ? 1.35 : 1.45,
+              children: [
+                _buildActionCard(
+                  Icons.add_box_rounded,
+                  'Add Product',
+                  AppStyle.primary,
+                  () => widget.onNavigateToProducts?.call(),
+                ),
+                _buildActionCard(
+                  Icons.inventory_2_outlined,
+                  'Manage Products',
+                  AppStyle.secondary,
+                  () => widget.onNavigateToProducts?.call(),
+                ),
+                _buildActionCard(
+                  Icons.shopping_bag_outlined,
+                  'Incoming Orders',
+                  AppStyle.accent,
+                  () => widget.onNavigateToOrders?.call(),
+                ),
+                _buildActionCard(
+                  Icons.analytics_outlined,
+                  'Stock & Inventory',
+                  AppStyle.secondary,
+                  () => widget.onNavigateToInventory?.call(),
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -378,115 +364,64 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     Color color,
     VoidCallback onTap,
   ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppStyle.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(5),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: color.withAlpha(15),
-                borderRadius: BorderRadius.circular(14),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppStyle.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.025),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
-              child: Icon(icon, color: color, size: 24),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              label,
-              style: AppStyle.body.copyWith(
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-                color: AppStyle.textPrimary,
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 43,
+                height: 43,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.09),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(icon, color: color, size: 22),
               ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+              const SizedBox(width: 11),
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppStyle.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                    color: AppStyle.textPrimary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppStyle.textSecondary.withValues(alpha: 0.65),
+                size: 19,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildMyProductsSection() {
-    final displayProducts = myProducts.take(6).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('My Products', style: AppStyle.title),
-            if (myProducts.length > 6)
-              TextButton(
-                onPressed: widget.onViewAllProducts ?? widget.onNavigateToProducts,
-                child: const Text('View All'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        if (displayProducts.isEmpty)
-          Container(
-            height: 200,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppStyle.border),
-            ),
-            child: const EmptyState(
-              icon: Icons.inventory_2_outlined,
-              title: 'No Products Yet',
-              message: 'Add your first product to start selling.',
-              actionLabel: 'Add Product',
-            ),
-          )
-        else
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final crossAxisCount = constraints.maxWidth < 600 ? 2 : 3;
-              final childAspectRatio = constraints.maxWidth < 360 ? 0.65 : 0.6;
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: displayProducts.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: childAspectRatio,
-                ),
-                itemBuilder: (context, index) {
-                  final product = displayProducts[index];
-                  return ProductCard(
-                    product: product,
-                    productUnits: productUnits,
-                    categories: categories,
-                    onTap: () => widget.onProductTap?.call(product),
-                  );
-                },
-              );
-            },
-          ),
-      ],
-    );
-  }
+  // ============================================================
+  // RECENT INCOMING ORDERS
+  // ============================================================
 
   Widget _buildIncomingOrdersSection() {
     final displayOrders = orders.take(4).toList();
@@ -495,192 +430,438 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Recent Incoming Orders', style: AppStyle.title),
-            if (orders.length > 4)
-              TextButton(
-                onPressed: widget.onViewAllOrders ?? widget.onNavigateToOrders,
-                child: const Text('View All'),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Recent Incoming Orders', style: AppStyle.title),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Keep track of your latest orders',
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
               ),
+            ),
+            TextButton(
+              onPressed: widget.onViewAllOrders ?? widget.onNavigateToOrders,
+              child: const Text('View All'),
+            ),
           ],
         ),
         const SizedBox(height: 16),
         if (displayOrders.isEmpty)
-          Container(
-            height: 160,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppStyle.border),
-            ),
-            child: const EmptyState(
-              icon: Icons.shopping_bag_outlined,
-              title: 'No Incoming Orders Yet',
-              message: 'Orders from owners will appear here.',
-            ),
-          )
+          _buildEmptyOrders()
         else
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: displayOrders.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => const SizedBox(height: 14),
             itemBuilder: (context, index) {
-              final order = displayOrders[index];
-              return _buildOrderCard(order);
+              return _buildOrderCard(displayOrders[index]);
             },
           ),
       ],
     );
   }
 
+  Widget _buildEmptyOrders() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppStyle.border),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppStyle.mint,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(
+              Icons.shopping_bag_outlined,
+              size: 29,
+              color: AppStyle.primary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No Incoming Orders Yet',
+            style: AppStyle.title.copyWith(fontSize: 15),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 7),
+          Text(
+            'Orders from business owners will appear here.',
+            style: AppStyle.caption.copyWith(
+              color: AppStyle.textSecondary,
+              fontSize: 11,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildOrderCard(dynamic order) {
-    final orderNumber = order['order_number'] ?? order['id'] ?? '-';
-    final status = order['status']?.toString() ?? 'pending';
-    final orderDate = order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
-    final orderItemsRaw = order['order_items'];
-    final itemCount = orderItemsRaw is List ? orderItemsRaw.length : 0;
+    final orderId = order['id'];
+    final orderNumber = order['order_number'] ?? orderId ?? '-';
+    final status = order['status']?.toString().toLowerCase() ?? 'pending';
 
-    String statusLabel;
-    Color statusColor;
-    switch (status) {
-      case 'confirmed':
-        statusLabel = 'Confirmed';
-        statusColor = Colors.blue;
-        break;
-      case 'rejected':
-        statusLabel = 'Rejected';
-        statusColor = Colors.red;
-        break;
-      case 'completed':
-        statusLabel = 'Completed';
-        statusColor = Colors.green;
-        break;
-      case 'cancelled':
-        statusLabel = 'Cancelled';
-        statusColor = Colors.grey;
-        break;
-      default:
-        statusLabel = 'Pending';
-        statusColor = Colors.orange;
-    }
+    final orderDate = _parseOrderDate(order);
+    final orderItems = order['order_items'];
+    final itemCount = orderItems is List ? orderItems.length : 0;
 
-    String formattedDate = '';
-    if (orderDate != null) {
-      try {
-        final date = DateTime.parse(orderDate.toString());
-        formattedDate = '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-      } catch (_) {
-        formattedDate = orderDate.toString();
-      }
-    }
+    final totalPrice = order['total_price'] ?? order['total'] ?? 0;
 
-    return GestureDetector(
-      onTap: () => context.push('/orders/${order['id']}'),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppStyle.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    orderNumber.toString(),
-                    style: AppStyle.title.copyWith(fontSize: 16),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withAlpha(20),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: statusColor.withAlpha(50)),
-                  ),
-                  child: Text(
-                    statusLabel,
-                    style: AppStyle.caption.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.w700,
+    final formattedDate = orderDate == null
+        ? '-'
+        : '${orderDate.day.toString().padLeft(2, '0')}/'
+              '${orderDate.month.toString().padLeft(2, '0')}/'
+              '${orderDate.year}';
+
+    final statusData = _getStatusStyle(status);
+
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: orderId == null ? null : () => context.push('/orders/$orderId'),
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppStyle.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildOrderCardHeader(orderNumber.toString(), statusData),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildBuyerInformation(order),
+                    const SizedBox(height: 17),
+                    Container(height: 1, color: AppStyle.border),
+                    const SizedBox(height: 15),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildOrderMeta(
+                            Icons.calendar_today_outlined,
+                            'ORDER DATE',
+                            formattedDate,
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildOrderMeta(
+                            Icons.shopping_bag_outlined,
+                            'TOTAL ITEMS',
+                            '$itemCount item${itemCount == 1 ? '' : 's'}',
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                    const SizedBox(height: 17),
+                    _buildOrderTotal(totalPrice),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.person_outline, size: 14, color: AppStyle.textSecondary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    _resolveBuyerName(order),
-                    style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.calendar_today_outlined, size: 14, color: AppStyle.textSecondary),
-                const SizedBox(width: 6),
-                Text(
-                  formattedDate,
-                  style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                ),
-                const SizedBox(width: 16),
-                Icon(Icons.attach_money_outlined, size: 14, color: AppStyle.textSecondary),
-                const SizedBox(width: 6),
-                Text(
-                  'Rp ${_formatCurrency(order['total_price'] ?? order['total'] ?? 0)}',
-                  style: AppStyle.body.copyWith(
-                    color: AppStyle.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            if (itemCount > 0) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(Icons.list_alt_outlined, size: 14, color: AppStyle.textSecondary),
-                  const SizedBox(width: 6),
-                  Text(
-                    '$itemCount item${itemCount > 1 ? 's' : ''}',
-                    style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
-                  ),
-                ],
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
+  Widget _buildOrderCardHeader(
+    String orderNumber,
+    Map<String, dynamic> statusData,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      decoration: BoxDecoration(
+        color: AppStyle.background.withValues(alpha: 0.75),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.receipt_long_outlined, size: 18, color: AppStyle.primary),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ORDER NUMBER',
+                  style: AppStyle.caption.copyWith(
+                    color: AppStyle.textSecondary,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  orderNumber,
+                  style: AppStyle.body.copyWith(
+                    color: AppStyle.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: statusData['background'] as Color,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: statusData['color'] as Color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  statusData['label'] as String,
+                  style: AppStyle.caption.copyWith(
+                    color: statusData['color'] as Color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBuyerInformation(dynamic order) {
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppStyle.mint,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            Icons.storefront_rounded,
+            color: AppStyle.primary,
+            size: 22,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'ORDERED BY',
+                style: AppStyle.caption.copyWith(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.6,
+                  color: AppStyle.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _resolveBuyerName(order),
+                style: AppStyle.body.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppStyle.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOrderMeta(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: AppStyle.textSecondary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppStyle.caption.copyWith(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.4,
+                  color: AppStyle.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                value,
+                style: AppStyle.body.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppStyle.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOrderTotal(dynamic totalPrice) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'TOTAL ORDER',
+                style: AppStyle.caption.copyWith(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.7,
+                  color: AppStyle.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                NumberFormat.rupiahFormat(totalPrice),
+                style: AppStyle.title.copyWith(
+                  color: AppStyle.primary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            color: AppStyle.mint,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'View Details',
+                style: AppStyle.caption.copyWith(
+                  color: AppStyle.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 14,
+                color: AppStyle.primary,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Map<String, dynamic> _getStatusStyle(String status) {
+    switch (status) {
+      case 'confirmed':
+        return {
+          'label': 'Confirmed',
+          'color': Colors.blue.shade700,
+          'background': Colors.blue.shade50,
+        };
+
+      case 'rejected':
+        return {
+          'label': 'Rejected',
+          'color': Colors.red.shade700,
+          'background': Colors.red.shade50,
+        };
+
+      case 'completed':
+        return {
+          'label': 'Completed',
+          'color': Colors.green.shade700,
+          'background': Colors.green.shade50,
+        };
+
+      case 'cancelled':
+        return {
+          'label': 'Cancelled',
+          'color': Colors.grey.shade700,
+          'background': Colors.grey.shade100,
+        };
+
+      default:
+        return {
+          'label': 'Pending',
+          'color': Colors.orange.shade800,
+          'background': Colors.orange.shade50,
+        };
+    }
+  }
+
   String _resolveBuyerName(dynamic order) {
     final buyer = order['buyer'];
+
     if (buyer is Map && buyer['business_name']?.toString().isNotEmpty == true) {
       return buyer['business_name'].toString();
     }
+
     if (buyer is Map && buyer['name']?.toString().isNotEmpty == true) {
       return buyer['name'].toString();
     }
+
     return 'Owner';
   }
+
+  // ============================================================
+  // MAIN BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -697,73 +878,61 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     }
 
     if (errorMessage != null) {
-      return ErrorState(
-        message: errorMessage!,
-        onAction: _loadInitialData,
-      );
+      return ErrorState(message: errorMessage!, onAction: _loadInitialData);
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildGreetingSection(),
-          const SizedBox(height: 28),
+          const SizedBox(height: 26),
           _buildQuickActions(),
-          const SizedBox(height: 28),
-          _buildMyProductsSection(),
-          const SizedBox(height: 28),
+          const SizedBox(height: 30),
           _buildIncomingOrdersSection(),
-          const SizedBox(height: 28),
-          const BusinessProfileSection(),
-          const SizedBox(height: 28),
-          Divider(color: Colors.grey.shade200, thickness: 1),
-          const SizedBox(height: 16),
-          Center(
-            child: Text(
-              '© 2026 Suplain. All rights reserved.',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
+  // ============================================================
+  // LOADING STATE
+  // ============================================================
+
   Widget _buildLoadingState() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Greeting skeleton
           Container(
             width: double.infinity,
-            height: 160,
+            height: 180,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               color: Colors.grey.shade200,
             ),
           ),
-          const SizedBox(height: 28),
-          // Quick actions skeleton
+          const SizedBox(height: 26),
+
           Text('Quick Actions', style: AppStyle.title),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+
           LayoutBuilder(
             builder: (context, constraints) {
-              final crossAxisCount = constraints.maxWidth < 600 ? 3 : 4;
-              final childAspectRatio = constraints.maxWidth < 360 ? 0.9 : 0.85;
+              final crossAxisCount = constraints.maxWidth < 600 ? 2 : 4;
+
               return GridView.count(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: crossAxisCount,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: childAspectRatio,
+                childAspectRatio: crossAxisCount == 2 ? 1.45 : 1.35,
                 children: List.generate(
                   4,
                   (_) => Container(
@@ -782,88 +951,59 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               );
             },
           ),
-          const SizedBox(height: 28),
-          // My products skeleton
-          Text('My Products', style: AppStyle.title),
-          const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final crossAxisCount = constraints.maxWidth < 600 ? 2 : 3;
-              final childAspectRatio = constraints.maxWidth < 360 ? 0.65 : 0.6;
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 4,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: childAspectRatio,
-                ),
-                itemBuilder: (context, index) {
-                  return const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SkeletonLoading(height: 170, width: double.infinity, borderRadius: 16),
-                      SizedBox(height: 12),
-                      SkeletonLoading(height: 14, width: double.infinity),
-                      SizedBox(height: 8),
-                      SkeletonLoading(height: 14, width: 100),
-                      SizedBox(height: 10),
-                      SkeletonLoading(height: 16, width: 80),
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-          const SizedBox(height: 28),
-          // Orders skeleton
+
+          const SizedBox(height: 30),
+
           Text('Recent Incoming Orders', style: AppStyle.title),
           const SizedBox(height: 16),
+
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: 3,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => const SizedBox(height: 14),
             itemBuilder: (context, index) {
               return Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppStyle.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const SkeletonLoading(height: 20, width: 120),
-                        SkeletonLoading(height: 24, width: 100, borderRadius: 8),
+                        const SkeletonLoading(height: 32, width: 125),
+                        const Spacer(),
+                        SkeletonLoading(height: 26, width: 85, borderRadius: 8),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Row(
+                    const SizedBox(height: 18),
+                    const Row(
                       children: [
-                        const SkeletonLoading(height: 14, width: 14, borderRadius: 7),
-                        const SizedBox(width: 6),
-                        const SkeletonLoading(height: 16, width: 150),
+                        SkeletonLoading(
+                          height: 44,
+                          width: 44,
+                          borderRadius: 13,
+                        ),
+                        SizedBox(width: 12),
+                        SkeletonLoading(height: 34, width: 150),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Row(
+                    const SizedBox(height: 18),
+                    const SkeletonLoading(height: 1, width: double.infinity),
+                    const SizedBox(height: 18),
+                    const Row(
                       children: [
-                        const SkeletonLoading(height: 14, width: 14, borderRadius: 7),
-                        const SizedBox(width: 6),
-                        const SkeletonLoading(height: 16, width: 80),
-                        const SizedBox(width: 16),
-                        const SkeletonLoading(height: 14, width: 14, borderRadius: 7),
-                        const SizedBox(width: 6),
-                        const SkeletonLoading(height: 16, width: 100),
+                        SkeletonLoading(height: 32, width: 100),
+                        SizedBox(width: 30),
+                        SkeletonLoading(height: 32, width: 100),
                       ],
                     ),
+                    const SizedBox(height: 18),
+                    const SkeletonLoading(height: 38, width: double.infinity),
                   ],
                 ),
               );

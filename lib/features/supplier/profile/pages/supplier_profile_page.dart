@@ -77,7 +77,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         });
       } else {
         setState(() {
-          errorMessage = response['message'] ?? 'Failed to load profile';
+          errorMessage = response['message'] ?? 'Gagal memuat profil';
         });
       }
     } catch (e) {
@@ -132,13 +132,13 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
         CustomToast.show(
           context,
-          message: 'Profile updated successfully',
+          message: 'Profil berhasil diperbarui',
           icon: Icons.check_circle,
           color: Colors.green,
         );
       } else {
         _handleValidationError(
-          response['message'] ?? 'Failed to update profile',
+          response['message'] ?? 'Gagal memperbarui profil',
         );
       }
     } catch (e) {
@@ -154,7 +154,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       } else {
         CustomToast.show(
           context,
-          message: 'Failed to update profile: $errorMsg',
+          message: 'Gagal memperbarui profil: $errorMsg',
           icon: Icons.error,
           color: Colors.red,
         );
@@ -194,8 +194,8 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => ProfileDeleteDialog(
-        userName: profile?['name'] ?? 'Unknown',
-        userEmail: profile?['email'] ?? 'Unknown',
+        userName: profile?['name'] ?? 'Tidak diketahui',
+        userEmail: profile?['email'] ?? 'Tidak diketahui',
         onConfirm: () => Navigator.of(context).pop(true),
         onCancel: () => Navigator.of(context).pop(false),
       ),
@@ -217,7 +217,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
         CustomToast.show(
           context,
-          message: 'Account deleted successfully',
+          message: 'Akun berhasil dihapus',
           icon: Icons.check_circle,
           color: Colors.green,
         );
@@ -226,7 +226,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       } else {
         CustomToast.show(
           context,
-          message: response['message'] ?? 'Failed to delete account',
+          message: response['message'] ?? 'Gagal menghapus akun',
           icon: Icons.error,
           color: Colors.red,
         );
@@ -243,14 +243,14 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           errorMsg.contains('RESTRICT')) {
         CustomToast.show(
           context,
-          message: 'Cannot delete account: you still have active orders or products',
+          message: 'Tidak dapat menghapus akun: masih memiliki pesanan atau produk aktif',
           icon: Icons.warning,
           color: Colors.orange,
         );
       } else {
         CustomToast.show(
           context,
-          message: 'Failed to delete account: $errorMsg',
+          message: 'Gagal menghapus akun: $errorMsg',
           icon: Icons.error,
           color: Colors.red,
         );
@@ -291,17 +291,17 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Business Logo'),
-        content: const Text('Are you sure you want to remove the business logo?'),
+        title: const Text('Hapus Logo Bisnis'),
+        content: const Text('Apakah Anda yakin ingin menghapus logo bisnis?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppStyle.error),
-            child: const Text('Remove'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -314,7 +314,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     CustomToast.show(
       context,
-      message: 'Business logo removed',
+      message: 'Logo bisnis dihapus',
       icon: Icons.check_circle,
       color: Colors.green,
     );
@@ -350,7 +350,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         if (!mounted) return;
         CustomToast.show(
           context,
-          message: 'Business profile saved successfully',
+          message: 'Profil bisnis berhasil disimpan',
           icon: Icons.check_circle,
           color: Colors.green,
         );
@@ -358,7 +358,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         if (!mounted) return;
         CustomToast.show(
           context,
-          message: response['message'] ?? 'Failed to save business profile',
+          message: response['message'] ?? 'Gagal menyimpan profil bisnis',
           icon: Icons.error,
           color: Colors.red,
         );
@@ -367,7 +367,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       if (!mounted) return;
       CustomToast.show(
         context,
-        message: 'Failed to save business profile: ${e.toString()}',
+        message: 'Gagal menyimpan profil bisnis: ${e.toString()}',
         icon: Icons.error,
         color: Colors.red,
       );
@@ -418,8 +418,8 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProfileHeader(
-            name: profile?['name'] ?? 'Unknown',
-            email: profile?['email'] ?? 'Unknown',
+            name: profile?['name'] ?? 'Tidak diketahui',
+            email: profile?['email'] ?? 'Tidak diketahui',
             role: profile?['role'] ?? 'supplier',
             businessName: businessName,
           ),
@@ -432,7 +432,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               onPressed: () => setState(() => isEditing = true),
               icon: const Icon(Icons.edit_outlined, size: 20),
               label: Text(
-                'Edit Profile',
+                'Edit Profil',
                 style: AppStyle.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppStyle.primary,
@@ -452,11 +452,11 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           const SizedBox(height: 24),
 
           ProfileSection(
-            title: 'Personal Information',
+            title: 'Informasi Pribadi',
             children: [
               ProfileInfoTile(
                 icon: Icons.person_outline,
-                label: 'Full Name',
+                label: 'Nama Lengkap',
                 value: profile?['name'],
               ),
               const ProfileSectionDivider(),
@@ -468,13 +468,13 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.phone_outlined,
-                label: 'Phone Number',
+                label: 'Nomor Telepon',
                 value: profile?['phone'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.cake_outlined,
-                label: 'Date of Birth',
+                label: 'Tanggal Lahir',
                 value: profile?['birth_date'] != null
                     ? _formatDate(profile!['birth_date'])
                     : null,
@@ -485,7 +485,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           const SizedBox(height: 24),
 
           ProfileSection(
-            title: 'Address Information',
+            title: 'Informasi Alamat',
             children: [
               ProfileInfoTile(
                 icon: Icons.home_outlined,
@@ -495,7 +495,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.location_city_outlined,
-                label: 'Village/Subdistrict',
+                label: 'Kelurahan/Kecamatan',
                 value: profile?['village'],
               ),
               const ProfileSectionDivider(),
@@ -519,7 +519,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.markunread_mailbox_outlined,
-                label: 'Postal Code',
+                label: 'Kode Pos',
                 value: profile?['postal_code'],
               ),
             ],
@@ -529,36 +529,36 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
           // Business Profile Section (for suppliers)
           ProfileSection(
-            title: 'Business Profile',
+            title: 'Profil Bisnis',
             children: [
               if (businessProfile != null) ...[
                 ProfileInfoTile(
                   icon: Icons.storefront_outlined,
-                  label: 'Business Name',
+                  label: 'Nama Bisnis',
                   value: businessProfile?['business_name'],
                 ),
                 const ProfileSectionDivider(),
                 ProfileInfoTile(
                   icon: Icons.description_outlined,
-                  label: 'Description',
+                  label: 'Deskripsi',
                   value: businessProfile?['business_description'],
                 ),
                 const ProfileSectionDivider(),
                 ProfileInfoTile(
                   icon: Icons.phone_outlined,
-                  label: 'Business Phone',
+                  label: 'Telepon Bisnis',
                   value: businessProfile?['business_phone'],
                 ),
                 const ProfileSectionDivider(),
                 ProfileInfoTile(
                   icon: Icons.email_outlined,
-                  label: 'Business Email',
+                  label: 'Email Bisnis',
                   value: businessProfile?['business_email'],
                 ),
                 const ProfileSectionDivider(),
                 ProfileInfoTile(
                   icon: Icons.location_on_outlined,
-                  label: 'Business Address',
+                  label: 'Alamat Bisnis',
                   value: businessProfile?['business_address'],
                 ),
                 const ProfileSectionDivider(),
@@ -571,14 +571,14 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                 const ProfileSectionDivider(),
                 ProfileInfoTile(
                   icon: Icons.credit_card_outlined,
-                  label: 'Account Number',
+                  label: 'Nomor Rekening',
                   value: businessProfile?['bank_account_number'],
                   emptyText: '-',
                 ),
                 const ProfileSectionDivider(),
                 ProfileInfoTile(
                   icon: Icons.person_outlined,
-                  label: 'Account Holder',
+                  label: 'Nama Pemilik Rekening',
                   value: businessProfile?['bank_account_name'],
                   emptyText: '-',
                 ),
@@ -587,7 +587,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
                     child: Text(
-                      'No business profile yet',
+                      'Belum ada profil bisnis',
                       style: TextStyle(color: Colors.grey),
                     ),
                   ),
@@ -604,7 +604,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               onPressed: () => setState(() => isEditingBusiness = true),
               icon: const Icon(Icons.edit_outlined, size: 20),
               label: Text(
-                businessProfile != null ? 'Edit Business Profile' : 'Create Business Profile',
+                businessProfile != null ? 'Edit Profil Bisnis' : 'Buat Profil Bisnis',
                 style: AppStyle.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppStyle.primary,
@@ -624,11 +624,11 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           const SizedBox(height: 24),
 
           ProfileSection(
-            title: 'Account Information',
+            title: 'Informasi Akun',
             children: [
               ProfileInfoTile(
                 icon: Icons.badge_outlined,
-                label: 'Role',
+                label: 'Peran',
                 value: profile?['role'] != null
                     ? (profile!['role'] == 'owner' ? 'Owner' : 'Supplier')
                     : null,
@@ -637,19 +637,19 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.toggle_on_outlined,
-                label: 'Account Status',
-                value: profile?['is_active'] == true ? 'Active' : 'Inactive',
+                label: 'Status Akun',
+                value: profile?['is_active'] == true ? 'Aktif' : 'Tidak Aktif',
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.calendar_today_outlined,
-                label: 'Joined',
+                label: 'Bergabung',
                 value: _formatDateTime(profile?['created_at']),
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.update_outlined,
-                label: 'Last Updated',
+                label: 'Terakhir Diperbarui',
                 value: _formatDateTime(profile?['updated_at']),
               ),
             ],
@@ -658,7 +658,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           const SizedBox(height: 32),
 
           ProfileActionButton(
-            label: 'Logout',
+            label: 'Keluar',
             onPressed: _logout,
             isPrimary: false,
             icon: Icons.logout_rounded,
@@ -708,7 +708,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(showBack: true, title: 'Business Profile'),
+      appBar: const Appbar(showBack: true, title: 'Profil Bisnis'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         physics: const AlwaysScrollableScrollPhysics(),
@@ -766,7 +766,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                     TextButton.icon(
                       onPressed: _removeBusinessLogo,
                       icon: const Icon(Icons.delete_outline, size: 16),
-                      label: const Text('Remove Logo'),
+                      label: const Text('Hapus Logo'),
                       style: TextButton.styleFrom(foregroundColor: AppStyle.error),
                     ),
                   ],
@@ -775,28 +775,28 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
             ),
 
             const SizedBox(height: 24),
-            AppSectionHeader(title: 'Business Information'),
+            AppSectionHeader(title: 'Informasi Bisnis'),
             const SizedBox(height: 16),
 
             AppTextField(
               controller: nameController,
-              label: 'Business Name *',
-              hintText: 'Enter business name',
-              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              label: 'Nama Bisnis *',
+              hintText: 'Masukkan nama bisnis',
+              validator: (v) => v == null || v.trim().isEmpty ? 'Wajib diisi' : null,
             ),
             const SizedBox(height: 16),
 
             AppTextField(
               controller: descController,
-              label: 'Business Description',
-              hintText: 'Describe your business',
+              label: 'Deskripsi Bisnis',
+              hintText: 'Deskripsikan bisnis Anda',
               maxLines: 3,
             ),
             const SizedBox(height: 16),
 
             AppTextField(
               controller: phoneController,
-              label: 'Business Phone',
+              label: 'Telepon Bisnis',
               hintText: '08xxxxxxxxxx',
               keyboardType: TextInputType.phone,
             ),
@@ -804,7 +804,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
             AppTextField(
               controller: emailController,
-              label: 'Business Email',
+              label: 'Email Bisnis',
               hintText: 'bisnis@email.com',
               keyboardType: TextInputType.emailAddress,
             ),
@@ -812,34 +812,34 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
             AppTextField(
               controller: addressController,
-              label: 'Business Address',
-              hintText: 'Full business address',
+              label: 'Alamat Bisnis',
+              hintText: 'Alamat lengkap bisnis',
               maxLines: 2,
             ),
 
             const SizedBox(height: 24),
-            AppSectionHeader(title: 'Bank Account Information'),
+            AppSectionHeader(title: 'Informasi Rekening Bank'),
             const SizedBox(height: 16),
 
             AppTextField(
               controller: bankNameController,
-              label: 'Bank Name',
-              hintText: 'e.g., BCA, BRI, Mandiri',
+              label: 'Nama Bank',
+              hintText: 'misal: BCA, BRI, Mandiri',
             ),
             const SizedBox(height: 16),
 
             AppTextField(
               controller: bankAccountController,
-              label: 'Account Number',
-              hintText: 'Account number',
+              label: 'Nomor Rekening',
+              hintText: 'Nomor rekening',
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 16),
 
             AppTextField(
               controller: bankAccountNameController,
-              label: 'Account Holder',
-              hintText: 'Account holder name',
+              label: 'Nama Pemilik Rekening',
+              hintText: 'Nama pemilik rekening',
             ),
 
             const SizedBox(height: 32),
@@ -849,7 +849,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                 Expanded(
                   child: AppButtonBuilder(
                     button: AppButtonBuilder.outline(
-                      label: 'Cancel',
+                      label: 'Batal',
                       onPressed: () => setState(() => isEditingBusiness = false),
                     ),
                   ),
@@ -858,7 +858,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                 Expanded(
                   child: AppButtonBuilder(
                     button: AppButtonBuilder.primary(
-                      label: isSavingBusiness ? 'Saving…' : 'Save',
+                      label: isSavingBusiness ? 'Menyimpan…' : 'Simpan',
                       isLoading: isSavingBusiness,
                       onPressed: isSavingBusiness
                           ? null
@@ -894,7 +894,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     CustomToast.show(
       context,
-      message: 'Logged out successfully.',
+      message: 'Berhasil keluar.',
       icon: Icons.check_circle,
       color: Colors.green,
     );

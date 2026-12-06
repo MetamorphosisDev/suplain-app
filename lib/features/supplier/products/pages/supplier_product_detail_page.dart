@@ -23,7 +23,8 @@ class SupplierProductDetailPage extends StatefulWidget {
   const SupplierProductDetailPage({super.key, required this.product});
 
   @override
-  State<SupplierProductDetailPage> createState() => _SupplierProductDetailPageState();
+  State<SupplierProductDetailPage> createState() =>
+      _SupplierProductDetailPageState();
 }
 
 class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
@@ -41,10 +42,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
   }
 
   Future<void> _loadInitialData() async {
-    await Future.wait([
-      _loadUserRole(),
-      loadLookups(),
-    ]);
+    await Future.wait([_loadUserRole(), loadLookups()]);
   }
 
   Future<void> _loadUserRole() async {
@@ -170,7 +168,9 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       });
       if (!mounted) return;
 
-      _showSuccessToast(newAvailability ? 'Product activated' : 'Product deactivated');
+      _showSuccessToast(
+        newAvailability ? 'Product activated' : 'Product deactivated',
+      );
       if (mounted) {
         setState(() {
           _product['is_available'] = newAvailability;
@@ -191,7 +191,9 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Product'),
-        content: Text('Are you sure you want to delete "${_product['name'] ?? 'this product'}"? This action cannot be undone.'),
+        content: Text(
+          'Are you sure you want to delete "${_product['name'] ?? 'this product'}"? This action cannot be undone.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -311,14 +313,20 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
                       child: OutlinedButton.icon(
                         onPressed: _toggleAvailability,
                         icon: Icon(
-                          isAvailable ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                          isAvailable
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
                           size: 20,
                         ),
                         label: Text(isAvailable ? 'Deactivate' : 'Activate'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: isAvailable ? AppStyle.error : AppStyle.primary,
+                          foregroundColor: isAvailable
+                              ? AppStyle.error
+                              : AppStyle.primary,
                           side: BorderSide(
-                            color: isAvailable ? AppStyle.error : AppStyle.primary,
+                            color: isAvailable
+                                ? AppStyle.error
+                                : AppStyle.primary,
                             width: 1.5,
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 14),

@@ -75,16 +75,16 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
     });
 
     try {
-      await Future.wait([
-        APIClient.clearCache(),
-      ]);
+      await Future.wait([APIClient.clearCache()]);
 
       final response = await OrderService.getOrders();
 
       if (!mounted) return;
 
       List<dynamic> orderList = [];
-      if (response is Map && response['success'] == true && response['data'] is List) {
+      if (response is Map &&
+          response['success'] == true &&
+          response['data'] is List) {
         orderList = response['data'];
       } else if (response is List) {
         orderList = response;
@@ -118,7 +118,9 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
     if (selectedStatusFilter == null || selectedStatusFilter == 'all') {
       return orders;
     }
-    return orders.where((o) => o['status']?.toString() == selectedStatusFilter).toList();
+    return orders
+        .where((o) => o['status']?.toString() == selectedStatusFilter)
+        .toList();
   }
 
   String _ownerDisplayName(dynamic order) {
@@ -136,7 +138,8 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
     final orderNumber = order['order_number'] ?? order['id'] ?? '-';
     final totalPrice = order['total_price'] ?? order['total'] ?? 0;
     final status = order['status']?.toString() ?? 'pending';
-    final orderDate = order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
+    final orderDate =
+        order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
 
     final displayName = _ownerDisplayName(order);
 
@@ -168,7 +171,10 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withAlpha(20),
                       borderRadius: BorderRadius.circular(8),
@@ -196,7 +202,9 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
                   Expanded(
                     child: Text(
                       displayName.toString(),
-                      style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -206,14 +214,24 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 14, color: AppStyle.textSecondary),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 14,
+                    color: AppStyle.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     _formatDate(orderDate),
-                    style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                    style: AppStyle.body.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.attach_money_outlined, size: 14, color: AppStyle.textSecondary),
+                  Icon(
+                    Icons.attach_money_outlined,
+                    size: 14,
+                    color: AppStyle.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     NumberFormat.rupiahFormat(totalPrice),
@@ -228,11 +246,17 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(Icons.list_alt_outlined, size: 14, color: AppStyle.textSecondary),
+                    Icon(
+                      Icons.list_alt_outlined,
+                      size: 14,
+                      color: AppStyle.textSecondary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       _itemCountLabel(order)!,
-                      style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -265,22 +289,22 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
           String label;
           switch (status) {
             case 'all':
-              label = 'All';
+              label = 'Semua';
               break;
             case 'pending':
-              label = 'Pending';
+              label = 'Menunggu';
               break;
             case 'confirmed':
-              label = 'Confirmed';
+              label = 'Dikonfirmasi';
               break;
             case 'rejected':
-              label = 'Rejected';
+              label = 'Ditolak';
               break;
             case 'completed':
-              label = 'Completed';
+              label = 'Selesai';
               break;
             case 'cancelled':
-              label = 'Cancelled';
+              label = 'Dibatalkan';
               break;
             default:
               label = status;
@@ -331,13 +355,13 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'No incoming orders yet',
+              'Belum ada pesanan masuk',
               style: AppStyle.title.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'Orders from owners will appear here.',
+              'Pesanan dari owner akan muncul di sini.',
               style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -351,13 +375,6 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: AppBar(
-        title: Text('Incoming Orders', style: AppStyle.title),
-        backgroundColor: AppStyle.background,
-        elevation: 0,
-        foregroundColor: AppStyle.textPrimary,
-        centerTitle: true,
-      ),
       body: RefreshIndicator(
         color: AppStyle.primary,
         onRefresh: _loadOrders,
@@ -378,10 +395,7 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
     }
 
     if (errorMessage != null) {
-      return ErrorState(
-        message: errorMessage,
-        onAction: _loadOrders,
-      );
+      return ErrorState(message: errorMessage, onAction: _loadOrders);
     }
 
     return SingleChildScrollView(
@@ -403,7 +417,8 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
               physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               itemCount: filteredOrders.length,
-              itemBuilder: (context, index) => _buildOrderCard(filteredOrders[index]),
+              itemBuilder: (context, index) =>
+                  _buildOrderCard(filteredOrders[index]),
             ),
         ],
       ),

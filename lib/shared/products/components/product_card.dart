@@ -42,7 +42,7 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = (product['name'] ?? 'Produk tanpa nama').toString();
     final price = product['price'] ?? 0;
-    final stock = product['stock'] ?? 0;
+    final stock = parseNum(product['stock']);
     final image = product['image_url'];
     final unit = _getUnitName(product['unit_id']);
     final category = _getCategoryName(product['category_id']);

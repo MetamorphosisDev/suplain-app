@@ -183,16 +183,16 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
 
     switch (newStatus) {
       case 'confirmed':
-        confirmMessage = 'Confirm this order?';
-        buttonText = 'Confirm';
+        confirmMessage = 'Konfirmasi pesanan ini?';
+        buttonText = 'Konfirmasi';
         break;
       case 'rejected':
-        confirmMessage = 'Reject this order?';
-        buttonText = 'Reject';
+        confirmMessage = 'Tolak pesanan ini?';
+        buttonText = 'Tolak';
         break;
       case 'completed':
-        confirmMessage = 'Mark order as completed?';
-        buttonText = 'Complete';
+        confirmMessage = 'Tandai pesanan sebagai selesai?';
+        buttonText = 'Selesai';
         break;
       default:
         return;
@@ -207,7 +207,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -237,16 +237,16 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         String successMessage;
         switch (newStatus) {
           case 'confirmed':
-            successMessage = 'Order confirmed';
+            successMessage = 'Pesanan dikonfirmasi';
             break;
           case 'rejected':
-            successMessage = 'Order rejected';
+            successMessage = 'Pesanan ditolak';
             break;
           case 'completed':
-            successMessage = 'Order completed';
+            successMessage = 'Pesanan selesai';
             break;
           default:
-            successMessage = 'Status updated';
+            successMessage = 'Status diperbarui';
         }
 
         CustomToast.show(
@@ -257,7 +257,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         );
         await _loadOrderDetail();
       } else {
-        throw Exception(response['message'] ?? 'Failed to update status');
+        throw Exception(response['message'] ?? 'Gagal memperbarui status');
       }
     } catch (e) {
       if (!mounted) return;
@@ -280,7 +280,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
 
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(showBack: true, title: 'Order Detail'),
+      appBar: const Appbar(showBack: true, title: 'Detail Pesanan'),
       body: SafeArea(child: _buildBody(statusLabel, statusColor)),
       bottomNavigationBar: _buildBottomActions(),
     );
@@ -301,7 +301,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: ErrorState(
-                title: 'Failed to load order detail',
+                title: 'Gagal memuat detail pesanan',
                 message: errorMessage,
                 onAction: _loadOrderDetail,
               ),
@@ -326,8 +326,8 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                   padding: const EdgeInsets.all(24),
                   child: const EmptyState(
                     icon: Icons.receipt_long_outlined,
-                    title: 'Order Not Found',
-                    message: 'The order you are looking for does not exist or has been deleted.',
+                    title: 'Pesanan Tidak Ditemukan',
+                    message: 'Pesanan yang Anda cari tidak ada atau telah dihapus.',
                   ),
                 ),
               )
@@ -376,7 +376,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Order Number',
+                        'Nomor Pesanan',
                         style: AppStyle.caption.copyWith(
                           color: AppStyle.textSecondary,
                         ),
@@ -459,7 +459,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Order Total',
+                          'Total Pesanan',
                           style: AppStyle.caption.copyWith(
                             color: AppStyle.textSecondary,
                           ),
@@ -506,7 +506,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
               children: [
                 Expanded(
                   child: Text(
-                    'Order Items',
+                    'Item Pesanan',
                     style: AppStyle.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -534,7 +534,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'No items in this order',
+                      'Tidak ada item dalam pesanan ini',
                       style: AppStyle.body.copyWith(
                         color: AppStyle.textSecondary,
                       ),
@@ -771,7 +771,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Order Summary', style: AppStyle.title),
+            Text('Ringkasan Pesanan', style: AppStyle.title),
             const SizedBox(height: 16),
             _summaryRow(
               'Subtotal',
@@ -878,7 +878,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Payment',
+                        'Pembayaran',
                         style: AppStyle.caption.copyWith(
                           color: AppStyle.textSecondary,
                         ),
@@ -897,15 +897,15 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
               ],
             ),
             const SizedBox(height: 14),
-            _paymentInfoRow('Method', methodDisplay),
-            _paymentInfoRow('Amount', NumberFormat.rupiahFormat(amount)),
+            _paymentInfoRow('Metode', methodDisplay),
+            _paymentInfoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
             if (date != null &&
                 date.toString().isNotEmpty &&
                 date.toString() != 'null') ...[
-              _paymentInfoRow('Date', _formatDate(date)),
+              _paymentInfoRow('Tanggal', _formatDate(date)),
             ],
             if (ref.isNotEmpty) ...[
-              _paymentInfoRow('Reference', ref.toString()),
+              _paymentInfoRow('Referensi', ref.toString()),
             ],
           ],
         ),
@@ -945,13 +945,13 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
   String _getPaymentStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'paid':
-        return 'Paid';
+        return 'Lunas';
       case 'pending':
-        return 'Pending Payment';
+        return 'Menunggu Pembayaran';
       case 'failed':
-        return 'Failed';
+        return 'Gagal';
       case 'expired':
-        return 'Expired';
+        return 'Kadaluarsa';
       default:
         return status ?? '-';
     }
@@ -999,7 +999,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Order Notes', style: AppStyle.title),
+            Text('Catatan Pesanan', style: AppStyle.title),
             const SizedBox(height: 10),
             Container(
               width: double.infinity,
@@ -1030,7 +1030,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Status History', style: AppStyle.title),
+            Text('Riwayat Status', style: AppStyle.title),
             const SizedBox(height: 16),
             Column(
               children: statusHistories.asMap().entries.map((entry) {
@@ -1181,7 +1181,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         actions.addAll([
           _buildActionButton(
             icon: Icons.close_outlined,
-            label: 'Reject',
+            label: 'Tolak',
             onPressed: () => _updateOrderStatus('rejected'),
             isPrimary: false,
             isDestructive: true,
@@ -1189,7 +1189,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
           const SizedBox(width: 10),
           _buildActionButton(
             icon: Icons.check_outlined,
-            label: 'Confirm',
+            label: 'Konfirmasi',
             onPressed: () => _updateOrderStatus('confirmed'),
             isPrimary: true,
           ),
@@ -1198,7 +1198,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         actions.add(
           _buildActionButton(
             icon: Icons.done_all_outlined,
-            label: 'Complete',
+            label: 'Selesai',
             onPressed: () => _updateOrderStatus('completed'),
             isPrimary: true,
           ),

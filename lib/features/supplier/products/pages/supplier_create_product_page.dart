@@ -103,7 +103,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
 
       if (sizeInMb > 5) {
         setState(() {
-          _imageError = 'Image must be less than 5MB';
+          _imageError = 'Gambar harus kurang dari 5MB';
           _selectedImage = null;
         });
         return;
@@ -132,33 +132,33 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
 
   String? _validatePrice(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Price is required';
+      return 'Harga wajib diisi';
     }
     final price = double.tryParse(value.replaceAll(',', ''));
     if (price == null || price < 0) {
-      return 'Enter a valid price';
+      return 'Masukkan harga yang valid';
     }
     return null;
   }
 
   String? _validateStock(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Stock is required';
+      return 'Stok wajib diisi';
     }
     final stock = int.tryParse(value);
     if (stock == null || stock < 0) {
-      return 'Enter a valid stock number';
+      return 'Masukkan angka stok yang valid';
     }
     return null;
   }
 
   String? _validateMoq(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'MOQ is required';
+      return 'MOQ wajib diisi';
     }
     final moq = int.tryParse(value);
     if (moq == null || moq < 1) {
-      return 'MOQ must be at least 1';
+      return 'MOQ minimal 1';
     }
     return null;
   }
@@ -169,7 +169,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
     if (_selectedCategoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Please select a category'),
+          content: const Text('Silakan pilih kategori'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -180,7 +180,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
     if (_selectedUnitId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Please select a unit'),
+          content: const Text('Silakan pilih satuan'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -213,7 +213,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Product created successfully'),
+          content: const Text('Produk berhasil dibuat'),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -224,7 +224,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to create product: ${e.toString()}'),
+          content: Text('Gagal membuat produk: ${e.toString()}'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -240,7 +240,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
       backgroundColor: AppStyle.background,
       appBar: const Appbar(
         logout: false,
-        title: 'Create Product',
+        title: 'Buat Produk',
       ),
       body: Form(
         key: _formKey,
@@ -250,14 +250,14 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Basic Info Section
-              AppSectionHeader(title: 'Basic Information'),
+              AppSectionHeader(title: 'Informasi Dasar'),
               const SizedBox(height: 16),
 
               AppTextField(
                 controller: _nameController,
-                label: 'Product Name',
-                hintText: 'Enter product name',
-                validator: (v) => _validateRequired(v, 'Product name'),
+                label: 'Nama Produk',
+                hintText: 'Masukkan nama produk',
+                validator: (v) => _validateRequired(v, 'Nama produk'),
                 prefixIcon: const Icon(Icons.inventory_2_outlined),
               ),
               const SizedBox(height: 16),
@@ -265,22 +265,22 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
               AppTextField(
                 controller: _skuController,
                 label: 'SKU',
-                hintText: 'Unique product code (optional)',
+                hintText: 'Kode produk unik (opsional)',
                 prefixIcon: const Icon(Icons.qr_code_outlined),
               ),
               const SizedBox(height: 16),
 
               AppTextField(
                 controller: _descriptionController,
-                label: 'Description',
-                hintText: 'Product description',
+                label: 'Deskripsi',
+                hintText: 'Deskripsi produk',
                 maxLines: 4,
                 prefixIcon: const Icon(Icons.description_outlined),
               ),
               const SizedBox(height: 24),
 
               // Pricing & Stock Section
-              AppSectionHeader(title: 'Price & Stock'),
+              AppSectionHeader(title: 'Harga & Stok'),
               const SizedBox(height: 16),
 
               Row(
@@ -288,7 +288,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                   Expanded(
                     child: AppTextField(
                       controller: _priceController,
-                      label: 'Price (Rp)',
+                      label: 'Harga (Rp)',
                       hintText: '0',
                       keyboardType: TextInputType.number,
                       validator: _validatePrice,
@@ -299,7 +299,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                   Expanded(
                     child: AppTextField(
                       controller: _stockController,
-                      label: 'Stock',
+                      label: 'Stok',
                       hintText: '0',
                       keyboardType: TextInputType.number,
                       validator: _validateStock,
@@ -321,13 +321,13 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
               const SizedBox(height: 24),
 
               // Category & Unit Section
-              AppSectionHeader(title: 'Category & Unit'),
+              AppSectionHeader(title: 'Kategori & Satuan'),
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
                 initialValue: _selectedCategoryId,
                 decoration: InputDecoration(
-                  labelText: 'Category',
+                  labelText: 'Kategori',
                   labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
                   prefixIcon: const Icon(Icons.category_outlined, color: AppStyle.textSecondary),
                   filled: true,
@@ -350,7 +350,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                     const DropdownMenuItem(
                       value: '',
                       enabled: false,
-                      child: Text('Loading categories...'),
+                      child: Text('Memuat kategori...'),
                     )
                   else ..._categories.map((cat) => DropdownMenuItem(
                         value: cat['id'].toString(),
@@ -361,7 +361,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                     ? null
                     : (value) => setState(() => _selectedCategoryId = value),
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Please select a category'
+                    ? 'Silakan pilih kategori'
                     : null,
               ),
               const SizedBox(height: 16),
@@ -369,7 +369,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedUnitId,
                 decoration: InputDecoration(
-                  labelText: 'Unit',
+                  labelText: 'Satuan',
                   labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
                   prefixIcon: const Icon(Icons.straighten_outlined, color: AppStyle.textSecondary),
                   filled: true,
@@ -392,7 +392,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                     const DropdownMenuItem(
                       value: '',
                       enabled: false,
-                      child: Text('Loading units...'),
+                      child: Text('Memuat satuan...'),
                     )
                   else ..._productUnits.map((unit) => DropdownMenuItem(
                         value: unit['id'].toString(),
@@ -403,13 +403,13 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                     ? null
                     : (value) => setState(() => _selectedUnitId = value),
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Please select a unit'
+                    ? 'Silakan pilih satuan'
                     : null,
               ),
               const SizedBox(height: 24),
 
               // Availability Section
-              AppSectionHeader(title: 'Availability'),
+              AppSectionHeader(title: 'Ketersediaan'),
               const SizedBox(height: 16),
 
               Container(
@@ -426,7 +426,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Product Status',
+                            'Status Produk',
                             style: AppStyle.body.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -434,8 +434,8 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                           const SizedBox(height: 4),
                           Text(
                             _isAvailable
-                                ? 'Product is available for purchase'
-                                : 'Product is hidden from catalog',
+                                ? 'Produk tersedia untuk dibeli'
+                                : 'Produk disembunyikan dari katalog',
                             style: AppStyle.caption.copyWith(
                               color: AppStyle.textSecondary,
                             ),
@@ -454,7 +454,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
               const SizedBox(height: 24),
 
               // Image Section
-              AppSectionHeader(title: 'Product Image'),
+              AppSectionHeader(title: 'Gambar Produk'),
               const SizedBox(height: 16),
 
               GestureDetector(
@@ -517,14 +517,14 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Tap to upload product image',
+                              'Ketuk untuk mengunggah gambar produk',
                               style: AppStyle.body.copyWith(
                                 color: AppStyle.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Max 5MB • JPG, PNG',
+                              'Maks 5MB • JPG, PNG',
                               style: AppStyle.caption.copyWith(
                                 color: AppStyle.textSecondary,
                               ),
@@ -546,7 +546,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
               // Submit + Cancel Actions
               AppButtonBuilder(
                 button: AppButtonBuilder.primary(
-                  label: _isSubmitting ? 'Menciptakan…' : 'Buat Produk',
+                  label: _isSubmitting ? 'Membuat…' : 'Buat Produk',
                   onPressed: _isSubmitting ? null : _submit,
                   isLoading: _isSubmitting,
                   width: double.infinity,
@@ -555,7 +555,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
               const SizedBox(height: AppStyle.space3),
               AppButtonBuilder(
                 button: AppButtonBuilder.outline(
-                  label: 'Cancel',
+                  label: 'Batal',
                   onPressed: _isSubmitting ? null : () => context.pop(false),
                 ),
               ),

@@ -62,7 +62,8 @@ GoRouter buildAppRouter({required String initialLocation}) {
       GoRoute(
         path: AppRoutes.productDetail,
         name: 'productDetail',
-        builder: (context, state) => OwnerProductDetailPage(product: state.extra),
+        builder: (context, state) =>
+            OwnerProductDetailPage(product: state.extra),
       ),
       GoRoute(
         path: AppRoutes.createProduct,
@@ -72,7 +73,8 @@ GoRouter buildAppRouter({required String initialLocation}) {
       GoRoute(
         path: AppRoutes.editProduct,
         name: 'editProduct',
-        builder: (context, state) => SupplierEditProductPage(product: state.extra),
+        builder: (context, state) =>
+            SupplierEditProductPage(product: state.extra),
       ),
       GoRoute(
         path: AppRoutes.inventory,

@@ -57,13 +57,13 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
       return const SizedBox.shrink();
     }
 
-    final name = business['business_name'] ?? 'Unnamed Business';
+    final name = business['business_name'] ?? 'Nama Bisnis';
     final logo = business['business_logo_url'];
 
-    return SizedBox(
-      height: 110,
-      width: 100,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 100, minWidth: 80),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 64,
@@ -88,12 +88,14 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            name,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: AppStyle.caption,
+          Flexible(
+            child: Text(
+              name,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: AppStyle.caption,
+            ),
           ),
         ],
       ),

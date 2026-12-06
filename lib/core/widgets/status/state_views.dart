@@ -4,6 +4,8 @@ import '../../theme/app_style.dart';
 import '../buttons/app_button.dart';
 
 /// Unified empty state view
+
+/// Unified empty state view
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -30,59 +32,80 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: padding!,
-      child: Column(
-        mainAxisAlignment: mainAxisAlignment,
-        crossAxisAlignment: crossAxisAlignment,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: iconSize + 24,
-            height: iconSize + 24,
-            decoration: BoxDecoration(
-              color: AppStyle.primary.withAlpha(15),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Icon(
-                icon,
-                size: iconSize,
-                color: AppStyle.primary,
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hasLimitedHeight = constraints.hasBoundedHeight;
+        final compact = hasLimitedHeight && constraints.maxHeight < 200;
+
+        final effectiveIconSize = compact
+            ? (constraints.maxHeight * 0.25).clamp(24.0, 40.0)
+            : iconSize;
+
+        final effectivePadding = compact
+            ? const EdgeInsets.all(8)
+            : padding ?? EdgeInsets.zero;
+
+        final effectiveSpacing = compact ? 6.0 : AppStyle.space4;
+
+        return Padding(
+          padding: effectivePadding,
+          child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: Column(
+              mainAxisAlignment: mainAxisAlignment,
+              crossAxisAlignment: crossAxisAlignment,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: effectiveIconSize + 16,
+                  height: effectiveIconSize + 16,
+                  decoration: BoxDecoration(
+                    color: AppStyle.primary.withAlpha(15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Icon(
+                      icon,
+                      size: effectiveIconSize,
+                      color: AppStyle.primary,
+                    ),
+                  ),
+                ),
+                SizedBox(height: effectiveSpacing),
+                Text(
+                  title,
+                  style: AppStyle.headingSm,
+                  textAlign: TextAlign.center,
+                ),
+                if (message != null && message!.isNotEmpty) ...[
+                  SizedBox(height: compact ? 4 : AppStyle.space2),
+                  Text(
+                    message!,
+                    style: AppStyle.bodyMd.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                if (actionLabel != null && onAction != null) ...[
+                  SizedBox(height: effectiveSpacing),
+                  AppButtonBuilder(
+                    button: AppButtonBuilder.primary(
+                      label: actionLabel!,
+                      onPressed: onAction,
+                      size: AppButtonSize.md,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: AppStyle.space4),
-          Text(
-            title,
-            style: AppStyle.headingSm,
-            textAlign: TextAlign.center,
-          ),
-          if (message != null && message!.isNotEmpty) ...[
-            const SizedBox(height: AppStyle.space2),
-            Text(
-              message!,
-              style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: AppStyle.space4),
-            AppButtonBuilder(
-              button: AppButtonBuilder.primary(
-                label: actionLabel!,
-                onPressed: onAction,
-                size: AppButtonSize.md,
-              ),
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
-/// Predefined empty states for common scenarios
 class EmptyStates {
   static const EmptyState noProducts = EmptyState(
     icon: Icons.inventory_2_outlined,
@@ -177,19 +200,11 @@ class ErrorState extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Icon(
-                icon,
-                size: iconSize,
-                color: AppStyle.error,
-              ),
+              child: Icon(icon, size: iconSize, color: AppStyle.error),
             ),
           ),
           const SizedBox(height: AppStyle.space4),
-          Text(
-            title,
-            style: AppStyle.headingSm,
-            textAlign: TextAlign.center,
-          ),
+          Text(title, style: AppStyle.headingSm, textAlign: TextAlign.center),
           if (message != null && message!.isNotEmpty) ...[
             const SizedBox(height: AppStyle.space2),
             Text(
@@ -321,9 +336,7 @@ class LoadingOverlay extends StatelessWidget {
         if (isLoading)
           Container(
             color: backgroundColor ?? AppStyle.overlay,
-            child: Center(
-              child: LoadingState(message: message),
-            ),
+            child: Center(child: LoadingState(message: message)),
           ),
       ],
     );
@@ -363,11 +376,7 @@ class SkeletonLoader extends StatelessWidget {
 /// Predefined skeleton shapes
 class SkeletonShapes {
   static Widget avatar({double size = AppStyle.avatarLg}) {
-    return SkeletonLoader(
-      width: size,
-      height: size,
-      isCircular: true,
-    );
+    return SkeletonLoader(width: size, height: size, isCircular: true);
   }
 
   static Widget textLine({
@@ -375,7 +384,11 @@ class SkeletonShapes {
     double height = 14,
     double borderRadius = AppStyle.radiusSm,
   }) {
-    return SkeletonLoader(width: width, height: height, borderRadius: borderRadius);
+    return SkeletonLoader(
+      width: width,
+      height: height,
+      borderRadius: borderRadius,
+    );
   }
 
   static Widget card({
@@ -383,7 +396,11 @@ class SkeletonShapes {
     double height = 180,
     double borderRadius = AppStyle.radiusLg,
   }) {
-    return SkeletonLoader(width: width, height: height, borderRadius: borderRadius);
+    return SkeletonLoader(
+      width: width,
+      height: height,
+      borderRadius: borderRadius,
+    );
   }
 
   static Widget button({
@@ -391,7 +408,11 @@ class SkeletonShapes {
     double height = AppStyle.buttonHeightMd,
     double borderRadius = AppStyle.radiusMd,
   }) {
-    return SkeletonLoader(width: width, height: height, borderRadius: borderRadius);
+    return SkeletonLoader(
+      width: width,
+      height: height,
+      borderRadius: borderRadius,
+    );
   }
 
   static Widget listItem({

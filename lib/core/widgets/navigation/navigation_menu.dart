@@ -21,24 +21,21 @@ class NavigationMenu extends StatelessWidget {
   List<IconData> get _icons {
     if (isSupplier) {
       return [
-        Icons.inventory_2_outlined,      // Products
-        Icons.shopping_bag_outlined,     // Orders
-        Icons.home_rounded,              // Home
-        Icons.analytics_outlined,        // Inventory
+        Icons.inventory_2_outlined, // Products
+        Icons.shopping_bag_outlined, // Orders
+        Icons.home_rounded, // Home
         Icons.notifications_none_rounded, // Notifications
-        Icons.person_outline_rounded,    // Profile
+        Icons.person_outline_rounded, // Profile
       ];
     }
     return [
-      Icons.inventory_2_outlined,      // Products
-      Icons.shopping_bag_outlined,     // Orders
-      Icons.home_rounded,              // Home
+      Icons.inventory_2_outlined, // Products
+      Icons.shopping_bag_outlined, // Orders
+      Icons.home_rounded, // Home
       Icons.notifications_none_rounded, // Notifications
-      Icons.person_outline_rounded,    // Profile
+      Icons.person_outline_rounded, // Profile
     ];
   }
-
-  
 
   @override
   Widget build(BuildContext context) {

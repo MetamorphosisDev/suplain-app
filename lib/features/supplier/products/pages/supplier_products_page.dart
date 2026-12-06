@@ -24,8 +24,10 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   List<dynamic> myProducts = [];
   List<dynamic> categories = [];
   List<dynamic> productUnits = [];
+
   String? selectedCategoryId;
   String searchQuery = '';
+
   bool isLoading = true;
   String? errorMessage;
 
@@ -44,6 +46,8 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   Future<void> _loadInitialData() async {
+    if (!mounted) return;
+
     setState(() {
       isLoading = true;
       errorMessage = null;
@@ -57,6 +61,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       ]);
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         errorMessage = e.toString().replaceFirst('Exception: ', '');
       });
@@ -70,7 +75,9 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   Future<void> _loadCategories() async {
     try {
       final response = await CategoriesService.getAllCategories();
+
       if (!mounted) return;
+
       categories = parseListResponse(response);
     } catch (_) {
       categories = [];
@@ -80,7 +87,9 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   Future<void> _loadProductUnits() async {
     try {
       final response = await ProductunitsService.getAllProductUnits();
+
       if (!mounted) return;
+
       productUnits = parseListResponse(response);
     } catch (_) {
       productUnits = [];
@@ -90,7 +99,9 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   Future<void> _loadMyProducts() async {
     try {
       final response = await ProductService.getMyProducts();
+
       if (!mounted) return;
+
       myProducts = parseListResponse(response);
     } catch (_) {
       myProducts = [];
@@ -99,6 +110,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
   void _onCategorySelected(String? categoryId) {
     if (selectedCategoryId == categoryId) return;
+
     setState(() {
       selectedCategoryId = categoryId;
     });
@@ -115,15 +127,20 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
     if (selectedCategoryId != null) {
       products = products
-          .where((p) => p['category_id']?.toString() == selectedCategoryId)
+          .where(
+            (product) =>
+                product['category_id']?.toString() == selectedCategoryId,
+          )
           .toList();
     }
 
     final query = searchQuery.trim().toLowerCase();
+
     if (query.isNotEmpty) {
       products = products.where((product) {
         final name = (product['name'] ?? '').toString().toLowerCase();
         final sku = (product['sku'] ?? '').toString().toLowerCase();
+
         return name.contains(query) || sku.contains(query);
       }).toList();
     }
@@ -133,36 +150,45 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
   String _getCategoryName(dynamic categoryId) {
     for (final category in categories) {
-      if (category['id'].toString() == categoryId.toString()) {
-        return category['name']?.toString() ?? 'Unknown';
+      if (category['id']?.toString() == categoryId?.toString()) {
+        return category['name']?.toString() ?? 'Tidak diketahui';
       }
     }
-    return 'Unknown';
+
+    return 'Tidak diketahui';
   }
 
   String _getUnitName(dynamic unitId) {
     for (final unit in productUnits) {
-      if (unit['id'].toString() == unitId.toString()) {
+      if (unit['id']?.toString() == unitId?.toString()) {
         return unit['abbreviation']?.toString() ?? '';
       }
     }
+
     return '';
   }
 
-  void _navigateToCreateProduct() async {
+  num _parseStock(dynamic value) {
+    return num.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  String _formatStock(num value) {
+    return value % 1 == 0 ? value.toInt().toString() : value.toString();
+  }
+
+  Future<void> _navigateToCreateProduct() async {
     final result = await context.push<bool>('/products/create');
+
     if (result == true && mounted) {
-      _loadInitialData();
+      await _loadInitialData();
     }
   }
 
-  void _navigateToEditProduct(dynamic product) async {
-    final result = await context.push<bool>(
-      '/products/edit',
-      extra: product,
-    );
+  Future<void> _navigateToEditProduct(dynamic product) async {
+    final result = await context.push<bool>('/products/edit', extra: product);
+
     if (result == true && mounted) {
-      _loadInitialData();
+      await _loadInitialData();
     }
   }
 
@@ -172,6 +198,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
   Future<void> _toggleAvailability(dynamic product) async {
     final code = product['code']?.toString();
+
     if (code == null) return;
 
     final currentAvailability = product['is_available'] ?? false;
@@ -181,23 +208,26 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       await ProductService.updateProduct(code, {
         'is_available': newAvailability,
       });
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            newAvailability ? 'Product activated' : 'Product deactivated',
+            newAvailability ? 'Produk diaktifkan' : 'Produk dinonaktifkan',
           ),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
       );
-      _loadInitialData();
+
+      await _loadInitialData();
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update: ${e.toString()}'),
+          content: Text('Gagal memperbarui: ${e.toString()}'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -214,26 +244,30 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Product'),
-        content: Text('Product "$name" will be removed from the catalog. This action can be undone from history, but the product will no longer be visible. Continue?'),
+        title: const Text('Hapus Produk'),
+        content: Text(
+          'Produk "$name" akan dihapus dari katalog. '
+          'Tindakan ini tidak dapat dibatalkan. Lanjutkan?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: AppStyle.error),
-            child: const Text('Delete'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     try {
       await ProductService.deleteProduct(code);
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -243,17 +277,155 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
           behavior: SnackBarBehavior.floating,
         ),
       );
-      _loadInitialData();
+
+      await _loadInitialData();
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to delete: ${e.toString()}'),
+          content: Text('Gagal menghapus: ${e.toString()}'),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
     }
+  }
+
+  Widget _buildPageHeader() {
+    final totalProducts = myProducts.length;
+
+    final totalStock = myProducts.fold<num>(
+      0,
+      (total, product) => total + _parseStock(product['stock']),
+    );
+
+    final activeProducts = myProducts
+        .where((product) => product['is_available'] == true)
+        .length;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppStyle.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppStyle.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Kelola Katalog',
+                      style: AppStyle.heading.copyWith(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Kelola produk dan ketersediaan stok.',
+                      style: AppStyle.caption,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.inventory_2_outlined,
+                color: AppStyle.primary,
+                size: 25,
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _buildSummaryItem(
+                  icon: Icons.inventory_2_outlined,
+                  label: 'Produk',
+                  value: totalProducts.toString(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildSummaryItem(
+                  icon: Icons.warehouse_outlined,
+                  label: 'Total Stok',
+                  value: _formatStock(totalStock),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildSummaryItem(
+                  icon: Icons.check_circle_outline,
+                  label: 'Aktif',
+                  value: activeProducts.toString(),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _navigateToCreateProduct,
+              icon: const Icon(Icons.add, size: 19),
+              label: const Text('Tambah Produk'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppStyle.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryItem({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: AppStyle.background,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 19, color: AppStyle.primary),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: AppStyle.heading.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppStyle.caption,
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildSearchBar() {
@@ -262,7 +434,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       onChanged: _onSearchChanged,
       style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
       decoration: InputDecoration(
-        hintText: 'Search products by name or SKU...',
+        hintText: 'Cari produk berdasarkan nama atau SKU...',
         hintStyle: AppStyle.caption,
         prefixIcon: const Icon(Icons.search, color: AppStyle.textSecondary),
         suffixIcon: searchQuery.isNotEmpty
@@ -306,7 +478,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
           if (index == 0) {
             id = null;
-            name = 'All';
+            name = 'Semua';
           } else {
             id = categories[index - 1]['id'].toString();
             name = categories[index - 1]['name'].toString();
@@ -328,6 +500,8 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
               ),
               child: Text(
                 name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
@@ -342,8 +516,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   Widget _buildProductGrid() {
-    final items = _filteredProducts();
-    final displayedProducts = items;
+    final displayedProducts = _filteredProducts();
 
     if (displayedProducts.isEmpty) {
       return Center(
@@ -358,8 +531,8 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             const SizedBox(height: 12),
             Text(
               searchQuery.isNotEmpty || selectedCategoryId != null
-                  ? 'No products match your filters.'
-                  : 'No products yet. Add your first product!',
+                  ? 'Tidak ada produk yang cocok dengan filter.'
+                  : 'Belum ada produk. Tambahkan produk pertama Anda!',
               style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -368,7 +541,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
               FilledButton.icon(
                 onPressed: _navigateToCreateProduct,
                 icon: const Icon(Icons.add),
-                label: const Text('Add Product'),
+                label: const Text('Tambah Produk'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppStyle.primary,
                   padding: const EdgeInsets.symmetric(
@@ -385,17 +558,15 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth < 600 ? 2 : 3;
-        final childAspectRatio = constraints.maxWidth < 360 ? 0.65 : 0.6;
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: displayedProducts.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
             crossAxisSpacing: 12,
-            mainAxisSpacing: 16,
-            childAspectRatio: childAspectRatio,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.68,
           ),
           itemBuilder: (context, index) {
             final product = displayedProducts[index];
@@ -407,14 +578,16 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   Widget _buildSupplierProductCard(dynamic product) {
-    final name = (product['name'] ?? 'Unnamed product').toString();
+    final name = (product['name'] ?? 'Produk tanpa nama').toString();
     final price = product['price'] ?? 0;
-    final stock = product['stock'] ?? 0;
+    final stock = _parseStock(product['stock']);
     final image = product['image_url'];
+
     final unit = _getUnitName(product['unit_id']);
     final category = _getCategoryName(product['category_id']);
+
     final isAvailable = product['is_available'] ?? false;
-    final outOfStock = parseInt(stock) == 0;
+    final outOfStock = stock <= 0;
 
     return GestureDetector(
       onTap: () => _openProductDetail(product),
@@ -423,52 +596,41 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: !isAvailable ? AppStyle.border : AppStyle.border,
-          ),
+          border: Border.all(color: AppStyle.border),
         ),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
-                    ),
-                    child: image != null && image.toString().isNotEmpty
-                        ? CachedNetworkImage(
-                            imageUrl: image.toString(),
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            placeholder: (context, url) =>
-                                const SkeletonLoading(
-                              height: double.infinity,
-                              width: double.infinity,
-                              borderRadius: 0,
-                            ),
-                            errorWidget: (context, url, error) =>
-                                const _ImagePlaceholder(),
-                          )
-                        : const _ImagePlaceholder(),
-                  ),
+                  if (image != null && image.toString().isNotEmpty)
+                    CachedNetworkImage(
+                      imageUrl: image.toString(),
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => const SkeletonLoading(
+                        height: double.infinity,
+                        width: double.infinity,
+                        borderRadius: 0,
+                      ),
+                      errorWidget: (context, url, error) =>
+                          const _ImagePlaceholder(),
+                    )
+                  else
+                    const _ImagePlaceholder(),
+
                   if (!isAvailable)
                     Container(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(100),
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(16),
-                        ),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'UNAVAILABLE',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
+                      color: Colors.black.withAlpha(100),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        'UNAVAILABLE',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
                         ),
                       ),
                     ),
@@ -480,41 +642,39 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      if (category.isNotEmpty) ...[
-                        Text(
-                          category,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppStyle.caption.copyWith(
-                            color: AppStyle.secondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(
-                        child: Text(
-                          name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppStyle.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: isAvailable
-                                ? AppStyle.textPrimary
-                                : AppStyle.textSecondary,
-                          ),
-                        ),
+                  if (category.isNotEmpty) ...[
+                    Text(
+                      category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppStyle.caption.copyWith(
+                        color: AppStyle.secondary,
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppStyle.body.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: isAvailable
+                          ? AppStyle.textPrimary
+                          : AppStyle.textSecondary,
+                    ),
                   ),
 
                   const SizedBox(height: 8),
 
                   Text(
-                    'Rp ${NumberFormat.rupiahFormat(price).replaceAll('Rp ', '')}',
+                    NumberFormat.rupiahFormat(price),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppStyle.body.copyWith(
                       color: AppStyle.primary,
                       fontWeight: FontWeight.bold,
@@ -528,8 +688,8 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                       Expanded(
                         child: Text(
                           outOfStock
-                              ? 'Out of stock'
-                              : 'Stock: ${NumberFormat.formatStock(stock)}${unit.isNotEmpty ? ' $unit' : ''}',
+                              ? 'Stok habis'
+                              : 'Stok: ${_formatStock(stock)}${unit.isNotEmpty ? ' $unit' : ''}',
                           style: AppStyle.caption.copyWith(
                             color: outOfStock
                                 ? AppStyle.error
@@ -539,7 +699,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 4),
                       _buildActionMenu(product),
                     ],
                   ),
@@ -554,7 +714,14 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
   Widget _buildActionMenu(dynamic product) {
     return PopupMenuButton<String>(
-      icon: Icon(Icons.more_vert, color: AppStyle.textSecondary, size: 20),
+      padding: EdgeInsets.zero,
+      tooltip: 'Aksi produk',
+      iconSize: 20,
+      child: const SizedBox(
+        width: 28,
+        height: 32,
+        child: Icon(Icons.more_vert, color: AppStyle.textSecondary, size: 20),
+      ),
       onSelected: (value) {
         switch (value) {
           case 'edit':
@@ -590,7 +757,9 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(product['is_available'] == true ? 'Deactivate' : 'Activate'),
+              Text(
+                product['is_available'] == true ? 'Nonaktifkan' : 'Aktifkan',
+              ),
             ],
           ),
         ),
@@ -600,7 +769,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             children: [
               Icon(Icons.delete_outline, size: 20, color: Colors.red),
               SizedBox(width: 8),
-              Text('Delete', style: TextStyle(color: Colors.red)),
+              Text('Hapus', style: TextStyle(color: Colors.red)),
             ],
           ),
         ),
@@ -609,34 +778,62 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   Widget _buildLoadingState() {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 4,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 16,
-        childAspectRatio: 0.58,
-      ),
-      itemBuilder: (context, index) {
-        return const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SkeletonLoading(
-              height: 170,
-              width: double.infinity,
-              borderRadius: 16,
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          const SkeletonLoading(
+            height: 210,
+            width: double.infinity,
+            borderRadius: 20,
+          ),
+          const SizedBox(height: 20),
+          const SkeletonLoading(
+            height: 50,
+            width: double.infinity,
+            borderRadius: 14,
+          ),
+          const SizedBox(height: 16),
+          const SkeletonLoading(
+            height: 44,
+            width: double.infinity,
+            borderRadius: 12,
+          ),
+          const SizedBox(height: 20),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 4,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 16,
+              childAspectRatio: 0.62,
             ),
-            SizedBox(height: 12),
-            SkeletonLoading(height: 14, width: double.infinity),
-            SizedBox(height: 8),
-            SkeletonLoading(height: 14, width: 100),
-            SizedBox(height: 10),
-            SkeletonLoading(height: 16, width: 80),
-          ],
-        );
-      },
+            itemBuilder: (context, index) {
+              return const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: SkeletonLoading(
+                      height: double.infinity,
+                      width: double.infinity,
+                      borderRadius: 16,
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  SkeletonLoading(height: 14, width: double.infinity),
+                  SizedBox(height: 8),
+                  SkeletonLoading(height: 14, width: 100),
+                  SizedBox(height: 10),
+                  SkeletonLoading(height: 16, width: 80),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -644,67 +841,41 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(56),
-        child: Appbar(
-          logout: false,
-          title: 'My Products',
-        ),
-      ),
       body: RefreshIndicator(
         color: AppStyle.primary,
         onRefresh: _loadInitialData,
         child: isLoading
             ? _buildLoadingState()
             : errorMessage != null
-                ? ErrorState(
-                    message: errorMessage!,
-                    onAction: _loadInitialData,
-                  )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('My Products', style: AppStyle.heading),
-                            FilledButton.icon(
-                              onPressed: _navigateToCreateProduct,
-                              icon: const Icon(Icons.add, size: 20),
-                              label: const Text('Add Product'),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppStyle.primary,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Manage your store products.',
-                          style: AppStyle.caption,
-                        ),
-                        const SizedBox(height: 20),
+            ? ErrorState(message: errorMessage!, onAction: _loadInitialData)
+            : SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildPageHeader(),
 
-                        _buildSearchBar(),
-                        const SizedBox(height: 16),
+                    const SizedBox(height: 22),
 
-                        if (categories.isEmpty)
-                          const SkeletonLoading(height: 44, borderRadius: 12)
-                        else
-                          _buildCategoryChips(),
-                        const SizedBox(height: 20),
+                    _buildSearchBar(),
 
-                        _buildProductGrid(),
-                      ],
-                    ),
-                  ),
+                    const SizedBox(height: 16),
+
+                    if (categories.isEmpty)
+                      const SkeletonLoading(height: 44, borderRadius: 12)
+                    else
+                      _buildCategoryChips(),
+
+                    const SizedBox(height: 20),
+
+                    _buildProductGrid(),
+                  ],
+                ),
+              ),
       ),
     );
   }
