@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../../../../core/theme/app_style.dart';
-import '../../../../../../core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 
 class ProductHeader extends StatelessWidget {
   final dynamic product;

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../api/services/product_service.dart';
-import '../../../../../../api/services/category_service.dart';
-import '../../../../../../api/services/product_units_service.dart';
-import '../../../../../../core/utils/api_helpers.dart';
+import 'package:suplain_application/api/services/product_service.dart';
+import 'package:suplain_application/api/services/category_service.dart';
+import 'package:suplain_application/api/services/product_units_service.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 
-import '../../../../../../core/widgets/loading/skeleton_loading.dart';
-import '../../../../../../core/widgets/status/state_views.dart';
-import '../../../../../../shared/products/components/product_card.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/shared/products/components/product_card.dart';
 
 class ProductSection extends StatefulWidget {
   final String? categoryId;

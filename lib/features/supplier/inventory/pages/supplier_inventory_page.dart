@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_style.dart';
-import '../../../../../core/widgets/loading/skeleton_loading.dart';
-import '../../../../../core/widgets/navigation/app_bar.dart';
-import '../../../../../core/widgets/inputs/app_text_field.dart';
-import '../../../../../core/widgets/inputs/section_widgets.dart';
-import '../../../../../core/widgets/status/state_views.dart';
-import '../../../../../api/services/product_service.dart';
-import '../../../../../api/services/product_stock_movement_service.dart';
-import '../../../../../core/utils/api_helpers.dart';
-import '../../../../../core/utils/formatter_number.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
+import 'package:suplain_application/core/widgets/inputs/app_text_field.dart';
+import 'package:suplain_application/core/widgets/inputs/section_widgets.dart';
+import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/api/services/product_service.dart';
+import 'package:suplain_application/api/services/product_stock_movement_service.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
+import 'package:suplain_application/core/utils/formatter_number.dart';
 
 class SupplierInventoryPage extends StatefulWidget {
   const SupplierInventoryPage({super.key});

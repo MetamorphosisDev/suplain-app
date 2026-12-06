@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../../core/theme/app_style.dart';
-import '../../../../../../core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import '../components/product_section.dart';
 
-import '../../../../../../api/services/category_service.dart';
-import '../../../../../../core/utils/api_helpers.dart';
+import 'package:suplain_application/api/services/category_service.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 
-import '../../../../../../core/routing/app_routes.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
 
 class OwnerCatalogPage extends StatefulWidget {
   const OwnerCatalogPage({super.key});

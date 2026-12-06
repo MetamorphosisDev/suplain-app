@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../../../../core/theme/app_style.dart';
-import '../../../../../../core/utils/formatter_number.dart';
-import '../../../../../../core/utils/api_helpers.dart';
-import '../../../../../../api/services/product_service.dart';
-import '../../../../../../api/services/category_service.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/utils/formatter_number.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
+import 'package:suplain_application/api/services/product_service.dart';
+import 'package:suplain_application/api/services/category_service.dart';
 
 /// A bottom-sheet widget that lets the owner browse and select products from
 /// the supplier's catalog, set a quantity, and return the selection to the

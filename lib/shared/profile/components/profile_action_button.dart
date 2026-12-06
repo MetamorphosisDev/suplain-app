@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 class ProfileActionButton extends StatelessWidget {
   final String label;

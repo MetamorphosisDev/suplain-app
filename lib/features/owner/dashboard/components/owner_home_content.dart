@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../../core/theme/app_style.dart';
-import '../../../../../../core/routing/app_routes.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
 import './owner_carousel_bar.dart';
 import '../../catalog/components/product_section.dart';
 import '../../../supplier/dashboard/components/business_profile_section.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 import 'profile_info_tile.dart';
 import 'profile_action_button.dart';
 

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../core/theme/app_style.dart';
-import '../../../../core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import '../components/notification_item.dart';
-import '../../../../core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/widgets/status/state_views.dart';
 
-import '../../../../api/services/notification_service.dart';
-import '../../../../core/utils/api_helpers.dart';
+import 'package:suplain_application/api/services/notification_service.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 
-import '../../../../core/routing/app_routes.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});

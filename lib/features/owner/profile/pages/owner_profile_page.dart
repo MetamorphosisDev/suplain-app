@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../../core/theme/app_style.dart';
-import '../../../../../../core/widgets/feedback/toast_notification.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
 
-import '../../../../../../api/services/profile_service.dart';
-import '../../../../../../api/services/auth_service.dart';
-import '../../../../../../api/services/business_service.dart';
-import '../../../../../../core/routing/app_routes.dart';
-import '../../../../../../api/client/api_client.dart';
+import 'package:suplain_application/api/services/profile_service.dart';
+import 'package:suplain_application/api/services/auth_service.dart';
+import 'package:suplain_application/api/services/business_service.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
+import 'package:suplain_application/api/client/api_client.dart';
 
 import '../../../../shared/profile/components/profile_header.dart';
 import '../../../../shared/profile/components/profile_section.dart';

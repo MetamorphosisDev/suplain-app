@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../../../../api/services/business_service.dart';
-import '../../../../../../core/utils/api_helpers.dart';
-import '../../../../../../core/theme/app_style.dart';
+import 'package:suplain_application/api/services/business_service.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 class BusinessProfileSection extends StatefulWidget {
   const BusinessProfileSection({super.key});

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/app_style.dart';
-import '../../../../../../core/utils/formatter_number.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/utils/formatter_number.dart';
 
 class ProductOrderSection extends StatelessWidget {
   final double quantity;

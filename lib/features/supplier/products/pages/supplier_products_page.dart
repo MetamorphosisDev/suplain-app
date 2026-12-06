@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../../../core/theme/app_style.dart';
-import '../../../../../core/widgets/loading/skeleton_loading.dart';
-import '../../../../../core/widgets/status/state_views.dart';
-import '../../../../../api/services/product_service.dart';
-import '../../../../../api/services/category_service.dart';
-import '../../../../../api/services/product_units_service.dart';
-import '../../../../../core/utils/api_helpers.dart';
-import '../../../../../core/utils/formatter_number.dart';
-import '../../../../../core/routing/app_routes.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/api/services/product_service.dart';
+import 'package:suplain_application/api/services/category_service.dart';
+import 'package:suplain_application/api/services/product_units_service.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
+import 'package:suplain_application/core/utils/formatter_number.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
 
 class SupplierProductsPage extends StatefulWidget {
   const SupplierProductsPage({super.key});

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/app_style.dart';
-import '../../../../../../core/widgets/navigation/app_bar.dart';
-import '../../../../../../core/widgets/feedback/toast_notification.dart';
-import '../../../../../../core/utils/formatter_number.dart';
-import '../../../../../../core/utils/api_helpers.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
+import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
+import 'package:suplain_application/core/utils/formatter_number.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 
-import '../../../../../../api/services/category_service.dart';
-import '../../../../../../api/services/product_units_service.dart';
-import '../../../../../../api/services/business_service.dart';
-import '../../../../../../api/services/order_service.dart';
-import '../../../../../../api/services/role_service.dart';
+import 'package:suplain_application/api/services/category_service.dart';
+import 'package:suplain_application/api/services/product_units_service.dart';
+import 'package:suplain_application/api/services/business_service.dart';
+import 'package:suplain_application/api/services/order_service.dart';
+import 'package:suplain_application/api/services/role_service.dart';
 
 import '../../../../shared/products/components/product_detail/product_header.dart';
 import '../../../../shared/products/components/product_detail/product_description.dart';

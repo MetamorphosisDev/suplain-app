@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 class ProductInformation extends StatelessWidget {
   final List<(String, String)> rows;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 
 class ProfileLoading extends StatelessWidget {
   const ProfileLoading({super.key});
