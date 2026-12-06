@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../theme/app_style.dart';
-import '../../../../../api/services/auth_service.dart';
+import '../../../api/client/api_cache.dart';
+import '../../../api/services/auth_service.dart';
 import '../../routing/app_routes.dart';
 import '../feedback/toast_notification.dart';
 
@@ -50,6 +51,7 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
         if (logout)
           IconButton(
             onPressed: () async {
+              await APICache.clear();
               await AuthService.logout();
 
               if (!context.mounted) return;
