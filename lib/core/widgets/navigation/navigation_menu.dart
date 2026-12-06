@@ -19,8 +19,10 @@ class NavigationMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeIndex = index.clamp(0, icons.length - 1).toInt();
+
     return CurvedNavigationBar(
-      index: index,
+      index: safeIndex,
       height: 65,
       color: AppStyle.primary,
       backgroundColor: Colors.transparent,
@@ -33,7 +35,7 @@ class NavigationMenu extends StatelessWidget {
         return Icon(
           entry.value,
           size: isHome ? 30 : 24,
-          color: isHome ? AppStyle.white : AppStyle.mint,
+          color: isHome ? Colors.white : AppStyle.mint,
         );
       }).toList(),
       onTap: onTap,
