@@ -19,7 +19,7 @@ class APIClient {
     ),
   )..interceptors.add(DioCacheInterceptor(options: APICache.options));
 
-  // Mengambil header dan token pengguna.
+  // JSON headers.
   static Future<Map<String, String>> _headers() async {
     final token = await TokenStorage.getToken();
 
@@ -30,7 +30,17 @@ class APIClient {
     };
   }
 
-  // Memproses response dari server.
+  // Multipart headers.
+  static Future<Map<String, String>> _multipartHeaders() async {
+    final token = await TokenStorage.getToken();
+
+    return {
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  // Handle API response.
   static dynamic _handleResponse(Response response) {
     final body = response.data;
     final statusCode = response.statusCode ?? 0;
@@ -57,7 +67,7 @@ class APIClient {
     throw Exception(message ?? 'Request gagal');
   }
 
-  // Menangani request dan error koneksi secara global.
+  // Global request and connection handling.
   static Future<dynamic> _request(
     Future<Response<dynamic>> Function() request,
   ) async {
@@ -80,7 +90,7 @@ class APIClient {
     }
   }
 
-  // GET
+  // GET.
   static Future<dynamic> get(String endpoint) {
     return _request(
       () async =>
@@ -88,7 +98,7 @@ class APIClient {
     );
   }
 
-  // POST
+  // POST JSON.
   static Future<dynamic> post(String endpoint, Map<String, dynamic> data) {
     return _request(
       () async => _dio.post(
@@ -99,7 +109,24 @@ class APIClient {
     );
   }
 
-  // PUT
+  // POST MULTIPART.
+  static Future<dynamic> postMultipart(
+    String endpoint,
+    Map<String, dynamic> data,
+  ) {
+    return _request(
+      () async => _dio.post(
+        endpoint,
+        data: FormData.fromMap(data),
+        options: Options(
+          headers: await _multipartHeaders(),
+          contentType: Headers.multipartFormDataContentType,
+        ),
+      ),
+    );
+  }
+
+  // PUT JSON.
   static Future<dynamic> put(String endpoint, Map<String, dynamic> data) {
     return _request(
       () async => _dio.put(
@@ -110,7 +137,24 @@ class APIClient {
     );
   }
 
-  // PATCH
+  // PUT MULTIPART.
+  static Future<dynamic> putMultipart(
+    String endpoint,
+    Map<String, dynamic> data,
+  ) {
+    return _request(
+      () async => _dio.put(
+        endpoint,
+        data: FormData.fromMap(data),
+        options: Options(
+          headers: await _multipartHeaders(),
+          contentType: Headers.multipartFormDataContentType,
+        ),
+      ),
+    );
+  }
+
+  // PATCH JSON.
   static Future<dynamic> patch(String endpoint, Map<String, dynamic> data) {
     return _request(
       () async => _dio.patch(
@@ -121,7 +165,7 @@ class APIClient {
     );
   }
 
-  // DELETE
+  // DELETE.
   static Future<dynamic> delete(String endpoint) {
     return _request(
       () async =>
@@ -129,7 +173,7 @@ class APIClient {
     );
   }
 
-  // Memeriksa apakah server API dapat dijangkau.
+  // Check API connection.
   static Future<bool> checkConnection() async {
     try {
       final response = await _dio.get(
@@ -145,12 +189,12 @@ class APIClient {
     }
   }
 
-  // Menghapus cache API.
+  // Clear API cache.
   static Future<void> clearCache() async {
     await APICache.clear();
   }
 
-  // Mengambil token pengguna.
+  // Get authentication token.
   static Future<String?> getToken() async {
     return TokenStorage.getToken();
   }

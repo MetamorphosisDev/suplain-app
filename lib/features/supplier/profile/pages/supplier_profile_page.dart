@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -37,27 +38,64 @@ class SupplierProfilePage extends StatefulWidget {
 
 class _SupplierProfilePageState extends State<SupplierProfilePage> {
   bool isLoading = true;
+  bool isLoadingBusiness = false;
+
   bool isEditing = false;
   bool isSaving = false;
   bool isDeleting = false;
+
   bool isEditingBusiness = false;
   bool isSavingBusiness = false;
-  bool isLoadingBusiness = false;
 
   String? errorMessage;
   String? businessName;
 
   Map<String, dynamic>? profile;
   Map<String, dynamic>? businessProfile;
+
   File? _businessLogoFile;
+
   final ImagePicker _picker = ImagePicker();
+
+  final TextEditingController _businessNameController = TextEditingController();
+  final TextEditingController _businessDescriptionController =
+      TextEditingController();
+  final TextEditingController _businessPhoneController =
+      TextEditingController();
+  final TextEditingController _businessEmailController =
+      TextEditingController();
+  final TextEditingController _businessAddressController =
+      TextEditingController();
+  final TextEditingController _bankNameController = TextEditingController();
+  final TextEditingController _bankAccountController = TextEditingController();
+  final TextEditingController _bankAccountNameController =
+      TextEditingController();
 
   @override
   void initState() {
     super.initState();
+
     _loadProfile();
     _loadBusinessProfile();
   }
+
+  @override
+  void dispose() {
+    _businessNameController.dispose();
+    _businessDescriptionController.dispose();
+    _businessPhoneController.dispose();
+    _businessEmailController.dispose();
+    _businessAddressController.dispose();
+    _bankNameController.dispose();
+    _bankAccountController.dispose();
+    _bankAccountNameController.dispose();
+
+    super.dispose();
+  }
+
+  // ============================================================
+  // LOAD PROFILE
+  // ============================================================
 
   Future<void> _loadProfile() async {
     setState(() {
@@ -67,6 +105,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     try {
       await APIClient.clearCache();
+
       final response = await ProfileApi.getProfile();
 
       if (!mounted) return;
@@ -94,27 +133,63 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
   }
 
   Future<void> _loadBusinessProfile() async {
+    setState(() => isLoadingBusiness = true);
+
     try {
-      final response = await ApiBusiness.getBusinessProfileInHome();
+      final response = await ApiBusiness.getMyBusinessProfile();
 
       if (!mounted) return;
 
       if (response is Map &&
           response['success'] == true &&
-          response['data'] != null) {
-        final data = response['data'];
+          response['data'] is Map) {
+        final data = Map<String, dynamic>.from(response['data']);
 
-        if (data is Map) {
-          setState(() {
-            businessProfile = Map<String, dynamic>.from(data);
-            businessName = data['business_name']?.toString();
-          });
-        }
+        setState(() {
+          businessProfile = data;
+          businessName = data['business_name']?.toString();
+        });
+
+        _initializeBusinessControllers(data);
+      } else {
+        setState(() {
+          businessProfile = null;
+          businessName = null;
+        });
       }
-    } catch (_) {
-      // Business profile may not exist for all users.
+    } catch (e) {
+      debugPrint('Gagal memuat Business Profile: $e');
+    } finally {
+      if (mounted) {
+        setState(() => isLoadingBusiness = false);
+      }
     }
   }
+
+  void _initializeBusinessControllers(Map<String, dynamic> data) {
+    _businessNameController.text = data['business_name']?.toString() ?? '';
+
+    _businessDescriptionController.text =
+        data['business_description']?.toString() ?? '';
+
+    _businessPhoneController.text = data['business_phone']?.toString() ?? '';
+
+    _businessEmailController.text = data['business_email']?.toString() ?? '';
+
+    _businessAddressController.text =
+        data['business_address']?.toString() ?? '';
+
+    _bankNameController.text = data['bank_name']?.toString() ?? '';
+
+    _bankAccountController.text = data['bank_account_number']?.toString() ?? '';
+
+    _bankAccountNameController.text =
+        data['bank_account_holder']?.toString() ?? '';
+  }
+
+  // ============================================================
+  // UPDATE PERSONAL PROFILE
+  // ============================================================
 
   Future<void> _saveProfile(Map<String, dynamic> data) async {
     setState(() => isSaving = true);
@@ -190,6 +265,10 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     }
   }
 
+  // ============================================================
+  // DELETE ACCOUNT
+  // ============================================================
+
   Future<void> _deleteProfile() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -262,6 +341,10 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     }
   }
 
+  // ============================================================
+  // BUSINESS LOGO
+  // ============================================================
+
   Future<void> _pickBusinessLogo() async {
     final XFile? image = await _picker.pickImage(
       source: ImageSource.gallery,
@@ -270,21 +353,27 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       imageQuality: 80,
     );
 
-    if (image != null) {
-      final file = File(image.path);
-      final length = await file.length();
-      if (length > 5 * 1024 * 1024) {
-        if (!mounted) return;
-        CustomToast.show(
-          context,
-          message: 'Ukuran file maksimal 5MB',
-          icon: Icons.warning,
-          color: Colors.orange,
-        );
-        return;
-      }
-      setState(() => _businessLogoFile = file);
+    if (image == null) return;
+
+    final file = File(image.path);
+    final length = await file.length();
+
+    if (length > 5 * 1024 * 1024) {
+      if (!mounted) return;
+
+      CustomToast.show(
+        context,
+        message: 'Ukuran file maksimal 5MB',
+        icon: Icons.warning,
+        color: Colors.orange,
+      );
+
+      return;
     }
+
+    if (!mounted) return;
+
+    setState(() => _businessLogoFile = file);
   }
 
   Future<void> _removeBusinessLogo() async {
@@ -292,7 +381,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus Logo Bisnis'),
-        content: const Text('Apakah Anda yakin ingin menghapus logo bisnis?'),
+        content: const Text('Hapus gambar logo yang sedang dipilih?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -307,79 +396,178 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
-    if (!mounted) return;
     setState(() => _businessLogoFile = null);
 
     CustomToast.show(
       context,
-      message: 'Logo bisnis dihapus',
+      message: 'Pilihan gambar dibatalkan',
       icon: Icons.check_circle,
       color: Colors.green,
     );
   }
 
-  Future<void> _saveBusinessProfile(Map<String, dynamic> data) async {
+  // ============================================================
+  // UPDATE BUSINESS PROFILE
+  // ============================================================
+
+  Future<void> _saveBusinessProfile() async {
+    final businessId = businessProfile?['id']?.toString();
+
+    if (businessId == null || businessId.isEmpty) {
+      CustomToast.show(
+        context,
+        message: 'ID profil bisnis tidak ditemukan. Muat ulang halaman.',
+        icon: Icons.warning,
+        color: Colors.orange,
+      );
+      return;
+    }
+
+    if (_businessNameController.text.trim().isEmpty) {
+      CustomToast.show(
+        context,
+        message: 'Nama bisnis wajib diisi',
+        icon: Icons.warning,
+        color: Colors.orange,
+      );
+      return;
+    }
+
+    if (_businessAddressController.text.trim().isEmpty) {
+      CustomToast.show(
+        context,
+        message: 'Alamat bisnis wajib diisi',
+        icon: Icons.warning,
+        color: Colors.orange,
+      );
+      return;
+    }
+
+    final data = <String, dynamic>{
+      'business_name': _businessNameController.text.trim(),
+      'business_address': _businessAddressController.text.trim(),
+    };
+
+    // Kirim hanya field yang tidak kosong agar nilai lama di database
+    // tidak terhapus oleh string kosong.
+    final description = _businessDescriptionController.text.trim();
+    if (description.isNotEmpty) {
+      data['business_description'] = description;
+    }
+
+    final businessPhone = _businessPhoneController.text.trim();
+    if (businessPhone.isNotEmpty) {
+      data['business_phone'] = businessPhone;
+    }
+
+    final businessEmail = _businessEmailController.text.trim();
+    if (businessEmail.isNotEmpty) {
+      data['business_email'] = businessEmail;
+    }
+
+    final bankName = _bankNameController.text.trim();
+    if (bankName.isNotEmpty) {
+      data['bank_name'] = bankName;
+    }
+
+    final bankAccount = _bankAccountController.text.trim();
+    if (bankAccount.isNotEmpty) {
+      data['bank_account_number'] = bankAccount;
+    }
+
+    final bankAccountName = _bankAccountNameController.text.trim();
+    if (bankAccountName.isNotEmpty) {
+      data['bank_account_holder'] = bankAccountName;
+    }
+
+    // Kirim logo hanya jika pengguna memilih logo baru.
+    // Nama field harus sama dengan field Multer di backend.
+    if (_businessLogoFile != null) {
+      data['business_logo'] = await MultipartFile.fromFile(
+        _businessLogoFile!.path,
+        filename: _businessLogoFile!.path.split(Platform.pathSeparator).last,
+      );
+    }
+
     setState(() => isSavingBusiness = true);
 
     try {
-      String? businessId;
-      if (businessProfile?['id'] != null) {
-        businessId = businessProfile!['id'].toString();
-      }
+      debugPrint('Business ID: $businessId');
+      debugPrint('Business update fields: ${data.keys.toList()}');
 
-      dynamic response;
-      if (businessId != null && businessId.isNotEmpty) {
-        response = await ApiBusiness.updateBusinessProfile(businessId, data);
-      } else {
-        response = await ApiBusiness.createBusinessProfile(data);
-      }
+      final response = await ApiBusiness.updateBusinessProfile(
+        businessId,
+        data,
+      );
 
       if (!mounted) return;
 
       if (response is Map && response['success'] == true) {
+        await APIClient.clearCache();
         await _loadBusinessProfile();
 
         if (!mounted) return;
+
         setState(() {
           isEditingBusiness = false;
           _businessLogoFile = null;
         });
 
-        if (!mounted) return;
         CustomToast.show(
           context,
-          message: 'Profil bisnis berhasil disimpan',
+          message: 'Profil bisnis berhasil diperbarui',
           icon: Icons.check_circle,
           color: Colors.green,
         );
       } else {
-        if (!mounted) return;
         CustomToast.show(
           context,
-          message: response['message'] ?? 'Gagal menyimpan profil bisnis',
+          message: response is Map
+              ? response['message']?.toString() ??
+                    'Gagal memperbarui profil bisnis'
+              : 'Respons server tidak valid',
           icon: Icons.error,
           color: Colors.red,
         );
       }
     } catch (e) {
       if (!mounted) return;
-      CustomToast.show(
-        context,
-        message: 'Gagal menyimpan profil bisnis: ${e.toString()}',
-        icon: Icons.error,
-        color: Colors.red,
-      );
+
+      final errorMsg = e.toString().replaceFirst('Exception: ', '');
+
+      debugPrint('Update business profile error: $errorMsg');
+
+      if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
+        _handleUnauthorized();
+      } else {
+        CustomToast.show(
+          context,
+          message: 'Gagal memperbarui profil bisnis: $errorMsg',
+          icon: Icons.error,
+          color: Colors.red,
+        );
+      }
     } finally {
-      if (mounted) setState(() => isSavingBusiness = false);
+      if (mounted) {
+        setState(() => isSavingBusiness = false);
+      }
     }
   }
+
+  // ============================================================
+  // REFRESH
+  // ============================================================
 
   Future<void> _onRefresh() async {
     await _loadProfile();
     await _loadBusinessProfile();
   }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -409,6 +597,10 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     return _buildProfileView();
   }
+
+  // ============================================================
+  // PROFILE VIEW
+  // ============================================================
 
   Widget _buildProfileView() {
     return SingleChildScrollView(
@@ -476,7 +668,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                 icon: Icons.cake_outlined,
                 label: 'Tanggal Lahir',
                 value: profile?['birth_date'] != null
-                    ? _formatDate(profile!['birth_date'])
+                    ? _formatDate(profile!['birth_date'].toString())
                     : null,
               ),
             ],
@@ -527,11 +719,15 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
           const SizedBox(height: 24),
 
-          // Business Profile Section (for suppliers)
           ProfileSection(
             title: 'Profil Bisnis',
             children: [
-              if (businessProfile != null) ...[
+              if (isLoadingBusiness)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (businessProfile != null) ...[
                 ProfileInfoTile(
                   icon: Icons.storefront_outlined,
                   label: 'Nama Bisnis',
@@ -579,20 +775,19 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                 ProfileInfoTile(
                   icon: Icons.person_outlined,
                   label: 'Nama Pemilik Rekening',
-                  value: businessProfile?['bank_account_name'],
+                  value: businessProfile?['bank_account_holder'],
                   emptyText: '-',
                 ),
-              ] else ...[
+              ] else
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
                     child: Text(
-                      'Belum ada profil bisnis',
+                      'Profil bisnis belum dapat dimuat',
                       style: TextStyle(color: Colors.grey),
                     ),
                   ),
                 ),
-              ],
             ],
           ),
 
@@ -601,12 +796,26 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => setState(() => isEditingBusiness = true),
+              onPressed: isLoadingBusiness
+                  ? null
+                  : () {
+                      if (businessProfile == null) {
+                        CustomToast.show(
+                          context,
+                          message: 'Profil bisnis belum tersedia. Periksa kembali proses onboarding.',
+                          icon: Icons.warning,
+                          color: Colors.orange,
+                        );
+                        return;
+                      }
+
+                      _initializeBusinessControllers(businessProfile!);
+
+                      setState(() => isEditingBusiness = true);
+                    },
               icon: const Icon(Icons.edit_outlined, size: 20),
               label: Text(
-                businessProfile != null
-                    ? 'Edit Profil Bisnis'
-                    : 'Buat Profil Bisnis',
+                'Edit Profil Bisnis',
                 style: AppStyle.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppStyle.primary,
@@ -625,49 +834,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
           const SizedBox(height: 24),
 
-          ProfileSection(
-            title: 'Informasi Akun',
-            children: [
-              ProfileInfoTile(
-                icon: Icons.badge_outlined,
-                label: 'Peran',
-                value: profile?['role'] != null
-                    ? (profile!['role'] == 'owner' ? 'Owner' : 'Supplier')
-                    : null,
-                emptyText: 'Unknown',
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.toggle_on_outlined,
-                label: 'Status Akun',
-                value: profile?['is_active'] == true ? 'Aktif' : 'Tidak Aktif',
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.calendar_today_outlined,
-                label: 'Bergabung',
-                value: _formatDateTime(profile?['created_at']),
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.update_outlined,
-                label: 'Terakhir Diperbarui',
-                value: _formatDateTime(profile?['updated_at']),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 32),
-
-          ProfileActionButton(
-            label: 'Keluar',
-            onPressed: _logout,
-            isPrimary: false,
-            icon: Icons.logout_rounded,
-          ),
-
-          const SizedBox(height: 12),
-
           ProfileDeleteButton(onPressed: _deleteProfile, isLoading: isDeleting),
 
           const SizedBox(height: 24),
@@ -675,6 +841,10 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       ),
     );
   }
+
+  // ============================================================
+  // PERSONAL PROFILE EDIT FORM
+  // ============================================================
 
   Widget _buildEditForm() {
     return SingleChildScrollView(
@@ -698,32 +868,11 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     );
   }
 
-  Widget _buildBusinessEditForm() {
-    final nameController = TextEditingController(
-      text: businessProfile?['business_name'] ?? '',
-    );
-    final descController = TextEditingController(
-      text: businessProfile?['business_description'] ?? '',
-    );
-    final phoneController = TextEditingController(
-      text: businessProfile?['business_phone'] ?? '',
-    );
-    final emailController = TextEditingController(
-      text: businessProfile?['business_email'] ?? '',
-    );
-    final addressController = TextEditingController(
-      text: businessProfile?['business_address'] ?? '',
-    );
-    final bankNameController = TextEditingController(
-      text: businessProfile?['bank_name'] ?? '',
-    );
-    final bankAccountController = TextEditingController(
-      text: businessProfile?['bank_account_number'] ?? '',
-    );
-    final bankAccountNameController = TextEditingController(
-      text: businessProfile?['bank_account_name'] ?? '',
-    );
+  // ============================================================
+  // BUSINESS PROFILE EDIT FORM
+  // ============================================================
 
+  Widget _buildBusinessEditForm() {
     return Scaffold(
       backgroundColor: AppStyle.background,
       appBar: const Appbar(showBack: true, title: 'Profil Bisnis'),
@@ -755,32 +904,31 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                                   width: 100,
                                   height: 100,
                                 )
-                              : (isPresent(
-                                      businessProfile?['business_logo_url'],
-                                    )
-                                    ? Image.network(
-                                        businessProfile!['business_logo_url'],
-                                        fit: BoxFit.cover,
-                                        width: 100,
-                                        height: 100,
-                                        errorBuilder: (_, _, _) => const Icon(
-                                          Icons.storefront_outlined,
-                                          size: 40,
-                                          color: Colors.grey,
-                                        ),
-                                      )
-                                    : const Icon(
-                                        Icons.storefront_outlined,
-                                        size: 40,
-                                        color: Colors.grey,
-                                      )),
+                              : isPresent(businessProfile?['business_logo_url'])
+                              ? Image.network(
+                                  businessProfile!['business_logo_url']
+                                      .toString(),
+                                  fit: BoxFit.cover,
+                                  width: 100,
+                                  height: 100,
+                                  errorBuilder: (_, _, _) => const Icon(
+                                    Icons.storefront_outlined,
+                                    size: 40,
+                                    color: Colors.grey,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.storefront_outlined,
+                                  size: 40,
+                                  color: Colors.grey,
+                                ),
                         ),
                       ),
                       Positioned(
                         bottom: 0,
                         right: 0,
                         child: GestureDetector(
-                          onTap: _pickBusinessLogo,
+                          onTap: isSavingBusiness ? null : _pickBusinessLogo,
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
@@ -798,13 +946,12 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                       ),
                     ],
                   ),
-                  if (_businessLogoFile != null ||
-                      isPresent(businessProfile?['business_logo_url'])) ...[
+                  if (_businessLogoFile != null) ...[
                     const SizedBox(height: 8),
                     TextButton.icon(
-                      onPressed: _removeBusinessLogo,
+                      onPressed: isSavingBusiness ? null : _removeBusinessLogo,
                       icon: const Icon(Icons.delete_outline, size: 16),
-                      label: const Text('Hapus Logo'),
+                      label: const Text('Batalkan Pilihan Logo'),
                       style: TextButton.styleFrom(
                         foregroundColor: AppStyle.error,
                       ),
@@ -815,70 +962,78 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
             ),
 
             const SizedBox(height: 24),
+
             AppSectionHeader(title: 'Informasi Bisnis'),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: nameController,
+              controller: _businessNameController,
               label: 'Nama Bisnis *',
               hintText: 'Masukkan nama bisnis',
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Wajib diisi' : null,
             ),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: descController,
+              controller: _businessDescriptionController,
               label: 'Deskripsi Bisnis',
               hintText: 'Deskripsikan bisnis Anda',
               maxLines: 3,
             ),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: phoneController,
+              controller: _businessPhoneController,
               label: 'Telepon Bisnis',
               hintText: '08xxxxxxxxxx',
               keyboardType: TextInputType.phone,
             ),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: emailController,
+              controller: _businessEmailController,
               label: 'Email Bisnis',
-              hintText: 'bisnis@email.com',
+              hintText: 'bisnis@email.com (opsional)',
               keyboardType: TextInputType.emailAddress,
             ),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: addressController,
+              controller: _businessAddressController,
               label: 'Alamat Bisnis',
               hintText: 'Alamat lengkap bisnis',
               maxLines: 2,
             ),
 
             const SizedBox(height: 24),
+
             AppSectionHeader(title: 'Informasi Rekening Bank'),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: bankNameController,
+              controller: _bankNameController,
               label: 'Nama Bank',
-              hintText: 'misal: BCA, BRI, Mandiri',
+              hintText: 'Misalnya: BCA, BRI, Mandiri',
             ),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: bankAccountController,
+              controller: _bankAccountController,
               label: 'Nomor Rekening',
               hintText: 'Nomor rekening',
               keyboardType: TextInputType.number,
             ),
+
             const SizedBox(height: 16),
 
             AppTextField(
-              controller: bankAccountNameController,
+              controller: _bankAccountNameController,
               label: 'Nama Pemilik Rekening',
               hintText: 'Nama pemilik rekening',
             ),
@@ -891,49 +1046,42 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                   child: AppButtonBuilder(
                     button: AppButtonBuilder.outline(
                       label: 'Batal',
-                      onPressed: () =>
-                          setState(() => isEditingBusiness = false),
+                      onPressed: isSavingBusiness
+                          ? null
+                          : () {
+                              setState(() {
+                                isEditingBusiness = false;
+                                _businessLogoFile = null;
+                              });
+                            },
                     ),
                   ),
                 ),
+
                 const SizedBox(width: 16),
+
                 Expanded(
                   child: AppButtonBuilder(
                     button: AppButtonBuilder.primary(
                       label: isSavingBusiness ? 'Menyimpan…' : 'Simpan',
                       isLoading: isSavingBusiness,
-                      onPressed: isSavingBusiness
-                          ? null
-                          : () {
-                              final data = {
-                                'business_name': nameController.text.trim(),
-                                'business_description': descController.text
-                                    .trim(),
-                                'business_phone': phoneController.text.trim(),
-                                'business_email': emailController.text.trim(),
-                                'business_address': addressController.text
-                                    .trim(),
-                                'bank_name': bankNameController.text.trim(),
-                                'bank_account_number': bankAccountController
-                                    .text
-                                    .trim(),
-                                'bank_account_name': bankAccountNameController
-                                    .text
-                                    .trim(),
-                              };
-                              _saveBusinessProfile(data);
-                            },
+                      onPressed: isSavingBusiness ? null : _saveBusinessProfile,
                     ),
                   ),
                 ),
               ],
             ),
+
             const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
+
+  // ============================================================
+  // LOGOUT
+  // ============================================================
 
   Future<void> _logout() async {
     await AuthService.logout();
@@ -949,6 +1097,10 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     context.go(AppRoutes.welcome);
   }
+
+  // ============================================================
+  // DATE FORMAT
+  // ============================================================
 
   String _formatDate(String dateStr) {
     try {
