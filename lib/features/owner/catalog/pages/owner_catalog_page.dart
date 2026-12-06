@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../../core/theme/app_style.dart';
 import '../../../../../../core/widgets/loading/skeleton_loading.dart';
-import '../../../../../../core/widgets/inputs/app_text_field.dart';
 import '../components/product_section.dart';
 
 import '../../../../../../api/services/category_service.dart';
@@ -68,14 +67,39 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
   }
 
   Widget _buildSearchBar() {
-    return AppSearchField(
+    return TextField(
       controller: _searchController,
-      hintText: 'Cari produk...',
-      onClear: () {
-        _searchController.clear();
-        _onSearchChanged('');
-      },
       onChanged: _onSearchChanged,
+      style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
+      decoration: InputDecoration(
+        hintText: 'Search products...',
+        hintStyle: AppStyle.caption,
+        prefixIcon: const Icon(Icons.search, color: AppStyle.textSecondary),
+        suffixIcon: searchQuery.isNotEmpty
+            ? IconButton(
+                onPressed: () {
+                  _searchController.clear();
+                  _onSearchChanged('');
+                },
+                icon: const Icon(Icons.clear, color: AppStyle.textSecondary),
+              )
+            : null,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppStyle.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppStyle.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppStyle.secondary),
+        ),
+      ),
     );
   }
 
@@ -92,7 +116,7 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
 
           if (index == 0) {
             id = null;
-            name = 'Semua';
+            name = 'All';
           } else {
             id = categories[index - 1]['id'].toString();
             name = categories[index - 1]['name'].toString();
@@ -141,10 +165,10 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Produk', style: AppStyle.heading),
+            Text('Products', style: AppStyle.heading),
             const SizedBox(height: 8),
             Text(
-              'Temukan bahan baku untuk kebutuhan bisnismu.',
+              'Find the raw materials your business needs.',
               style: AppStyle.caption,
             ),
             const SizedBox(height: 20),

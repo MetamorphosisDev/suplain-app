@@ -187,7 +187,6 @@ class _DashboardShellState extends State<DashboardShell> {
         child: NavigationMenu(
           index: selectedIndex,
           onTap: _onTabTapped,
-          userRole: currentUserRole,
         ),
       ),
     );

@@ -152,7 +152,7 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
 
   void _changeQuantity(double delta) {
     if (!_canOrder) {
-      _showToast('Produk ini tidak tersedia.');
+      _showToast('This product is unavailable.');
       return;
     }
 
@@ -164,9 +164,9 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
     }
 
     if (delta > 0) {
-      _showToast('Hanya ${NumberFormat.formatStock(_stock)} tersedia.');
+      _showToast('Only ${NumberFormat.formatStock(_stock)} available.');
     } else if (delta < 0) {
-      _showToast('Minimum pesanan: ${NumberFormat.formatStock(_minOrder)}.');
+      _showToast('Minimum order: ${NumberFormat.formatStock(_minOrder)}.');
     }
   }
 
@@ -324,11 +324,11 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
     final minOrderLabel = minOrderValue + (unit.isNotEmpty ? ' $unit' : '');
 
     final infoRows = <(String, String)>[
-      if (category.isNotEmpty) ('Kategori', category),
-      if (unit.isNotEmpty) ('Satuan', unit),
-      ('Min. Pesanan', minOrderLabel),
-      ('Stok Tersedia', stockLabel),
-      ('Status', _canOrder ? 'Tersedia' : 'Tidak Tersedia'),
+      ('Category', category),
+      if (unit.isNotEmpty) ('Unit', unit),
+      ('Minimum order', minOrderLabel),
+      ('Available stock', stockLabel),
+      ('Status', _canOrder ? 'Available' : 'Unavailable'),
     ];
 
     return Scaffold(

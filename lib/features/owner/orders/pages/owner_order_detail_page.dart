@@ -15,6 +15,7 @@ import '../../../../../../api/services/product_service.dart';
 import '../../../../../../api/services/payment_service.dart';
 import '../../../../../../api/services/role_service.dart';
 import '../../../../../../api/client/api_client.dart';
+import '../components/product_selection_sheet.dart';
 
 class OwnerOrderDetailPage extends StatefulWidget {
   final String orderId;
@@ -329,22 +330,63 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   }
 
   Future<void> _showAddItemSheet() async {
-    if (!_isPending) return;
+    if (!_isPending || !_isOwner) return;
     final supplierId = order?['supplier_id']?.toString();
     if (supplierId == null || supplierId.isEmpty) return;
 
-    // TODO: Use ProductSelectionSheet when available in shared
-    // For now, show a placeholder
-    CustomToast.show(
-      context,
-      message: 'Fitur tambah item belum tersedia',
-      icon: Icons.info_outline,
-      color: AppStyle.accent,
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ProductSelectionSheet(supplierId: supplierId),
     );
+
+    if (result == null) return;
+    final code = result['product_code']?.toString() ?? '';
+    final qty = parseNum(result['quantity']);
+    if (code.isEmpty || qty <= 0) return;
+    await _addOrderItem(code, qty);
+  }
+
+  Future<void> _addOrderItem(String productCode, double quantity) async {
+    setState(() => isProcessing = true);
+
+    try {
+      final response = await OrderService.createOrderItems(widget.orderId, {
+        'items': [
+          {'product_code': productCode, 'quantity': quantity},
+        ],
+      });
+
+      if (!mounted) return;
+
+      if (response is Map && response['success'] == true) {
+        CustomToast.show(
+          context,
+          message: 'Item berhasil ditambahkan',
+          icon: Icons.check_circle,
+          color: Colors.green,
+        );
+        await _loadOrderDetail();
+      } else {
+        throw Exception(response['message'] ?? 'Gagal menambahkan item');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      CustomToast.show(
+        context,
+        message: e.toString().replaceFirst('Exception: ', ''),
+        icon: Icons.error,
+        color: Colors.red,
+      );
+    } finally {
+      if (mounted) setState(() => isProcessing = false);
+    }
   }
 
   Future<void> _showUpdateItemQuantityDialog(dynamic item) async {
-    if (!_isPending) return;
+    if (!_isPending || !_isOwner) return;
 
     final itemId = item['id']?.toString();
     if (itemId == null) return;
@@ -434,7 +476,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   }
 
   Future<void> _deleteOrderItem(dynamic item) async {
-    if (!_isPending) return;
+    if (!_isPending || !_isOwner) return;
 
     final itemId = item['id']?.toString();
     if (itemId == null) return;

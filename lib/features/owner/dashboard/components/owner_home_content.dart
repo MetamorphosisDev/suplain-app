@@ -20,10 +20,10 @@ class OwnerHomeContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Selamat Datang!', style: AppStyle.heading),
+          Text('Welcome!', style: AppStyle.heading),
           const SizedBox(height: 8),
           Text(
-            'Temukan bahan baku dan kelola kebutuhan bisnismu dengan lebih mudah.',
+            'Find raw materials and manage your business needs more easily.',
             style: AppStyle.caption,
           ),
           const SizedBox(height: 28),
@@ -35,10 +35,10 @@ class OwnerHomeContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Baru', style: AppStyle.title),
+              Text('New', style: AppStyle.title),
               TextButton(
                 onPressed: onViewAll ?? () => context.go(AppRoutes.products),
-                child: const Text('Lihat Semua'),
+                child: const Text('View all'),
               ),
             ],
           ),
@@ -53,7 +53,7 @@ class OwnerHomeContent extends StatelessWidget {
 
           const SizedBox(height: 28),
 
-          Text('Bisnis', style: AppStyle.title),
+          Text('Business', style: AppStyle.title),
           const SizedBox(height: 16),
           const BusinessProfileSection(),
 

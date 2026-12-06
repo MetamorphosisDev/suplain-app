@@ -25,16 +25,6 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
   bool isLoading = true;
   String? errorMessage;
   String? currentUserRole;
-  String? selectedStatusFilter;
-
-  static const List<String> _statusFilters = [
-    'all',
-    'pending',
-    'confirmed',
-    'rejected',
-    'completed',
-    'cancelled',
-  ];
 
   @override
   void initState() {
@@ -114,13 +104,6 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
   }
 
   String _formatDate(dynamic dateValue) => formatDateIndonesian(dateValue);
-
-  List<dynamic> _filteredOrders() {
-    if (selectedStatusFilter == null || selectedStatusFilter == 'all') {
-      return orders;
-    }
-    return orders.where((o) => o['status']?.toString() == selectedStatusFilter).toList();
-  }
 
   String _resolveBusinessName(String? userId) {
     if (userId == null || userId.isEmpty) return 'Supplier';
@@ -257,71 +240,6 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     return null;
   }
 
-  Widget _buildFilterChips() {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _statusFilters.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final status = _statusFilters[index];
-          final isSelected = selectedStatusFilter == status;
-          String label;
-          switch (status) {
-            case 'all':
-              label = 'Semua';
-              break;
-            case 'pending':
-              label = 'Menunggu';
-              break;
-            case 'confirmed':
-              label = 'Dikonfirmasi';
-              break;
-            case 'rejected':
-              label = 'Ditolak';
-              break;
-            case 'completed':
-              label = 'Selesai';
-              break;
-            case 'cancelled':
-              label = 'Dibatalkan';
-              break;
-            default:
-              label = status;
-          }
-
-          return GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedStatusFilter = isSelected ? null : status;
-              });
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isSelected ? AppStyle.primary : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isSelected ? AppStyle.primary : AppStyle.border,
-                ),
-              ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: isSelected ? Colors.white : Colors.black87,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
@@ -372,8 +290,6 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
   }
 
   Widget _buildBody() {
-    final filteredOrders = _filteredOrders();
-
     if (isLoading) {
       return ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -389,29 +305,22 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
       );
     }
 
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      child: Column(
-        children: [
-          _buildFilterChips(),
-          const SizedBox(height: 12),
-          if (filteredOrders.isEmpty)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: MediaQuery.of(context).size.height - 280,
-              ),
-              child: _buildEmptyState(),
-            )
-          else
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              itemCount: filteredOrders.length,
-              itemBuilder: (context, index) => _buildOrderCard(filteredOrders[index]),
-            ),
-        ],
-      ),
+    if (orders.isEmpty) {
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.of(context).size.height - 200,
+          ),
+          child: _buildEmptyState(),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: orders.length,
+      itemBuilder: (context, index) => _buildOrderCard(orders[index]),
     );
   }
 }

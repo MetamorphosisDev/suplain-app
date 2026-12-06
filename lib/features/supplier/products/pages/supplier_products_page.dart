@@ -4,7 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../../core/theme/app_style.dart';
 import '../../../../../core/widgets/loading/skeleton_loading.dart';
-import '../../../../../core/widgets/navigation/app_bar.dart';
 import '../../../../../core/widgets/status/state_views.dart';
 import '../../../../../api/services/product_service.dart';
 import '../../../../../api/services/category_service.dart';
