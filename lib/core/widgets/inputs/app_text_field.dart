@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../theme/app_style.dart';
 
-/// Unified text field component replacing CustomTextField.
-/// Consistent styling, validation, and behavior across the app.
 class AppTextField extends StatefulWidget {
   final String? label;
   final String? hintText;
@@ -86,39 +84,71 @@ class AppTextField extends StatefulWidget {
 }
 
 class _AppTextFieldState extends State<AppTextField> {
-  late final FocusNode _focusNode;
+  late FocusNode _focusNode;
+
   bool _isFocused = false;
   bool _obscureText = false;
 
   @override
   void initState() {
     super.initState();
+
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusChange);
+
     _obscureText = widget.obscureText;
   }
 
   @override
+  void didUpdateWidget(covariant AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.focusNode != widget.focusNode) {
+      _focusNode.removeListener(_onFocusChange);
+
+      if (oldWidget.focusNode == null) {
+        _focusNode.dispose();
+      }
+
+      _focusNode = widget.focusNode ?? FocusNode();
+      _focusNode.addListener(_onFocusChange);
+      _isFocused = _focusNode.hasFocus;
+    }
+
+    if (oldWidget.obscureText != widget.obscureText) {
+      _obscureText = widget.obscureText;
+    }
+  }
+
+  @override
   void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
+
     super.dispose();
   }
 
   void _onFocusChange() {
-    if (mounted) {
-      setState(() => _isFocused = _focusNode.hasFocus);
-    }
+    if (!mounted) return;
+
+    setState(() {
+      _isFocused = _focusNode.hasFocus;
+    });
   }
 
   void _toggleObscureText() {
-    setState(() => _obscureText = !_obscureText);
+    setState(() {
+      _obscureText = !_obscureText;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final isError = widget.errorText != null && widget.errorText!.isNotEmpty;
+
     final isDisabled = !widget.enabled;
 
     final effectiveBorderRadius =
@@ -127,7 +157,7 @@ class _AppTextFieldState extends State<AppTextField> {
     final effectiveBorderColor = isError
         ? (widget.errorBorderColor ?? AppStyle.error)
         : (_isFocused
-              ? (widget.focusedBorderColor ?? AppStyle.borderFocus)
+              ? (widget.focusedBorderColor ?? AppStyle.primary)
               : (widget.borderColor ?? AppStyle.border));
 
     final effectiveFillColor = isDisabled
@@ -143,33 +173,48 @@ class _AppTextFieldState extends State<AppTextField> {
 
     final border = OutlineInputBorder(
       borderRadius: effectiveBorderRadius,
-      borderSide: BorderSide(color: effectiveBorderColor, width: 1),
+      borderSide: BorderSide(
+        color: effectiveBorderColor,
+        width: _isFocused ? 1.5 : 1,
+      ),
     );
 
     final inputDecoration = InputDecoration(
-      labelText: widget.label,
+      // Label hanya ditampilkan di luar TextFormField.
+      labelText: null,
+      floatingLabelBehavior: FloatingLabelBehavior.never,
+
       hintText: widget.hintText,
+      hintStyle: AppStyle.bodySm.copyWith(color: AppStyle.textTertiary),
+
       prefixIcon: widget.prefixIcon,
+      prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+
       suffixIcon: _buildSuffixIcon(),
+      suffixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+
       prefix: widget.prefix,
       suffix: widget.suffix,
+
       filled: true,
       fillColor: effectiveFillColor,
+
+      isDense: true,
       contentPadding: contentPadding,
+
       border: border,
       enabledBorder: border.copyWith(
         borderSide: BorderSide(
           color: isError
               ? (widget.errorBorderColor ?? AppStyle.error)
               : (widget.borderColor ?? AppStyle.border),
+          width: 1,
         ),
       ),
       focusedBorder: border.copyWith(
         borderSide: BorderSide(
-          color: _isFocused
-              ? (widget.focusedBorderColor ?? AppStyle.borderFocus)
-              : (widget.borderColor ?? AppStyle.border),
-          width: _isFocused ? 2 : 1,
+          color: widget.focusedBorderColor ?? AppStyle.primary,
+          width: 1.5,
         ),
       ),
       errorBorder: border.copyWith(
@@ -181,24 +226,21 @@ class _AppTextFieldState extends State<AppTextField> {
       focusedErrorBorder: border.copyWith(
         borderSide: BorderSide(
           color: widget.errorBorderColor ?? AppStyle.error,
-          width: 2,
+          width: 1.5,
         ),
       ),
       disabledBorder: border.copyWith(
-        borderSide: BorderSide(color: AppStyle.border.withAlpha(100)),
+        borderSide: BorderSide(color: AppStyle.border.withAlpha(100), width: 1),
       ),
+
       errorText: widget.errorText,
       helperText: widget.helperText,
       counterText: widget.showCounter ? widget.counterText : '',
+
       counterStyle: AppStyle.captionSm.copyWith(color: AppStyle.textTertiary),
-      labelStyle: AppStyle.bodySm.copyWith(
-        color: _isFocused ? AppStyle.borderFocus : AppStyle.textTertiary,
-      ),
-      hintStyle: AppStyle.bodySm.copyWith(color: AppStyle.textTertiary),
       errorStyle: AppStyle.captionSm.copyWith(color: AppStyle.error),
       helperStyle: AppStyle.captionSm.copyWith(color: AppStyle.textTertiary),
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
-      isDense: true,
+
       alignLabelWithHint: widget.maxLines != null && widget.maxLines! > 1,
     );
 
@@ -208,19 +250,18 @@ class _AppTextFieldState extends State<AppTextField> {
       children: [
         if (widget.label != null && widget.label!.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.only(
-              left: AppStyle.space2,
-              bottom: AppStyle.space1,
-            ),
+            padding: const EdgeInsets.only(left: 2, bottom: 8),
             child: Text(
               widget.label!,
-              style: AppStyle.captionMd.copyWith(
-                color: isError ? AppStyle.error : AppStyle.textSecondary,
-                fontWeight: FontWeight.w500,
+              style: AppStyle.bodySm.copyWith(
+                color: isError ? AppStyle.error : AppStyle.textPrimary,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.1,
               ),
             ),
           ),
         ],
+
         TextFormField(
           controller: widget.controller,
           focusNode: _focusNode,
@@ -240,6 +281,7 @@ class _AppTextFieldState extends State<AppTextField> {
           onTap: widget.onTap,
           inputFormatters: widget.inputFormatters,
           textCapitalization: widget.textCapitalization,
+          autovalidateMode: widget.autovalidateMode,
           style: AppStyle.bodyMd.copyWith(
             color: isDisabled ? AppStyle.textTertiary : AppStyle.textPrimary,
           ),
@@ -252,22 +294,23 @@ class _AppTextFieldState extends State<AppTextField> {
   Widget? _buildSuffixIcon() {
     if (widget.obscureText) {
       return IconButton(
+        onPressed: _toggleObscureText,
+        splashRadius: AppStyle.iconLg,
         icon: Icon(
           _obscureText
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
           size: AppStyle.iconMd,
-          color: _isFocused ? AppStyle.borderFocus : AppStyle.textTertiary,
+          color: _isFocused ? AppStyle.primary : AppStyle.textTertiary,
         ),
-        onPressed: _toggleObscureText,
-        splashRadius: AppStyle.iconLg,
       );
     }
+
     return widget.suffixIcon;
   }
 }
 
-/// Specialized text field for search input
+/// Specialized text field for search input.
 class AppSearchField extends StatelessWidget {
   final TextEditingController? controller;
   final String? hintText;

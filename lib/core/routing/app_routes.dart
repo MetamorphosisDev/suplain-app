@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../widgets/status/no_connection_page.dart';
 import 'dashboard_shell.dart';
+import '../../features/auth/supplier_data/supplier_business_information_page.dart';
+import '../../features/auth/supplier_data/supplier_business_profile_page.dart';
 import '../../features/auth/pages/welcome_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/auth/pages/register_page.dart';
@@ -32,6 +34,9 @@ class AppRoutes {
   static const String notifications = '/notifications';
   static const String profile = '/profile';
   static const String noConnection = '/no-connection';
+  static const String supplierBusinessProfile = '/supplier/business-profile';
+  static const String supplierBusinessInformation =
+      '/supplier/business-information';
 }
 
 GoRouter buildAppRouter({required String initialLocation}) {
@@ -52,6 +57,18 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.register,
         name: 'register',
         builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.supplierBusinessProfile,
+        name: 'supplierBusinessProfile',
+        builder: (context, state) => const SupplierBusinessProfilePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.supplierBusinessInformation,
+        name: 'supplierBusinessInformation',
+        builder: (context, state) => SupplierBusinessInformationPage(
+          establishedYear: state.extra as int,
+        ),
       ),
       GoRoute(
         path: AppRoutes.home,

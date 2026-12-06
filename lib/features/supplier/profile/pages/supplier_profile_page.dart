@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:toggle_switch/toggle_switch.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/inputs/app_text_field.dart';
@@ -23,7 +24,6 @@ import 'package:suplain_application/api/client/api_client.dart';
 import '../../../../shared/profile/components/profile_header.dart';
 import '../../../../shared/profile/components/profile_section.dart';
 import '../../../../shared/profile/components/profile_info_tile.dart';
-import '../../../../shared/profile/components/profile_action_button.dart';
 import '../../../../shared/profile/components/profile_loading.dart';
 import '../../../../shared/profile/components/profile_error.dart';
 import '../../../../shared/profile/components/profile_edit_form.dart';
@@ -46,6 +46,8 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
   bool isEditingBusiness = false;
   bool isSavingBusiness = false;
+
+  int selectedProfileTab = 0;
 
   String? errorMessage;
   String? businessName;
@@ -450,8 +452,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       'business_address': _businessAddressController.text.trim(),
     };
 
-    // Kirim hanya field yang tidak kosong agar nilai lama di database
-    // tidak terhapus oleh string kosong.
     final description = _businessDescriptionController.text.trim();
     if (description.isNotEmpty) {
       data['business_description'] = description;
@@ -482,8 +482,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       data['bank_account_holder'] = bankAccountName;
     }
 
-    // Kirim logo hanya jika pengguna memilih logo baru.
-    // Nama field harus sama dengan field Multer di backend.
     if (_businessLogoFile != null) {
       data['business_logo'] = await MultipartFile.fromFile(
         _businessLogoFile!.path,
@@ -599,6 +597,36 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
   }
 
   // ============================================================
+  // PROFILE TOGGLE
+  // ============================================================
+
+  Widget _buildProfileToggle() {
+    return ToggleSwitch(
+      minWidth: double.infinity,
+      minHeight: 46,
+      initialLabelIndex: selectedProfileTab,
+      totalSwitches: 2,
+      labels: const ['Profil Pribadi', 'Profil Bisnis'],
+      cornerRadius: 12,
+      activeBgColors: [
+        [AppStyle.primary],
+        [AppStyle.primary],
+      ],
+      activeFgColor: Colors.white,
+      inactiveBgColor: AppStyle.mint,
+      inactiveFgColor: AppStyle.textSecondary,
+      fontSize: 13,
+      onToggle: (index) {
+        if (index == null || !mounted) return;
+
+        setState(() {
+          selectedProfileTab = index;
+        });
+      },
+    );
+  }
+
+  // ============================================================
   // PROFILE VIEW
   // ============================================================
 
@@ -618,226 +646,354 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
           const SizedBox(height: 24),
 
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => setState(() => isEditing = true),
-              icon: const Icon(Icons.edit_outlined, size: 20),
-              label: Text(
-                'Edit Profil',
-                style: AppStyle.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppStyle.primary,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppStyle.primary,
-                side: BorderSide(color: AppStyle.primary, width: 1.5),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
+          _buildProfileToggle(),
 
           const SizedBox(height: 24),
 
-          ProfileSection(
-            title: 'Informasi Pribadi',
-            children: [
-              ProfileInfoTile(
-                icon: Icons.person_outline,
-                label: 'Nama Lengkap',
-                value: profile?['name'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.email_outlined,
-                label: 'Email',
-                value: profile?['email'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.phone_outlined,
-                label: 'Nomor Telepon',
-                value: profile?['phone'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.cake_outlined,
-                label: 'Tanggal Lahir',
-                value: profile?['birth_date'] != null
-                    ? _formatDate(profile!['birth_date'].toString())
-                    : null,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          ProfileSection(
-            title: 'Informasi Alamat',
-            children: [
-              ProfileInfoTile(
-                icon: Icons.home_outlined,
-                label: 'Address',
-                value: profile?['address'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.location_city_outlined,
-                label: 'Kelurahan/Kecamatan',
-                value: profile?['village'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.map_outlined,
-                label: 'District',
-                value: profile?['district'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.location_on_outlined,
-                label: 'City',
-                value: profile?['city'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.landscape_outlined,
-                label: 'Province',
-                value: profile?['province'],
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.markunread_mailbox_outlined,
-                label: 'Kode Pos',
-                value: profile?['postal_code'],
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          ProfileSection(
-            title: 'Profil Bisnis',
-            children: [
-              if (isLoadingBusiness)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (businessProfile != null) ...[
-                ProfileInfoTile(
-                  icon: Icons.storefront_outlined,
-                  label: 'Nama Bisnis',
-                  value: businessProfile?['business_name'],
-                ),
-                const ProfileSectionDivider(),
-                ProfileInfoTile(
-                  icon: Icons.description_outlined,
-                  label: 'Deskripsi',
-                  value: businessProfile?['business_description'],
-                ),
-                const ProfileSectionDivider(),
-                ProfileInfoTile(
-                  icon: Icons.phone_outlined,
-                  label: 'Telepon Bisnis',
-                  value: businessProfile?['business_phone'],
-                ),
-                const ProfileSectionDivider(),
-                ProfileInfoTile(
-                  icon: Icons.email_outlined,
-                  label: 'Email Bisnis',
-                  value: businessProfile?['business_email'],
-                ),
-                const ProfileSectionDivider(),
-                ProfileInfoTile(
-                  icon: Icons.location_on_outlined,
-                  label: 'Alamat Bisnis',
-                  value: businessProfile?['business_address'],
-                ),
-                const ProfileSectionDivider(),
-                ProfileInfoTile(
-                  icon: Icons.account_balance_outlined,
-                  label: 'Bank',
-                  value: businessProfile?['bank_name'],
-                  emptyText: '-',
-                ),
-                const ProfileSectionDivider(),
-                ProfileInfoTile(
-                  icon: Icons.credit_card_outlined,
-                  label: 'Nomor Rekening',
-                  value: businessProfile?['bank_account_number'],
-                  emptyText: '-',
-                ),
-                const ProfileSectionDivider(),
-                ProfileInfoTile(
-                  icon: Icons.person_outlined,
-                  label: 'Nama Pemilik Rekening',
-                  value: businessProfile?['bank_account_holder'],
-                  emptyText: '-',
-                ),
-              ] else
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      'Profil bisnis belum dapat dimuat',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: isLoadingBusiness
-                  ? null
-                  : () {
-                      if (businessProfile == null) {
-                        CustomToast.show(
-                          context,
-                          message: 'Profil bisnis belum tersedia. Periksa kembali proses onboarding.',
-                          icon: Icons.warning,
-                          color: Colors.orange,
-                        );
-                        return;
-                      }
-
-                      _initializeBusinessControllers(businessProfile!);
-
-                      setState(() => isEditingBusiness = true);
-                    },
-              icon: const Icon(Icons.edit_outlined, size: 20),
-              label: Text(
-                'Edit Profil Bisnis',
-                style: AppStyle.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppStyle.primary,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppStyle.primary,
-                side: BorderSide(color: AppStyle.primary, width: 1.5),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          ProfileDeleteButton(onPressed: _deleteProfile, isLoading: isDeleting),
+          if (selectedProfileTab == 0)
+            _buildPersonalProfile()
+          else
+            _buildBusinessProfile(),
 
           const SizedBox(height: 24),
         ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // PERSONAL PROFILE TAB
+  // ============================================================
+
+  Widget _buildPersonalProfile() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ProfileSection(
+          title: 'Informasi Pribadi',
+          children: [
+            ProfileInfoTile(
+              icon: Icons.person_outline,
+              label: 'Nama Lengkap',
+              value: profile?['name'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.email_outlined,
+              label: 'Email',
+              value: profile?['email'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.phone_outlined,
+              label: 'Nomor Telepon',
+              value: profile?['phone'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.cake_outlined,
+              label: 'Tanggal Lahir',
+              value: profile?['birth_date'] != null
+                  ? _formatDate(profile!['birth_date'].toString())
+                  : null,
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 20),
+
+        ProfileSection(
+          title: 'Informasi Alamat',
+          children: [
+            ProfileInfoTile(
+              icon: Icons.home_outlined,
+              label: 'Alamat',
+              value: profile?['address'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.location_city_outlined,
+              label: 'Kelurahan/Kecamatan',
+              value: profile?['village'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.map_outlined,
+              label: 'District',
+              value: profile?['district'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.location_on_outlined,
+              label: 'Kota',
+              value: profile?['city'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.landscape_outlined,
+              label: 'Provinsi',
+              value: profile?['province'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.markunread_mailbox_outlined,
+              label: 'Kode Pos',
+              value: profile?['postal_code'],
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 20),
+
+        _buildEditButton(
+          label: 'Edit Profil Pribadi',
+          onPressed: () {
+            setState(() => isEditing = true);
+          },
+        ),
+
+        const SizedBox(height: 28),
+
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: isDeleting ? null : _deleteProfile,
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Hapus Akun'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.red,
+              side: const BorderSide(color: Colors.red),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ============================================================
+  // BUSINESS PROFILE TAB
+  // ============================================================
+
+  Widget _buildBusinessProfile() {
+    if (isLoadingBusiness) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (businessProfile == null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: AppStyle.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppStyle.border),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              Icons.storefront_outlined,
+              size: 48,
+              color: AppStyle.textSecondary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Profil bisnis belum tersedia',
+              style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Silakan periksa kembali proses onboarding bisnis Anda.',
+              textAlign: TextAlign.center,
+              style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: _loadBusinessProfile,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Muat Ulang'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildBusinessLogoPreview(),
+
+        const SizedBox(height: 20),
+
+        ProfileSection(
+          title: 'Informasi Bisnis',
+          children: [
+            ProfileInfoTile(
+              icon: Icons.storefront_outlined,
+              label: 'Nama Bisnis',
+              value: businessProfile?['business_name'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.description_outlined,
+              label: 'Deskripsi',
+              value: businessProfile?['business_description'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.phone_outlined,
+              label: 'Telepon Bisnis',
+              value: businessProfile?['business_phone'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.email_outlined,
+              label: 'Email Bisnis',
+              value: businessProfile?['business_email'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.location_on_outlined,
+              label: 'Alamat Bisnis',
+              value: businessProfile?['business_address'],
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 20),
+
+        ProfileSection(
+          title: 'Informasi Rekening Bank',
+          children: [
+            ProfileInfoTile(
+              icon: Icons.account_balance_outlined,
+              label: 'Nama Bank',
+              value: businessProfile?['bank_name'],
+              emptyText: '-',
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.credit_card_outlined,
+              label: 'Nomor Rekening',
+              value: businessProfile?['bank_account_number'],
+              emptyText: '-',
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.person_outline,
+              label: 'Nama Pemilik Rekening',
+              value: businessProfile?['bank_account_holder'],
+              emptyText: '-',
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 20),
+
+        _buildEditButton(
+          label: 'Edit Profil Bisnis',
+          onPressed: () {
+            _initializeBusinessControllers(businessProfile!);
+
+            setState(() {
+              isEditingBusiness = true;
+            });
+          },
+        ),
+      ],
+    );
+  }
+
+  // ============================================================
+  // BUSINESS LOGO PREVIEW
+  // ============================================================
+
+  Widget _buildBusinessLogoPreview() {
+    final logoUrl = businessProfile?['business_logo_url'];
+
+    return Center(
+      child: Column(
+        children: [
+          Container(
+            width: 104,
+            height: 104,
+            decoration: BoxDecoration(
+              color: AppStyle.mint.withAlpha(30),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppStyle.border),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(19),
+              child: isPresent(logoUrl)
+                  ? Image.network(
+                      logoUrl.toString(),
+                      width: 104,
+                      height: 104,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Icon(
+                        Icons.storefront_outlined,
+                        size: 42,
+                        color: AppStyle.textSecondary,
+                      ),
+                    )
+                  : Icon(
+                      Icons.storefront_outlined,
+                      size: 42,
+                      color: AppStyle.textSecondary,
+                    ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            businessProfile?['business_name']?.toString() ?? 'Logo Bisnis',
+            style: AppStyle.body.copyWith(fontWeight: FontWeight.w600),
+          ),
+          Text(
+            'Logo usaha',
+            style: AppStyle.body.copyWith(
+              color: AppStyle.textSecondary,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // EDIT BUTTON
+  // ============================================================
+
+  Widget _buildEditButton({
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: const Icon(Icons.edit_outlined, size: 20),
+        label: Text(
+          label,
+          style: AppStyle.body.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppStyle.primary,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppStyle.primary,
+          side: BorderSide(color: AppStyle.primary, width: 1.5),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
       ),
     );
   }

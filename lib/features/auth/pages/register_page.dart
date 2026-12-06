@@ -81,16 +81,23 @@ class _RegisterPageState extends State<RegisterPage> {
         'role': selectedRole,
       });
 
+      // Login otomatis agar token tersimpan.
+      await AuthService.login({'email': email, 'password': password});
+
       if (!mounted) return;
 
       CustomToast.show(
         context,
-        message: 'Registration successful. Please log in.',
+        message: 'Registration successful.',
         icon: Icons.check_circle,
         color: Colors.green,
       );
 
-      context.go(AppRoutes.login);
+      if (selectedRole == 'supplier') {
+        context.go(AppRoutes.supplierBusinessProfile);
+      } else {
+        context.go(AppRoutes.home);
+      }
     } catch (e) {
       if (!mounted) return;
 
@@ -178,7 +185,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   [AppStyle.primary],
                 ],
                 activeFgColor: Colors.white,
-                inactiveBgColor: AppStyle.accent,
+                inactiveBgColor: AppStyle.border,
                 inactiveFgColor: AppStyle.textPrimary,
                 onToggle: (index) {
                   if (index != null) {
