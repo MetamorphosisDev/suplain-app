@@ -30,7 +30,7 @@ class ProfileHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppStyle.surface,
         border: Border(bottom: BorderSide(color: AppStyle.border, width: 1)),
       ),
       child: Column(

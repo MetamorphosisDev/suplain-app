@@ -169,11 +169,11 @@ class _ProfileEditFormState extends State<ProfileEditForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Personal Information'),
+        _buildSectionHeader('Informasi Pribadi'),
 
         ProfileInfoTileEditable(
           icon: Icons.person_outline,
-          label: 'Full Name',
+          label: 'Nama Lengkap',
           controller: _nameController,
         ),
         ProfileInfoTileEditable(
@@ -184,47 +184,47 @@ class _ProfileEditFormState extends State<ProfileEditForm> {
         ),
         ProfileInfoTileEditable(
           icon: Icons.phone_outlined,
-          label: 'Phone Number',
+          label: 'No. Telepon',
           controller: _phoneController,
           keyboardType: TextInputType.phone,
         ),
         ProfileDateTileEditable(
           icon: Icons.cake_outlined,
-          label: 'Birth Date',
+          label: 'Tgl. Lahir',
           controller: _birthDateController,
           onTap: _pickBirthDate,
         ),
 
-        _buildSectionHeader('Address Information'),
+        _buildSectionHeader('Informasi Alamat'),
 
         ProfileInfoTileEditable(
           icon: Icons.home_outlined,
-          label: 'Address',
+          label: 'Alamat',
           controller: _addressController,
         ),
         ProfileInfoTileEditable(
           icon: Icons.location_city_outlined,
-          label: 'Village/Kelurahan',
+          label: 'Kelurahan',
           controller: _villageController,
         ),
         ProfileInfoTileEditable(
           icon: Icons.map_outlined,
-          label: 'District/Kecamatan',
+          label: 'Kecamatan',
           controller: _districtController,
         ),
         ProfileInfoTileEditable(
           icon: Icons.location_on_outlined,
-          label: 'City',
+          label: 'Kota',
           controller: _cityController,
         ),
         ProfileInfoTileEditable(
           icon: Icons.landscape_outlined,
-          label: 'Province',
+          label: 'Provinsi',
           controller: _provinceController,
         ),
         ProfileInfoTileEditable(
           icon: Icons.markunread_mailbox_outlined,
-          label: 'Postal Code',
+          label: 'Kode Pos',
           controller: _postalCodeController,
           keyboardType: TextInputType.number,
         ),
@@ -235,7 +235,7 @@ class _ProfileEditFormState extends State<ProfileEditForm> {
           children: [
             Expanded(
               child: ProfileActionButton(
-                label: 'Cancel',
+                label: 'Batal',
                 onPressed: widget.isLoading ? null : widget.onCancel,
                 isPrimary: false,
               ),
@@ -243,7 +243,7 @@ class _ProfileEditFormState extends State<ProfileEditForm> {
             const SizedBox(width: 12),
             Expanded(
               child: ProfileActionButton(
-                label: 'Save Changes',
+                label: 'Simpan',
                 onPressed: widget.isLoading ? null : _submit,
                 isLoading: widget.isLoading,
               ),

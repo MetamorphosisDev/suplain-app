@@ -24,7 +24,7 @@ class ProfileSection extends StatelessWidget {
           child: Text(title, style: AppStyle.title),
         ),
         Container(
-          color: Colors.white,
+          color: AppStyle.surface,
           child: Column(children: children),
         ),
       ],

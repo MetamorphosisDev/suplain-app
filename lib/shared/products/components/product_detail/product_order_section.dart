@@ -35,7 +35,7 @@ class ProductOrderSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quantity', style: AppStyle.title),
+        Text('Jumlah', style: AppStyle.title),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
@@ -65,7 +65,7 @@ class ProductOrderSection extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    '${_formatQty(quantity)}${_unitSuffix(unit)} selected',
+                    '${_formatQty(quantity)}${_unitSuffix(unit)} dipilih',
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -109,14 +109,14 @@ class ProductOrderSection extends StatelessWidget {
                 _outOfStockNotice()
               else ...[
                 Text(
-                  'Minimum order: ${_formatQty(minOrder)}${_unitSuffix(unit)}',
+                  'Min. order: ${_formatQty(minOrder)}${_unitSuffix(unit)}',
                   style: AppStyle.caption.copyWith(
                     color: AppStyle.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Available: ${_formatQty(stock)}${_unitSuffix(unit)}',
+                  'Tersedia: ${_formatQty(stock)}${_unitSuffix(unit)}',
                   style: AppStyle.caption.copyWith(
                     color: AppStyle.textSecondary,
                   ),
@@ -134,20 +134,19 @@ class ProductOrderSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppStyle.error.withAlpha(20),
+        color: AppStyle.statusOutOfStockBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppStyle.error.withAlpha(35)),
+        border: Border.all(color: AppStyle.statusOutOfStock.withAlpha(35)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 16, color: AppStyle.error),
+          Icon(Icons.info_outline, size: 16, color: AppStyle.statusOutOfStock),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Out of stock — you can browse this product but '
-              'cannot order it right now.',
+              'Stok habis — produk ini tidak dapat dipesan saat ini.',
               style: AppStyle.caption.copyWith(
-                color: AppStyle.error,
+                color: AppStyle.statusOutOfStock,
                 fontWeight: FontWeight.w600,
               ),
             ),

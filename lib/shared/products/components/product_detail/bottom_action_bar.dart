@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 
 class BottomActionBar extends StatelessWidget {
   final String subtotalLabel;
@@ -27,7 +28,7 @@ class BottomActionBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppStyle.white,
+        color: AppStyle.surface,
         border: Border(top: BorderSide(color: AppStyle.border)),
       ),
       child: Row(
@@ -57,36 +58,13 @@ class BottomActionBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          SizedBox(
-            width: 140,
-            height: 48,
-            child: ElevatedButton(
+          AppButtonBuilder(
+            button: AppButton(
+              label: isInStock ? 'Pesan Sekarang' : 'Stok Habis',
               onPressed: canOrder ? onOrder : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppStyle.primary,
-                disabledBackgroundColor: AppStyle.primary.withAlpha(100),
-                foregroundColor: AppStyle.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
-              ),
-              child: isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
-                  : Text(
-                      isInStock ? 'Pesan Sekarang' : 'Stok Habis',
-                      style: AppStyle.body.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppStyle.background,
-                      ),
-                    ),
+              variant: AppButtonVariant.primary,
+              size: AppButtonSize.md,
+              width: 140,
             ),
           ),
         ],

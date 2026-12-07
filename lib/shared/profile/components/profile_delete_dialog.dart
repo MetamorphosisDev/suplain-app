@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'profile_action_button.dart';
 
 class ProfileDeleteDialog extends StatelessWidget {
@@ -40,7 +41,7 @@ class ProfileDeleteDialog extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Delete Account',
+              'Hapus Akun',
               style: AppStyle.title.copyWith(color: AppStyle.error),
             ),
           ),
@@ -51,12 +52,12 @@ class ProfileDeleteDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Are you sure you want to permanently delete your account?',
+            'Yakin ingin menghapus akun Anda secara permanen?',
             style: AppStyle.body,
           ),
           const SizedBox(height: 12),
           Text(
-            'This action will delete:',
+            'Tindakan ini akan menghapus:',
             style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
@@ -73,7 +74,7 @@ class ProfileDeleteDialog extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Account to be deleted:',
+                  'Akun yang akan dihapus:',
                   style: AppStyle.caption.copyWith(fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 4),
@@ -84,7 +85,7 @@ class ProfileDeleteDialog extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'This action cannot be undone.',
+            'Tindakan ini tidak dapat dibatalkan.',
             style: AppStyle.caption.copyWith(
               color: AppStyle.error,
               fontWeight: FontWeight.w500,
@@ -94,39 +95,20 @@ class ProfileDeleteDialog extends StatelessWidget {
       ),
       actions: [
         ProfileActionButton(
-          label: 'Cancel',
+          label: 'Batal',
           onPressed: isLoading ? null : onCancel,
           isPrimary: false,
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: ElevatedButton(
-            onPressed: isLoading ? null : onConfirm,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppStyle.error,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+          child: AppButtonBuilder(
+            button: AppButton(
+              label: 'Hapus Permanen',
+              onPressed: isLoading ? null : onConfirm,
+              variant: AppButtonVariant.destructive,
+              size: AppButtonSize.md,
+              width: double.infinity,
             ),
-            child: isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(
-                    'Delete Permanently',
-                    style: AppStyle.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
           ),
         ),
       ],
@@ -136,11 +118,11 @@ class ProfileDeleteDialog extends StatelessWidget {
 
   List<Widget> _buildConsequenceList() {
     final items = [
-      'Your user account and profile',
-      'All associated business profiles (for suppliers)',
-      'Business information and products',
-      'Order history',
-      'Notifications',
+      'Akun pengguna dan profil Anda',
+      'Semua profil bisnis terkait (untuk supplier)',
+      'Informasi bisnis dan produk',
+      'Riwayat pesanan',
+      'Notifikasi',
     ];
 
     return items

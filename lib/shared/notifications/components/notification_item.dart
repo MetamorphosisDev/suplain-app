@@ -59,21 +59,21 @@ class NotificationItem extends StatelessWidget {
       'Feb',
       'Mar',
       'Apr',
-      'May',
+      'Mei',
       'Jun',
       'Jul',
-      'Aug',
+      'Agu',
       'Sep',
-      'Oct',
+      'Okt',
       'Nov',
-      'Dec',
+      'Des',
     ];
     return months[(month - 1).clamp(0, 11)];
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = notification['title'] ?? 'Notification';
+    final title = notification['title'] ?? 'Notifikasi';
     final message = notification['message'] ?? '';
     final type = notification['type'];
     final isRead = notification['is_read'] ?? false;
@@ -88,8 +88,8 @@ class NotificationItem extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: AppStyle.surface,
+          borderRadius: BorderRadius.circular(AppStyle.radiusLg),
           border: Border.all(color: isRead ? AppStyle.border : AppStyle.mint),
         ),
         child: Row(

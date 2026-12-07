@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 
 class ProfileActionButton extends StatelessWidget {
   final String label;
@@ -22,66 +22,19 @@ class ProfileActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonStyle = isPrimary
-        ? ElevatedButton.styleFrom(
-            backgroundColor: AppStyle.primary,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-          )
-        : OutlinedButton.styleFrom(
-            foregroundColor: AppStyle.primary,
-            side: BorderSide(color: AppStyle.primary, width: 1.5),
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-          );
+    final variant = isPrimary
+        ? AppButtonVariant.primary
+        : AppButtonVariant.outline;
 
-    final child = isLoading
-        ? const SizedBox(
-            height: 20,
-            width: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.white,
-            ),
-          )
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 20),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                label,
-                style: AppStyle.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isPrimary ? Colors.white : AppStyle.primary,
-                ),
-              ),
-            ],
-          );
-
-    return SizedBox(
-      width: width ?? double.infinity,
-      child: isPrimary
-          ? ElevatedButton(
-              onPressed: onPressed,
-              style: buttonStyle,
-              child: child,
-            )
-          : OutlinedButton(
-              onPressed: onPressed,
-              style: buttonStyle,
-              child: child,
-            ),
+    return AppButtonBuilder(
+      button: AppButton(
+        label: label,
+        icon: icon,
+        onPressed: isLoading ? null : onPressed,
+        variant: variant,
+        size: AppButtonSize.md,
+        width: width ?? double.infinity,
+      ),
     );
   }
 }
@@ -98,42 +51,14 @@ class ProfileDeleteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
+    return AppButtonBuilder(
+      button: AppButton(
+        label: 'Hapus Akun',
+        icon: Icons.delete_outline,
         onPressed: isLoading ? null : onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppStyle.error,
-          side: BorderSide(color: AppStyle.error, width: 1.5),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-        ),
-        child: isLoading
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppStyle.error,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.delete_outline, size: 20, color: AppStyle.error),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Delete Account',
-                    style: AppStyle.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppStyle.error,
-                    ),
-                  ),
-                ],
-              ),
+        variant: AppButtonVariant.destructiveOutline,
+        size: AppButtonSize.md,
+        width: double.infinity,
       ),
     );
   }

@@ -80,6 +80,31 @@ class AppStyle {
   static const Color shadow = Color(0x1A000000);
 
   // ===========================================================================
+  // SEMANTIC STATUS COLORS (replaces hardcoded colors in status badges)
+  // ===========================================================================
+
+  static const Color statusPending = Color(0xFFF2B544); // accent
+  static const Color statusConfirmed = Color(0xFF075E54); // primary
+  static const Color statusRejected = Color(0xFFCB4D4D); // error
+  static const Color statusCompleted = Color(0xFF075E54); // primary/success
+  static const Color statusCancelled = Color(0xFF9AA5A0); // textTertiary
+  static const Color statusPaid = Color(0xFF075E54); // primary
+  static const Color statusAvailable = Color(0xFF075E54); // primary
+  static const Color statusLowStock = Color(0xFFF2B544); // accent
+  static const Color statusOutOfStock = Color(0xFFCB4D4D); // error
+
+  // Status background colors (10% opacity)
+  static const Color statusPendingBg = Color(0x1AFFF2B5); // accent 10%
+  static const Color statusConfirmedBg = Color(0x1A075E54); // primary 10%
+  static const Color statusRejectedBg = Color(0x1ACB4D4D); // error 10%
+  static const Color statusCompletedBg = Color(0x1A075E54); // primary 10%
+  static const Color statusCancelledBg = Color(0x1A9AA5A0); // tertiary 10%
+  static const Color statusPaidBg = Color(0x1A075E54); // primary 10%
+  static const Color statusAvailableBg = Color(0x1A075E54); // primary 10%
+  static const Color statusLowStockBg = Color(0x1AFFF2B5); // accent 10%
+  static const Color statusOutOfStockBg = Color(0x1ACB4D4D); // error 10%
+
+  // ===========================================================================
   // SPACING SYSTEM (8pt base grid)
   // ===========================================================================
 
@@ -96,6 +121,12 @@ class AppStyle {
   static const double space12 = 48; // 6x
   static const double space16 = 64; // 8x
 
+  // Page/section presets
+  static const double pagePadding = space4; // 16
+  static const double sectionGap = space6; // 24
+  static const double itemGap = space3; // 12
+  static const double cardPadding = space4; // 16
+
   // ===========================================================================
   // BORDER RADIUS SYSTEM
   // ===========================================================================
@@ -108,6 +139,14 @@ class AppStyle {
   static const double radiusXl = 20;
   static const double radius2xl = 24;
   static const double radiusFull = 9999;
+
+  // Semantic radius
+  static const double radiusChip = radiusSm; // 8
+  static const double radiusButton = radiusMd; // 12
+  static const double radiusInput = radiusMd; // 12
+  static const double radiusCard = radiusLg; // 16
+  static const double radiusSheet = radiusXl; // 20
+  static const double radiusAvatar = radiusFull;
 
   // ===========================================================================
   // SHADOW SYSTEM
@@ -424,4 +463,86 @@ class AppStyle {
   static const Curve curveStandard = Curves.easeInOut;
   static const Curve curveEmphasized = Curves.easeOutCubic;
   static const Curve curveDecelerate = Curves.decelerate;
+
+  // ===========================================================================
+  // HELPER METHODS
+  // ===========================================================================
+
+  /// Get status color by status string
+  static Color getStatusColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'pending':
+        return statusPending;
+      case 'confirmed':
+        return statusConfirmed;
+      case 'rejected':
+        return statusRejected;
+      case 'completed':
+        return statusCompleted;
+      case 'cancelled':
+        return statusCancelled;
+      case 'paid':
+        return statusPaid;
+      case 'available':
+        return statusAvailable;
+      case 'low_stock':
+        return statusLowStock;
+      case 'out_of_stock':
+        return statusOutOfStock;
+      default:
+        return textSecondary;
+    }
+  }
+
+  /// Get status background color by status string
+  static Color getStatusBgColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'pending':
+        return statusPendingBg;
+      case 'confirmed':
+        return statusConfirmedBg;
+      case 'rejected':
+        return statusRejectedBg;
+      case 'completed':
+        return statusCompletedBg;
+      case 'cancelled':
+        return statusCancelledBg;
+      case 'paid':
+        return statusPaidBg;
+      case 'available':
+        return statusAvailableBg;
+      case 'low_stock':
+        return statusLowStockBg;
+      case 'out_of_stock':
+        return statusOutOfStockBg;
+      default:
+        return divider;
+    }
+  }
+
+  /// Get status label in Indonesian
+  static String getStatusLabel(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'pending':
+        return 'Menunggu';
+      case 'confirmed':
+        return 'Dikonfirmasi';
+      case 'rejected':
+        return 'Ditolak';
+      case 'completed':
+        return 'Selesai';
+      case 'cancelled':
+        return 'Dibatalkan';
+      case 'paid':
+        return 'Lunas';
+      case 'available':
+        return 'Tersedia';
+      case 'low_stock':
+        return 'Stok Menipis';
+      case 'out_of_stock':
+        return 'Stok Habis';
+      default:
+        return status ?? '-';
+    }
+  }
 }

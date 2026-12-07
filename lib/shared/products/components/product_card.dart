@@ -53,8 +53,8 @@ class ProductCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: AppStyle.surface,
+          borderRadius: BorderRadius.circular(AppStyle.radiusLg),
           border: Border.all(color: AppStyle.border),
         ),
         child: Column(
@@ -129,7 +129,7 @@ class ProductCard extends StatelessWidget {
                               '${unit.isNotEmpty ? ' $unit' : ''}',
                     style: AppStyle.caption.copyWith(
                       color: outOfStock
-                          ? AppStyle.error
+                          ? AppStyle.statusOutOfStock
                           : AppStyle.textSecondary,
                     ),
                   ),
