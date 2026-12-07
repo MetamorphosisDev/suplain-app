@@ -50,6 +50,7 @@ dependencies:
   image_picker: ^1.2.4
   jwt_decoder: ^2.0.1
   shared_preferences: ^2.5.2
+  webview_flutter: ^4.10.0
 
 dev_dependencies:
   flutter_test:

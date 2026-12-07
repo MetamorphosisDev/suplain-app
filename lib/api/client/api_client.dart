@@ -72,6 +72,8 @@ class APIClient {
     Future<Response<dynamic>> Function() request,
   ) async {
     try {
+      // DEBUG: We can't easily log the URL here without executing the request
+      // The URL will be logged by Dio's interceptor if we add one
       final response = await request();
 
       return _handleResponse(response);
