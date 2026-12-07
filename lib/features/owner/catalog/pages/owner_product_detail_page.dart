@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
@@ -329,9 +330,14 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
       ('Status', _canOrder ? 'Tersedia' : 'Tidak Tersedia'),
     ];
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/products');
+      },
+      child: Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(showBack: true),
+      appBar: Appbar(showBack: true, fallbackLocation: '/products', onBack: () => context.go('/products')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -380,6 +386,7 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
           isLoading: _isCreatingOrder,
           onOrder: _onOrder,
         ),
+      ),
       ),
     );
   }

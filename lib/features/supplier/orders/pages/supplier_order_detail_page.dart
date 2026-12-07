@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
@@ -283,11 +284,17 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/orders');
+      },
+      child: Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(showBack: true, title: 'Detail Pesanan'),
+      appBar: Appbar(showBack: true, title: 'Detail Pesanan', fallbackLocation: '/orders', onBack: () => context.go('/orders')),
       body: SafeArea(child: _buildBody(statusLabel, statusColor)),
       bottomNavigationBar: _buildBottomActions(),
+      ),
     );
   }
 

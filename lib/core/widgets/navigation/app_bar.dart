@@ -12,6 +12,8 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
   final bool logout;
   final bool showLogo;
   final String? title;
+  final String? fallbackLocation;
+  final VoidCallback? onBack;
 
   const Appbar({
     super.key,
@@ -19,6 +21,8 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
     this.logout = false,
     this.showLogo = true,
     this.title,
+    this.fallbackLocation,
+    this.onBack,
   });
 
   @override
@@ -34,7 +38,13 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 24,
       leading: showBack
           ? IconButton(
-              onPressed: () => context.pop(),
+              onPressed: onBack ?? () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(fallbackLocation ?? AppRoutes.home);
+                }
+              },
               icon: const Icon(Icons.arrow_back),
             )
           : null,
