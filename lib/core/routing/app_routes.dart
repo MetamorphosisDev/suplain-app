@@ -14,6 +14,12 @@ import '../../features/supplier/products/pages/supplier_edit_product_page.dart';
 import '../../features/supplier/inventory/pages/supplier_inventory_page.dart';
 import '../../features/owner/orders/pages/owner_order_detail_page.dart';
 import '../../features/supplier/orders/pages/supplier_order_detail_page.dart';
+import '../../features/owner/payments/pages/payment_method_page.dart';
+import '../../features/owner/payments/pages/payment_processing_page.dart';
+import '../../features/owner/payments/pages/payment_status_page.dart';
+import '../../features/owner/payments/pages/payment_history_page.dart';
+import '../../features/owner/payments/pages/refund_request_page.dart';
+import '../../features/owner/payments/pages/refund_history_page.dart';
 import '../../api/services/role_service.dart';
 import '../theme/app_style.dart';
 
@@ -37,6 +43,16 @@ class AppRoutes {
   static const String supplierBusinessProfile = '/supplier/business-profile';
   static const String supplierBusinessInformation =
       '/supplier/business-information';
+
+  // Payment routes
+  static const String paymentMethod = '/payments/:orderId';
+  static const String paymentProcessing = '/payments/:orderId/processing';
+  static const String paymentStatus = '/payments/:orderId/status';
+  static const String paymentHistory = '/payments/history';
+
+  // Refund routes
+  static const String refundRequest = '/refund/request';
+  static const String refundHistory = '/refund/history';
 }
 
 GoRouter buildAppRouter({required String initialLocation}) {
@@ -127,6 +143,76 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.profile,
         name: 'profile',
         builder: (context, state) => const DashboardShell(initialIndex: 4),
+      ),
+      // Payment routes (owner only)
+      GoRoute(
+        path: AppRoutes.paymentMethod,
+        name: 'paymentMethod',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final orderId = state.pathParameters['orderId']!;
+          final orderAmount = (extra?['orderAmount'] as num?)?.toInt() ?? 0;
+          return PaymentMethodPage(
+            orderId: orderId,
+            orderAmount: orderAmount,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.paymentProcessing,
+        name: 'paymentProcessing',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final orderId = state.pathParameters['orderId']!;
+          final orderAmount = (extra?['orderAmount'] as num?)?.toInt() ?? 0;
+          final redirectUrl = extra?['redirectUrl'] as String? ?? '';
+          return PaymentProcessingPage(
+            orderId: orderId,
+            orderAmount: orderAmount,
+            redirectUrl: redirectUrl,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.paymentStatus,
+        name: 'paymentStatus',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final orderId = state.pathParameters['orderId']!;
+          final orderAmount = (extra?['orderAmount'] as num?)?.toInt() ?? 0;
+          final paymentStatus = extra?['paymentStatus'] as String? ?? 'pending';
+          final paymentData =
+              extra?['paymentData'] as Map<String, dynamic>? ?? {};
+          return PaymentStatusPage(
+            orderId: orderId,
+            orderAmount: orderAmount,
+            initialPaymentStatus: paymentStatus,
+            initialPaymentData: paymentData,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.paymentHistory,
+        name: 'paymentHistory',
+        builder: (context, state) => const PaymentHistoryPage(),
+      ),
+      // Refund routes (owner only)
+      GoRoute(
+        path: AppRoutes.refundRequest,
+        name: 'refundRequest',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          return RefundRequestPage(
+            paymentId: extra?['paymentId'] as String? ?? '',
+            maxAmount: (extra?['maxAmount'] as num?)?.toInt() ?? 0,
+            orderId: extra?['orderId'] as String? ?? '',
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.refundHistory,
+        name: 'refundHistory',
+        builder: (context, state) => const RefundHistoryPage(),
       ),
     ],
   );

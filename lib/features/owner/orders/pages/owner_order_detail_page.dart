@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
@@ -329,6 +331,13 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
+  Future<void> _navigateToPayment() async {
+    final totalPrice = parseNum(order!['total_price']);
+    if (!mounted) return;
+
+    context.push('/payments/${widget.orderId}', extra: {'orderAmount': totalPrice});
+  }
+
   Future<void> _showAddItemSheet() async {
     if (!_isPending || !_isOwner) return;
     final supplierId = order?['supplier_id']?.toString();
@@ -543,11 +552,17 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/orders');
+      },
+      child: Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(showBack: true, title: 'Detail Pesanan'),
+      appBar: Appbar(showBack: true, title: 'Detail Pesanan', fallbackLocation: '/orders', onBack: () => context.go('/orders')),
       body: SafeArea(child: _buildBody(statusLabel, statusColor)),
       bottomNavigationBar: _buildBottomActions(),
+      ),
     );
   }
 
@@ -1030,7 +1045,13 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     final productData = productCode.isNotEmpty
         ? _productLookup[productCode]
         : null;
-    final imageUrl = productData?['image_url']?.toString() ?? '';
+    final imageUrl = [
+      item['image_url'],
+      item['product_image_url'],
+      productData?['image_url'],
+    ]
+        .map((value) => value?.toString().trim() ?? '')
+        .firstWhere((value) => value.isNotEmpty, orElse: () => '');
     final category = isPresent(productData?['category_name'])
         ? productData!['category_name'].toString()
         : (isPresent(item['category_name'])
@@ -1689,6 +1710,14 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   Widget _buildBottomActions() {
     final isPending = _isPending;
     final isOwner = _isOwner;
+    final isConfirmed = (order?['status'] ?? '').toLowerCase() == 'confirmed';
+    final paymentStatus = payment?['payment_status']?.toString().toLowerCase() ?? '';
+    final shouldShowPay = isOwner &&
+        isConfirmed &&
+        (payment == null ||
+            paymentStatus == 'pending' ||
+            paymentStatus == 'rejected' ||
+            paymentStatus == 'expired');
 
     if (isProcessing) {
       return SafeArea(
@@ -1704,6 +1733,18 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
 
     List<Widget> actions = [];
+
+    if (shouldShowPay) {
+      actions.addAll([
+        _buildActionButton(
+          icon: Icons.payment_outlined,
+          label: 'Bayar Sekarang',
+          onPressed: _navigateToPayment,
+          isPrimary: true,
+        ),
+        const SizedBox(width: 10),
+      ]);
+    }
 
     if (isOwner && isPending) {
       actions.addAll([
