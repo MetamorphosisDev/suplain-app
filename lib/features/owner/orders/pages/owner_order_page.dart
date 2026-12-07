@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/widgets/status/status_badge.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
 
@@ -98,11 +99,6 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
 
   String _getStatusLabel(String? status) => getOrderStatusLabel(status);
 
-  Color _getStatusColor(String? status) {
-    final colorValue = getOrderStatusColorValue(status);
-    return Color(colorValue);
-  }
-
   String _formatDate(dynamic dateValue) => formatDateIndonesian(dateValue);
 
   String _resolveBusinessName(String? userId) {
@@ -130,7 +126,6 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     final supplierName = _resolveBusinessName(supplierId);
 
     final statusLabel = _getStatusLabel(status);
-    final statusColor = _getStatusColor(status);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -156,24 +151,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withAlpha(20),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: statusColor.withAlpha(50)),
-                    ),
-                    child: Text(
-                      statusLabel,
-                      style: AppStyle.caption.copyWith(
-                        color: statusColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                  StatusBadge(status: status, label: statusLabel),
                 ],
               ),
               const SizedBox(height: 8),

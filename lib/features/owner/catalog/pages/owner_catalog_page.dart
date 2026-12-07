@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/widgets/inputs/app_text_field.dart';
 import '../components/product_section.dart';
 
 import 'package:suplain_application/api/services/category_service.dart';
@@ -67,39 +68,11 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
   }
 
   Widget _buildSearchBar() {
-    return TextField(
+    return AppSearchField(
       controller: _searchController,
+      hintText: 'Cari produk...',
+      onClear: () => _onSearchChanged(''),
       onChanged: _onSearchChanged,
-      style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
-      decoration: InputDecoration(
-        hintText: 'Search products...',
-        hintStyle: AppStyle.caption,
-        prefixIcon: const Icon(Icons.search, color: AppStyle.textSecondary),
-        suffixIcon: searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: () {
-                  _searchController.clear();
-                  _onSearchChanged('');
-                },
-                icon: const Icon(Icons.clear, color: AppStyle.textSecondary),
-              )
-            : null,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.secondary),
-        ),
-      ),
     );
   }
 
@@ -127,21 +100,21 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
           return GestureDetector(
             onTap: () => _onCategorySelected(id),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected ? AppStyle.primary : Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                color: isSelected ? AppStyle.primary : AppStyle.surface,
+                borderRadius: BorderRadius.circular(AppStyle.radiusMd),
                 border: Border.all(
                   color: isSelected ? AppStyle.primary : AppStyle.border,
                 ),
               ),
               child: Text(
                 name,
-                style: TextStyle(
+                style: AppStyle.bodySm.copyWith(
                   fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: isSelected ? Colors.white : Colors.black87,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? Colors.white : AppStyle.textPrimary,
                 ),
               ),
             ),
@@ -165,22 +138,22 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Products', style: AppStyle.heading),
-            const SizedBox(height: 8),
+            Text('Produk', style: AppStyle.headingMd),
+            const SizedBox(height: AppStyle.space1),
             Text(
-              'Find the raw materials your business needs.',
-              style: AppStyle.caption,
+              'Temukan bahan baku yang dibutuhkan bisnismu.',
+              style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppStyle.space5),
 
             _buildSearchBar(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppStyle.itemGap),
 
             if (categories.isEmpty)
-              const SkeletonLoading(height: 44, borderRadius: 12)
+              const SkeletonLoading(height: 44, borderRadius: AppStyle.radiusMd)
             else
               _buildCategoryChips(),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppStyle.space5),
 
             ProductSection(
               categoryId: selectedCategoryId,

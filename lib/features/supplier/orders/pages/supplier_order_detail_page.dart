@@ -5,7 +5,9 @@ import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
 import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/widgets/status/status_badge.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
 
@@ -165,8 +167,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
   String _getStatusLabel(String? status) => getOrderStatusLabel(status);
 
   Color _getStatusColor(String? status) {
-    final colorValue = getOrderStatusColorValue(status);
-    return Color(colorValue);
+    return AppStyle.getStatusColor(status);
   }
 
   String _formatDate(dynamic dateValue) => formatDateTimeIndonesian(dateValue);
@@ -206,18 +207,21 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         title: Text('$buttonText Order'),
         content: Text(confirmMessage),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: newStatus == 'rejected'
-                  ? AppStyle.error
-                  : AppStyle.primary,
+          AppButtonBuilder(
+            button: AppButtonBuilder.text(
+              label: 'Batal',
+              onPressed: () => Navigator.pop(context, false),
+              size: AppButtonSize.sm,
             ),
-            child: Text(buttonText),
+          ),
+          AppButtonBuilder(
+            button: AppButtonBuilder.primary(
+              label: buttonText,
+              onPressed: () => Navigator.pop(context, true),
+              size: AppButtonSize.sm,
+              width: 120,
+              backgroundColor: newStatus == 'rejected' ? AppStyle.error : null,
+            ),
           ),
         ],
       ),
@@ -360,6 +364,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         order!['order_number']?.toString() ?? order!['id']?.toString() ?? '-';
     final orderDate = order!['ordered_at'] ?? order!['created_at'];
     final totalPrice = parseNum(order!['total_price']);
+    final status = order!['status']?.toString() ?? 'pending';
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -397,37 +402,22 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withAlpha(15),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: statusColor.withAlpha(40)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        statusLabel,
-                        style: AppStyle.caption.copyWith(
-                          color: statusColor,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                        ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    StatusBadge(
+                      status: status,
+                      label: statusLabel,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _formatDateShort(orderDate),
+                      style: AppStyle.caption.copyWith(
+                        color: AppStyle.textSecondary,
+                        fontSize: 11,
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _formatDateShort(orderDate),
-                        style: AppStyle.caption.copyWith(
-                          color: AppStyle.textSecondary,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -968,13 +958,13 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
   Color _getPaymentStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'paid':
-        return AppStyle.primary;
+        return AppStyle.statusPaid;
       case 'pending':
-        return AppStyle.accent;
+        return AppStyle.statusPending;
       case 'failed':
-        return AppStyle.error;
+        return AppStyle.statusRejected;
       case 'expired':
-        return AppStyle.textSecondary;
+        return AppStyle.statusCancelled;
       default:
         return AppStyle.textSecondary;
     }
@@ -1246,37 +1236,22 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     bool isPrimary = false,
     bool isDestructive = false,
   }) {
-    final bg = isPrimary
-        ? AppStyle.primary
+    final variant = isPrimary
+        ? AppButtonVariant.primary
         : isDestructive
-        ? AppStyle.error
-        : AppStyle.white;
-    final fg = (isPrimary || isDestructive) ? AppStyle.white : AppStyle.primary;
-    final side = (!isPrimary && !isDestructive)
-        ? BorderSide(color: AppStyle.primary)
-        : BorderSide.none;
+        ? AppButtonVariant.destructive
+        : AppButtonVariant.outline;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 110, minWidth: 72),
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 16),
-        label: Text(
-          label,
-          style: AppStyle.caption.copyWith(
-            fontWeight: FontWeight.w700,
-            color: fg,
-          ),
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bg,
-          foregroundColor: fg,
-          side: side,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      constraints: const BoxConstraints(maxWidth: 160, minWidth: 80),
+      child: AppButtonBuilder(
+        button: AppButton(
+          label: label,
+          onPressed: onPressed,
+          icon: icon,
+          variant: variant,
+          size: AppButtonSize.xs,
+          width: double.infinity,
         ),
       ),
     );

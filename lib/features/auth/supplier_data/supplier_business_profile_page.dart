@@ -187,29 +187,29 @@ class _SupplierBusinessProfilePageState
               _sectionTitle('Business Identity'),
               _field(
                 label: 'Business Name',
-                hint: 'Enter your business name',
+                hint: 'Masukkan nama usaha Anda',
                 controller: _businessNameController,
                 validator: (v) => _requiredValidator(v, 'Nama usaha'),
               ),
               _field(
-                label: 'Business Description',
-                hint: 'Describe your business',
+                label: 'Deskripsi Usaha',
+                hint: 'Jelaskan usaha Anda',
                 controller: _descriptionController,
                 maxLines: 3,
                 validator: (v) => _requiredValidator(v, 'Deskripsi usaha'),
               ),
               _field(
-                label: 'Business Category',
-                hint: 'Example: Bahan Pokok',
+                label: 'Kategori Usaha',
+                hint: 'Contoh: Bahan Pokok',
                 controller: _categoryController,
                 validator: (v) => _requiredValidator(v, 'Kategori usaha'),
               ),
 
               const SizedBox(height: 12),
-              _sectionTitle('Business Contact'),
+              _sectionTitle('Kontak Usaha'),
               _field(
-                label: 'Business Email',
-                hint: 'business@example.com (Optional)',
+                label: 'Email Usaha',
+                hint: 'usaha@example.com (Opsional)',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) {
@@ -225,37 +225,37 @@ class _SupplierBusinessProfilePageState
                 },
               ),
               _field(
-                label: 'Business Phone',
-                hint: 'Enter business phone number',
+                label: 'Telepon Usaha',
+                hint: 'Masukkan nomor telepon usaha',
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 validator: (v) => _requiredValidator(v, 'Nomor telepon'),
               ),
 
               const SizedBox(height: 12),
-              _sectionTitle('Business Location'),
+              _sectionTitle('Lokasi Usaha'),
               _field(
-                label: 'Full Address',
-                hint: 'Street name, building number, etc.',
+                label: 'Alamat Lengkap',
+                hint: 'Nama jalan, nomor gedung, dll.',
                 controller: _addressController,
                 maxLines: 3,
                 validator: (v) => _requiredValidator(v, 'Alamat usaha'),
               ),
               _field(
-                label: 'Village',
-                hint: 'Enter village name',
+                label: 'Kelurahan',
+                hint: 'Masukkan nama kelurahan',
                 controller: _villageController,
                 validator: (v) => _requiredValidator(v, 'Kelurahan'),
               ),
               _field(
-                label: 'District',
-                hint: 'Enter district name',
+                label: 'Kecamatan',
+                hint: 'Masukkan nama kecamatan',
                 controller: _districtController,
                 validator: (v) => _requiredValidator(v, 'Kecamatan'),
               ),
 
               const SizedBox(height: 12),
-              _sectionTitle('Business Establishment'),
+              _sectionTitle('Berkala Usaha'),
               _dateField(),
 
               const SizedBox(height: 32),
@@ -334,13 +334,13 @@ class _SupplierBusinessProfilePageState
           onTap: _selectEstablishedDate,
           borderRadius: BorderRadius.circular(12),
           child: InputDecorator(
-            decoration: _inputDecoration('Select established date'),
+            decoration: _inputDecoration('Pilih tanggal berdirinya usaha'),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     _establishedDate == null
-                        ? 'Select established date'
+                        ? 'Pilih tanggal berdirinya usaha'
                         : DateFormat('dd MMMM yyyy').format(_establishedDate!),
                     style: TextStyle(
                       color: _establishedDate == null
@@ -422,7 +422,7 @@ class _SupplierBusinessProfilePageState
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Continue',
+                    'Lanjutkan',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   SizedBox(width: 8),

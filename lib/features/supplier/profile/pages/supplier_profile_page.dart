@@ -1236,25 +1236,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
   }
 
   // ============================================================
-  // LOGOUT
-  // ============================================================
-
-  Future<void> _logout() async {
-    await AuthService.logout();
-
-    if (!mounted) return;
-
-    CustomToast.show(
-      context,
-      message: 'Berhasil keluar.',
-      icon: Icons.check_circle,
-      color: Colors.green,
-    );
-
-    context.go(AppRoutes.welcome);
-  }
-
-  // ============================================================
   // DATE FORMAT
   // ============================================================
 
@@ -1267,22 +1248,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           '${date.year}';
     } catch (_) {
       return dateStr;
-    }
-  }
-
-  String? _formatDateTime(dynamic value) {
-    if (value == null) return null;
-
-    try {
-      final date = DateTime.parse(value.toString());
-
-      return '${date.day.toString().padLeft(2, '0')}/'
-          '${date.month.toString().padLeft(2, '0')}/'
-          '${date.year} '
-          '${date.hour.toString().padLeft(2, '0')}:'
-          '${date.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return value.toString();
     }
   }
 }

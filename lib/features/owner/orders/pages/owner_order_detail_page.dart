@@ -6,6 +6,7 @@ import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
 import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
 import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
 
@@ -178,8 +179,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   String _getStatusLabel(String? status) => getOrderStatusLabel(status);
 
   Color _getStatusColor(String? status) {
-    final colorValue = getOrderStatusColorValue(status);
-    return Color(colorValue);
+    return AppStyle.getStatusColor(status);
   }
 
   String _formatDate(dynamic dateValue) => formatDateTimeIndonesian(dateValue);
@@ -1465,13 +1465,13 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   Color _getPaymentStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'paid':
-        return AppStyle.primary;
+        return AppStyle.statusPaid;
       case 'pending':
-        return AppStyle.accent;
+        return AppStyle.statusPending;
       case 'failed':
-        return AppStyle.error;
+        return AppStyle.statusRejected;
       case 'expired':
-        return AppStyle.textSecondary;
+        return AppStyle.statusCancelled;
       default:
         return AppStyle.textSecondary;
     }
@@ -1763,37 +1763,22 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     bool isPrimary = false,
     bool isDestructive = false,
   }) {
-    final bg = isPrimary
-        ? AppStyle.primary
+    final variant = isPrimary
+        ? AppButtonVariant.primary
         : isDestructive
-        ? AppStyle.error
-        : AppStyle.white;
-    final fg = (isPrimary || isDestructive) ? AppStyle.white : AppStyle.primary;
-    final side = (!isPrimary && !isDestructive)
-        ? BorderSide(color: AppStyle.primary)
-        : BorderSide.none;
+        ? AppButtonVariant.destructive
+        : AppButtonVariant.outline;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 110, minWidth: 72),
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 16),
-        label: Text(
-          label,
-          style: AppStyle.caption.copyWith(
-            fontWeight: FontWeight.w700,
-            color: fg,
-          ),
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bg,
-          foregroundColor: fg,
-          side: side,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      constraints: const BoxConstraints(maxWidth: 160, minWidth: 80),
+      child: AppButtonBuilder(
+        button: AppButton(
+          label: label,
+          onPressed: onPressed,
+          icon: icon,
+          variant: variant,
+          size: AppButtonSize.xs,
+          width: double.infinity,
         ),
       ),
     );

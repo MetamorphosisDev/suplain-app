@@ -6,6 +6,7 @@ import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
 import 'package:suplain_application/core/widgets/inputs/app_text_field.dart';
 import 'package:suplain_application/core/widgets/inputs/section_widgets.dart';
 import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/api/services/product_service.dart';
 import 'package:suplain_application/api/services/product_stock_movement_service.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
@@ -145,16 +146,23 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () {
-              _editingProductName = null;
-              Navigator.pop(context);
-            },
-            child: const Text('Batal'),
+          AppButtonBuilder(
+            button: AppButtonBuilder.text(
+              label: 'Batal',
+              onPressed: () {
+                _editingProductName = null;
+                Navigator.pop(context);
+              },
+              size: AppButtonSize.sm,
+            ),
           ),
-          FilledButton(
-            onPressed: () => _updateStock(code),
-            child: const Text('Update'),
+          AppButtonBuilder(
+            button: AppButtonBuilder.primary(
+              label: 'Update',
+              onPressed: () => _updateStock(code),
+              size: AppButtonSize.sm,
+              width: 100,
+            ),
           ),
         ],
       ),
@@ -212,11 +220,11 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
   Color _getMovementTypeColor(dynamic type) {
     switch (type?.toString()) {
       case 'in':
-        return Colors.green;
+        return AppStyle.statusAvailable;
       case 'out':
-        return Colors.red;
+        return AppStyle.statusOutOfStock;
       case 'adjustment':
-        return Colors.orange;
+        return AppStyle.statusLowStock;
       default:
         return AppStyle.textSecondary;
     }
@@ -247,19 +255,19 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
           'Produk Aktif',
           myProducts.where((p) => p['is_available'] == true).length.toString(),
           Icons.check_circle_outline,
-          Colors.green,
+          AppStyle.statusCompleted,
         ),
         _buildStatCard(
           'Stok Menipis',
           _getLowStockCount().toString(),
           Icons.warning_amber_rounded,
-          Colors.orange,
+          AppStyle.statusLowStock,
         ),
         _buildStatCard(
           'Stok Habis',
           _getOutOfStockCount().toString(),
           Icons.remove_circle_outline,
-          Colors.red,
+          AppStyle.statusOutOfStock,
         ),
       ],
     );
@@ -350,13 +358,13 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
         Color statusColor;
         String statusLabel;
         if (isOutOfStock) {
-          statusColor = Colors.red;
+          statusColor = AppStyle.statusOutOfStock;
           statusLabel = 'Stok Habis';
         } else if (isLowStock) {
-          statusColor = Colors.orange;
+          statusColor = AppStyle.statusLowStock;
           statusLabel = 'Stok Menipis';
         } else {
-          statusColor = Colors.green;
+          statusColor = AppStyle.statusAvailable;
           statusLabel = 'Normal';
         }
 
@@ -441,14 +449,14 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.green.withAlpha(15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.green.withAlpha(50)),
+                        color: AppStyle.statusAvailableBg,
+                        borderRadius: BorderRadius.circular(AppStyle.radiusXs),
+                        border: Border.all(color: AppStyle.statusAvailable.withAlpha(50)),
                       ),
                       child: Text(
                         'Tersedia',
                         style: AppStyle.caption.copyWith(
-                          color: Colors.green,
+                          color: AppStyle.statusAvailable,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -460,26 +468,26 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.grey.withAlpha(15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.grey.withAlpha(50)),
+                        color: AppStyle.statusCancelledBg,
+                        borderRadius: BorderRadius.circular(AppStyle.radiusXs),
+                        border: Border.all(color: AppStyle.statusCancelled.withAlpha(50)),
                       ),
                       child: Text(
                         'Tidak Tersedia',
                         style: AppStyle.caption.copyWith(
-                          color: Colors.grey,
+                          color: AppStyle.statusCancelled,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   const Spacer(),
-                  OutlinedButton.icon(
-                    onPressed: () => _showUpdateStockDialog(product),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Update Stok'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppStyle.primary,
-                      side: BorderSide(color: AppStyle.primary),
+                  AppButtonBuilder(
+                    button: AppButtonBuilder.outline(
+                      label: 'Update Stok',
+                      onPressed: () => _showUpdateStockDialog(product),
+                      icon: Icons.edit_outlined,
+                      size: AppButtonSize.sm,
+                      width: 130,
                     ),
                   ),
                 ],
@@ -673,7 +681,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                 '${quantity > 0 ? '+' : ''}${NumberFormat.formatStock(quantity)}',
                 style: AppStyle.body.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: quantity > 0 ? Colors.green : Colors.red,
+                  color: quantity > 0 ? AppStyle.statusAvailable : AppStyle.statusOutOfStock,
                 ),
               ),
             ],

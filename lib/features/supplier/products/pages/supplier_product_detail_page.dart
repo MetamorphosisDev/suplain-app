@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
 import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
 
@@ -151,7 +152,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       context,
       message: message,
       icon: Icons.check_circle_outline,
-      color: Colors.green,
+      color: AppStyle.success,
     );
   }
 
@@ -169,7 +170,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       if (!mounted) return;
 
       _showSuccessToast(
-        newAvailability ? 'Product activated' : 'Product deactivated',
+        newAvailability ? 'Produk diaktifkan' : 'Produk dinonaktifkan',
       );
       if (mounted) {
         setState(() {
@@ -178,7 +179,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      _showErrorToast('Failed to update: ${e.toString()}');
+      _showErrorToast('Gagal memperbarui: ${e.toString()}');
     }
   }
 
@@ -190,19 +191,26 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Product'),
+        title: const Text('Hapus Produk'),
         content: Text(
-          'Are you sure you want to delete "${_product['name'] ?? 'this product'}"? This action cannot be undone.',
+          'Yakin ingin menghapus "${_product['name'] ?? 'produk ini'}"? '
+          'Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+          AppButtonBuilder(
+            button: AppButtonBuilder.text(
+              label: 'Batal',
+              onPressed: () => Navigator.pop(context, false),
+              size: AppButtonSize.sm,
+            ),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppStyle.error),
-            child: const Text('Delete'),
+          AppButtonBuilder(
+            button: AppButtonBuilder.destructive(
+              label: 'Hapus',
+              onPressed: () => Navigator.pop(context, true),
+              size: AppButtonSize.sm,
+              width: 80,
+            ),
           ),
         ],
       ),
@@ -214,13 +222,13 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       await ProductService.deleteProduct(code);
       if (!mounted) return;
 
-      _showSuccessToast('Product deleted successfully');
+      _showSuccessToast('Produk dihapus');
       if (mounted) {
         context.pop(true);
       }
     } catch (e) {
       if (!mounted) return;
-      _showErrorToast('Failed to delete: ${e.toString()}');
+      _showErrorToast('Gagal menghapus: ${e.toString()}');
     }
   }
 
@@ -256,11 +264,11 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
     final isAvailable = _product['is_available'] == true;
 
     final infoRows = <(String, String)>[
-      if (category.isNotEmpty) ('Category', category),
-      if (unit.isNotEmpty) ('Unit', unit),
+      if (category.isNotEmpty) ('Kategori', category),
+      if (unit.isNotEmpty) ('Satuan', unit),
       ('Min. Order', minOrderLabel),
-      ('Available Stock', stockLabel),
-      ('Status', isAvailable ? 'Available' : 'Not Available'),
+      ('Stok Tersedia', stockLabel),
+      ('Status', isAvailable ? 'Tersedia' : 'Tidak Tersedia'),
     ];
 
     return Scaffold(
@@ -294,61 +302,44 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _navigateToEdit,
-                        icon: const Icon(Icons.edit_outlined, size: 20),
-                        label: const Text('Edit'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppStyle.primary,
-                          side: BorderSide(color: AppStyle.primary, width: 1.5),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                      child: AppButtonBuilder(
+                        button: AppButton(
+                          label: 'Edit',
+                          icon: Icons.edit_outlined,
+                          onPressed: _navigateToEdit,
+                          variant: AppButtonVariant.outline,
+                          size: AppButtonSize.sm,
+                          width: double.infinity,
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _toggleAvailability,
-                        icon: Icon(
-                          isAvailable
+                      child: AppButtonBuilder(
+                        button: AppButton(
+                          label: isAvailable ? 'Nonaktifkan' : 'Aktifkan',
+                          icon: isAvailable
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
-                          size: 20,
-                        ),
-                        label: Text(isAvailable ? 'Deactivate' : 'Activate'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: isAvailable
-                              ? AppStyle.error
-                              : AppStyle.primary,
-                          side: BorderSide(
-                            color: isAvailable
-                                ? AppStyle.error
-                                : AppStyle.primary,
-                            width: 1.5,
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                          onPressed: _toggleAvailability,
+                          variant: isAvailable
+                              ? AppButtonVariant.destructiveOutline
+                              : AppButtonVariant.outline,
+                          size: AppButtonSize.sm,
+                          width: double.infinity,
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _deleteProduct,
-                        icon: const Icon(Icons.delete_outlined, size: 20),
-                        label: const Text('Delete'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppStyle.error,
-                          side: BorderSide(color: AppStyle.error, width: 1.5),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                      child: AppButtonBuilder(
+                        button: AppButton(
+                          label: 'Hapus',
+                          icon: Icons.delete_outlined,
+                          onPressed: _deleteProduct,
+                          variant: AppButtonVariant.destructive,
+                          size: AppButtonSize.sm,
+                          width: double.infinity,
                         ),
                       ),
                     ),

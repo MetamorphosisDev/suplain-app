@@ -322,11 +322,11 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
     final minOrderLabel = minOrderValue + (unit.isNotEmpty ? ' $unit' : '');
 
     final infoRows = <(String, String)>[
-      ('Category', category),
-      if (unit.isNotEmpty) ('Unit', unit),
-      ('Minimum order', minOrderLabel),
-      ('Available stock', stockLabel),
-      ('Status', _canOrder ? 'Available' : 'Unavailable'),
+      ('Kategori', category),
+      if (unit.isNotEmpty) ('Satuan', unit),
+      ('Min. Order', minOrderLabel),
+      ('Stok', stockLabel),
+      ('Status', _canOrder ? 'Tersedia' : 'Tidak Tersedia'),
     ];
 
     return Scaffold(

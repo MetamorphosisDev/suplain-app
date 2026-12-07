@@ -5,6 +5,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/widgets/inputs/app_text_field.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/api/services/product_service.dart';
 import 'package:suplain_application/api/services/category_service.dart';
 import 'package:suplain_application/api/services/product_units_service.dart';
@@ -249,14 +251,20 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
           'Tindakan ini tidak dapat dibatalkan. Lanjutkan?',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
+          AppButtonBuilder(
+            button: AppButtonBuilder.text(
+              label: 'Batal',
+              onPressed: () => Navigator.pop(context, false),
+              size: AppButtonSize.sm,
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: AppStyle.error),
-            child: const Text('Hapus'),
+          AppButtonBuilder(
+            button: AppButtonBuilder.destructive(
+              label: 'Hapus',
+              onPressed: () => Navigator.pop(context, true),
+              size: AppButtonSize.sm,
+              width: 80,
+            ),
           ),
         ],
       ),
@@ -306,8 +314,8 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppStyle.white,
-        borderRadius: BorderRadius.circular(16),
+        color: AppStyle.surface,
+        borderRadius: BorderRadius.circular(AppStyle.radiusLg),
         border: Border.all(color: AppStyle.border),
       ),
       child: Column(
@@ -370,21 +378,14 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             ],
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
+          AppButtonBuilder(
+            button: AppButton(
+              label: 'Tambah Produk',
+              icon: Icons.add,
               onPressed: _navigateToCreateProduct,
-              icon: const Icon(Icons.add, size: 19),
-              label: const Text('Tambah Produk'),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppStyle.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(11),
-                ),
-              ),
+              variant: AppButtonVariant.primary,
+              size: AppButtonSize.md,
+              width: double.infinity,
             ),
           ),
         ],
@@ -428,39 +429,10 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   Widget _buildSearchBar() {
-    return TextField(
+    return AppSearchField(
       controller: _searchController,
       onChanged: _onSearchChanged,
-      style: AppStyle.body.copyWith(color: AppStyle.textPrimary),
-      decoration: InputDecoration(
-        hintText: 'Cari produk berdasarkan nama atau SKU...',
-        hintStyle: AppStyle.caption,
-        prefixIcon: const Icon(Icons.search, color: AppStyle.textSecondary),
-        suffixIcon: searchQuery.isNotEmpty
-            ? IconButton(
-                onPressed: () {
-                  _searchController.clear();
-                  _onSearchChanged('');
-                },
-                icon: const Icon(Icons.clear, color: AppStyle.textSecondary),
-              )
-            : null,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppStyle.secondary),
-        ),
-      ),
+      hintText: 'Cari produk berdasarkan nama atau SKU...',
     );
   }
 
@@ -488,11 +460,11 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
           return GestureDetector(
             onTap: () => _onCategorySelected(id),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected ? AppStyle.primary : Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                color: isSelected ? AppStyle.primary : AppStyle.surface,
+                borderRadius: BorderRadius.circular(AppStyle.radiusMd),
                 border: Border.all(
                   color: isSelected ? AppStyle.primary : AppStyle.border,
                 ),
@@ -501,10 +473,10 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: AppStyle.bodySm.copyWith(
                   fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: isSelected ? Colors.white : Colors.black87,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? AppStyle.white : AppStyle.textPrimary,
                 ),
               ),
             ),
@@ -537,16 +509,13 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             ),
             if (searchQuery.isEmpty && selectedCategoryId == null) ...[
               const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _navigateToCreateProduct,
-                icon: const Icon(Icons.add),
-                label: const Text('Tambah Produk'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppStyle.primary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
+              AppButtonBuilder(
+                button: AppButton(
+                  label: 'Tambah Produk',
+                  icon: Icons.add,
+                  onPressed: _navigateToCreateProduct,
+                  variant: AppButtonVariant.primary,
+                  size: AppButtonSize.sm,
                 ),
               ),
             ],
@@ -593,8 +562,8 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: AppStyle.surface,
+          borderRadius: BorderRadius.circular(AppStyle.radiusLg),
           border: Border.all(color: AppStyle.border),
         ),
         clipBehavior: Clip.antiAlias,
@@ -691,7 +660,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                               : 'Stok: ${_formatStock(stock)}${unit.isNotEmpty ? ' $unit' : ''}',
                           style: AppStyle.caption.copyWith(
                             color: outOfStock
-                                ? AppStyle.error
+                                ? AppStyle.statusOutOfStock
                                 : AppStyle.textSecondary,
                           ),
                           maxLines: 1,

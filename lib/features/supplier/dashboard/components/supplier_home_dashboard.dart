@@ -9,6 +9,7 @@ import 'package:suplain_application/core/utils/api_helpers.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/core/widgets/status/state_views.dart';
+import 'package:suplain_application/core/widgets/status/status_badge.dart';
 
 class SupplierHomeDashboard extends StatefulWidget {
   final VoidCallback? onViewAllProducts;
@@ -341,13 +342,13 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               children: [
                 _buildActionCard(
                   Icons.add_box_rounded,
-                  'Add Product',
+                  'Tambah Produk',
                   AppStyle.primary,
                   () => widget.onNavigateToProducts?.call(),
                 ),
                 _buildActionCard(
                   Icons.inventory_2_outlined,
-                  'Manage Products',
+                  'Kelola Produk',
                   AppStyle.secondary,
                   () => widget.onNavigateToProducts?.call(),
                 ),
@@ -359,7 +360,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                 ),
                 _buildActionCard(
                   Icons.analytics_outlined,
-                  'Stock & Inventory',
+                  'Stok & Inventaris',
                   AppStyle.secondary,
                   () => widget.onNavigateToInventory?.call(),
                 ),
@@ -560,7 +561,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildOrderCardHeader(orderNumber.toString(), statusData),
+              _buildOrderCardHeader(orderNumber.toString(), statusData, status),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -603,6 +604,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   Widget _buildOrderCardHeader(
     String orderNumber,
     Map<String, dynamic> statusData,
+    String status,
   ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
@@ -642,35 +644,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: statusData['background'] as Color,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: statusData['color'] as Color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  statusData['label'] as String,
-                  style: AppStyle.caption.copyWith(
-                    color: statusData['color'] as Color,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          StatusBadge(status: status, label: statusData['label'] as String),
         ],
       ),
     );
@@ -824,36 +798,36 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       case 'confirmed':
         return {
           'label': 'Confirmed',
-          'color': Colors.blue.shade700,
-          'background': Colors.blue.shade50,
+          'color': AppStyle.statusConfirmed,
+          'background': AppStyle.statusConfirmedBg,
         };
 
       case 'rejected':
         return {
           'label': 'Rejected',
-          'color': Colors.red.shade700,
-          'background': Colors.red.shade50,
+          'color': AppStyle.statusRejected,
+          'background': AppStyle.statusRejectedBg,
         };
 
       case 'completed':
         return {
           'label': 'Completed',
-          'color': Colors.green.shade700,
-          'background': Colors.green.shade50,
+          'color': AppStyle.statusCompleted,
+          'background': AppStyle.statusCompletedBg,
         };
 
       case 'cancelled':
         return {
           'label': 'Cancelled',
-          'color': Colors.grey.shade700,
-          'background': Colors.grey.shade100,
+          'color': AppStyle.statusCancelled,
+          'background': AppStyle.statusCancelledBg,
         };
 
       default:
         return {
           'label': 'Pending',
-          'color': Colors.orange.shade800,
-          'background': Colors.orange.shade50,
+          'color': AppStyle.statusPending,
+          'background': AppStyle.statusPendingBg,
         };
     }
   }
