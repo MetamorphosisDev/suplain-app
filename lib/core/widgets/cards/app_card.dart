@@ -133,12 +133,16 @@ class AppCardOutlined extends StatelessWidget {
       child: child,
     );
 
-    if (!interactive || onTap == null) return card;
+    if (onTap == null) return card;
 
-    return InkWell(
-      onTap: onTap,
+    return Material(
+      color: Colors.transparent,
       borderRadius: borderRadius ?? BorderRadius.circular(AppStyle.radiusLg),
-      child: card,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: borderRadius ?? BorderRadius.circular(AppStyle.radiusLg),
+        child: card,
+      ),
     );
   }
 }
