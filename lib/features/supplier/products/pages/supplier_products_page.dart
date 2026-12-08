@@ -76,12 +76,14 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   Future<void> _loadMyProducts() async {
-    try {
-      final response = await ProductService.getMyProducts();
-      myProducts = parseListResponse(response);
-    } catch (_) {
-      myProducts = [];
-    }
+    final response = await ProductService.getMyProducts();
+
+    if (!mounted) return;
+
+    myProducts = parseListResponse(response);
+
+    debugPrint('MY PRODUCTS RESPONSE: $response');
+    debugPrint('PARSED PRODUCTS: ${myProducts.length}');
   }
 
   Future<void> _loadCategories() async {
@@ -111,18 +113,19 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
   void _filterProducts() {
     final query = searchQuery.toLowerCase();
-    setState(() {
-      displayedProducts = myProducts.where((product) {
-        final name = (product['name'] ?? '').toString().toLowerCase();
-        final categoryId = product['category_id']?.toString();
 
-        final matchesSearch = query.isEmpty || name.contains(query);
-        final matchesCategory = selectedCategory == 'all' ||
-            (categoryId != null && categoryId == selectedCategory);
+    displayedProducts = myProducts.where((product) {
+      final name = (product['name'] ?? '').toString().toLowerCase();
+      final categoryId = product['category_id']?.toString();
 
-        return matchesSearch && matchesCategory;
-      }).toList();
-    });
+      final matchesSearch = query.isEmpty || name.contains(query);
+
+      final matchesCategory =
+          selectedCategory == 'all' ||
+          (categoryId != null && categoryId == selectedCategory);
+
+      return matchesSearch && matchesCategory;
+    }).toList();
   }
 
   void _onCategoryChanged(String? categoryId) {
@@ -140,21 +143,15 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   }
 
   void _navigateToAddProduct() {
-    context.pushNamed(AppRoutes.createProduct);
+    context.pushNamed('createProduct');
   }
 
-  void _navigateToEditProduct(dynamic product) {
-    context.pushNamed(
-      AppRoutes.editProduct,
-      extra: {'product': product, 'categories': categories, 'units': productUnits},
-    );
+void _navigateToEditProduct(dynamic product) {
+    context.pushNamed('editProduct', extra: product);
   }
 
   void _openProductDetail(dynamic product) {
-    context.pushNamed(
-      AppRoutes.productDetail,
-      extra: {'product': product, 'units': productUnits, 'categories': categories},
-    );
+    context.pushNamed('productDetail', extra: product);
   }
 
   Future<void> _toggleAvailability(dynamic product) async {
@@ -162,11 +159,15 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
     final newStatus = product['is_available'] != true;
 
     try {
-      await ProductService.updateProduct(productId, {'is_available': newStatus});
+      await ProductService.updateProduct(productId, {
+        'is_available': newStatus,
+      });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(newStatus ? 'Produk diaktifkan' : 'Produk dinonaktifkan'),
+          content: Text(
+            newStatus ? 'Produk diaktifkan' : 'Produk dinonaktifkan',
+          ),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -280,6 +281,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                   icon: Icons.add_rounded,
                   onPressed: _navigateToAddProduct,
                   size: AppButtonSize.sm,
+                  width: 140,
                 ),
               ),
             ],
