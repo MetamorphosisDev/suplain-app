@@ -25,7 +25,11 @@ class PaymentService {
     }
     // POST deliberately bypasses the GET cache and asks the backend to query
     // Midtrans directly before returning the latest persisted status.
-    return APIClient.post('/payments/$orderId/check-status', {});
+    return APIClient.post(
+      '/payments/$orderId/check-status',
+      {},
+      invalidateCache: false,
+    );
   }
 
   static Future<dynamic> getPaymentsHistory() async {
