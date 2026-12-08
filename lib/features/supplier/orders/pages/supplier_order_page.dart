@@ -26,7 +26,7 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
   bool isLoading = true;
   String? errorMessage;
   String? currentUserRole;
-  String? selectedStatusFilter;
+  String selectedStatusFilter = 'all';
 
   static const List<String> _statusFilters = [
     'all',
@@ -111,9 +111,10 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
   String _formatDate(dynamic dateValue) => formatDateIndonesian(dateValue);
 
   List<dynamic> _filteredOrders() {
-    if (selectedStatusFilter == null || selectedStatusFilter == 'all') {
+    if (selectedStatusFilter == 'all') {
       return orders;
     }
+
     return orders
         .where((o) => o['status']?.toString() == selectedStatusFilter)
         .toList();
@@ -291,7 +292,7 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
           return GestureDetector(
             onTap: () {
               setState(() {
-                selectedStatusFilter = isSelected ? null : status;
+                selectedStatusFilter = status;
               });
             },
             child: Container(
