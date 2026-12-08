@@ -8,7 +8,6 @@ import '../../features/auth/supplier_data/supplier_business_profile_page.dart';
 import '../../features/auth/pages/welcome_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/auth/pages/register_page.dart';
-import '../../features/owner/catalog/pages/owner_product_detail_page.dart';
 import '../../features/supplier/products/pages/supplier_create_product_page.dart';
 import '../../features/supplier/products/pages/supplier_edit_product_page.dart';
 import '../../features/supplier/inventory/pages/supplier_inventory_page.dart';
@@ -20,6 +19,7 @@ import '../../features/owner/payments/pages/payment_status_page.dart';
 import '../../features/owner/payments/pages/payment_history_page.dart';
 import '../../features/owner/payments/pages/refund_request_page.dart';
 import '../../features/owner/payments/pages/refund_history_page.dart';
+import '../../features/supplier/products/pages/supplier_product_detail_page.dart';
 import '../../api/services/role_service.dart';
 import '../theme/app_style.dart';
 import '../widgets/loading/skeleton_loading.dart';
@@ -98,10 +98,11 @@ GoRouter buildAppRouter({required String initialLocation}) {
         builder: (context, state) => const DashboardShell(initialIndex: 0),
       ),
       GoRoute(
-        path: AppRoutes.productDetail,
         name: 'productDetail',
-        builder: (context, state) =>
-            OwnerProductDetailPage(product: state.extra),
+        path: AppRoutes.productDetail,
+        builder: (context, state) {
+          return SupplierProductDetailPage(product: state.extra);
+        },
       ),
       GoRoute(
         path: AppRoutes.createProduct,
@@ -153,10 +154,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
           final extra = state.extra as Map<String, dynamic>?;
           final orderId = state.pathParameters['orderId']!;
           final orderAmount = (extra?['orderAmount'] as num?)?.toInt() ?? 0;
-          return PaymentMethodPage(
-            orderId: orderId,
-            orderAmount: orderAmount,
-          );
+          return PaymentMethodPage(orderId: orderId, orderAmount: orderAmount);
         },
       ),
       GoRoute(
