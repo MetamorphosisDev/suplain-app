@@ -187,7 +187,9 @@ class AppButtonBuilder extends StatelessWidget {
     final fgColor = _getForegroundColor(b, size);
     final iconSize = size.iconSize;
 
+
     final Widget childWidget;
+
     if (b.child != null) {
       childWidget = b.child!;
     } else if (b.isLoading) {
@@ -205,22 +207,35 @@ class AppButtonBuilder extends StatelessWidget {
         ),
       );
     } else {
-      childWidget = Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (b.icon != null && !b.iconTrailing) ...[
-            Icon(b.icon, size: iconSize),
-            if (b.label.isNotEmpty) const SizedBox(width: AppStyle.space2),
-          ],
-          Text(b.label, style: _getTextStyle(b, fgColor, size)),
-          if (b.icon != null && b.iconTrailing) ...[
-            if (b.label.isNotEmpty) const SizedBox(width: AppStyle.space2),
-            Icon(b.icon, size: iconSize),
-          ],
-        ],
+      childWidget = LayoutBuilder(
+        builder: (context, constraints) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (b.icon != null && !b.iconTrailing) ...[
+                Icon(b.icon, size: iconSize),
+                if (b.label.isNotEmpty) const SizedBox(width: AppStyle.space2),
+              ],
+              Flexible(
+                child: Text(
+                  b.label,
+                  style: _getTextStyle(b, fgColor, size),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              if (b.icon != null && b.iconTrailing) ...[
+                if (b.label.isNotEmpty) const SizedBox(width: AppStyle.space2),
+                Icon(b.icon, size: iconSize),
+              ],
+            ],
+          );
+        },
       );
     }
+
 
     final Widget buttonWidget = switch (b.variant) {
       AppButtonVariant.primary ||
