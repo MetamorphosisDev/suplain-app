@@ -123,9 +123,10 @@ class APIClient {
 
   static Future<dynamic> _mutate(Future<dynamic> Function() action) async {
     final result = await action();
-    // Mutation responses may affect several related cached catalog/profile
-    // entries. Clear the bounded in-memory cache rather than risk stale data.
+
+    // Clear cache after successful mutation.
     await clearCache();
+
     return result;
   }
 
