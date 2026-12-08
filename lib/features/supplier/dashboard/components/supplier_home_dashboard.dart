@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/api/services/product_service.dart';
@@ -38,6 +37,7 @@ class SupplierHomeDashboard extends StatefulWidget {
 class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   List<dynamic> myProducts = [];
   List<dynamic> orders = [];
+  Map<String, double> _orderQuantities = {};
 
   bool isLoading = true;
   String? errorMessage;
@@ -49,13 +49,17 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     _loadInitialData();
   }
 
+  // ============================================================
+  // LOAD DATA
+  // ============================================================
+
   Future<void> _loadInitialData() async {
-    if (mounted) {
-      setState(() {
-        isLoading = true;
-        errorMessage = null;
-      });
-    }
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
 
     try {
       await Future.wait([
@@ -71,7 +75,9 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       });
     } finally {
       if (mounted) {
-        setState(() => isLoading = false);
+        setState(() {
+          isLoading = false;
+        });
       }
     }
   }
@@ -87,6 +93,14 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           response['data'] is List &&
           response['data'].isNotEmpty) {
         final data = response['data'][0];
+
+        if (data is Map) {
+          setState(() {
+            businessName = data['business_name']?.toString();
+          });
+        }
+      } else if (response is Map && response['data'] is Map) {
+        final data = response['data'];
 
         setState(() {
           businessName = data['business_name']?.toString();
@@ -121,10 +135,13 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
         orders = List<dynamic>.from(response['data']);
       } else if (response is List) {
         orders = List<dynamic>.from(response);
+      } else if (response is Map && response['data'] is Map) {
+        orders = [response['data']];
       } else {
         orders = [];
       }
 
+      // Urutkan pesanan terbaru.
       orders.sort((a, b) {
         final dateA = _parseOrderDate(a);
         final dateB = _parseOrderDate(b);
@@ -135,10 +152,57 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
 
         return dateB.compareTo(dateA);
       });
-    } catch (_) {
+
+      // Ambil detail item hanya untuk 4 pesanan terbaru.
+      final recentOrders = orders.take(4).toList();
+
+      final quantityResults = await Future.wait(
+        recentOrders.map((order) async {
+          final orderId = _getOrderId(order);
+
+          if (orderId.isEmpty) {
+            return const MapEntry<String, double>('', 0);
+          }
+
+          try {
+            final itemResponse = await OrderService.getOrderItems(orderId);
+
+            final items = parseListResponse(itemResponse);
+
+            double totalQuantity = 0;
+
+            for (final item in items) {
+              if (item is! Map) continue;
+
+              totalQuantity += parseNum(item['quantity']);
+            }
+
+            debugPrint('ORDER $orderId TOTAL QUANTITY: $totalQuantity');
+
+            return MapEntry(orderId, totalQuantity);
+          } catch (e) {
+            debugPrint('LOAD ORDER ITEMS ERROR ($orderId): $e');
+
+            return MapEntry<String, double>(orderId, 0);
+          }
+        }),
+      );
+
+      _orderQuantities = {
+        for (final entry in quantityResults)
+          if (entry.key.isNotEmpty) entry.key: entry.value,
+      };
+    } catch (e) {
+      debugPrint('LOAD ORDERS ERROR: $e');
+
       orders = [];
+      _orderQuantities = {};
     }
   }
+
+  // ============================================================
+  // ORDER HELPERS
+  // ============================================================
 
   DateTime? _parseOrderDate(dynamic order) {
     if (order is! Map) return null;
@@ -151,24 +215,151 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     return DateTime.tryParse(value.toString());
   }
 
+  String _getOrderId(dynamic order) {
+    if (order is! Map) return '';
+
+    final id = order['id'] ?? order['order_id'] ?? order['orderId'];
+
+    return id?.toString() ?? '';
+  }
+
+  void _openOrderDetail(dynamic order) {
+    final orderId = _getOrderId(order);
+
+    if (orderId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ID pesanan tidak ditemukan.')),
+      );
+      return;
+    }
+
+    context.pushNamed('orderDetail', pathParameters: {'id': orderId});
+  }
+
+  double _getOrderTotalQuantity(dynamic order) {
+    if (order is! Map) return 0;
+
+    final orderId = _getOrderId(order);
+
+    if (_orderQuantities.containsKey(orderId)) {
+      return _orderQuantities[orderId]!;
+    }
+
+    final items = order['order_items'] ?? order['items'] ?? order['orderItems'];
+
+    if (items is List) {
+      double total = 0;
+
+      for (final item in items) {
+        if (item is! Map) continue;
+
+        total += parseNum(item['quantity']);
+      }
+
+      return total;
+    }
+
+    return parseNum(
+      order['total_quantity'] ??
+          order['quantity'] ??
+          order['order_quantity'] ??
+          order['qty'],
+    );
+  }
+
+  String _formatQuantity(double quantity) {
+    if (quantity == quantity.truncateToDouble()) {
+      return quantity.toInt().toString();
+    }
+
+    return quantity
+        .toStringAsFixed(3)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+  }
+
+  String _resolveOrderNumber(dynamic order) {
+    if (order is! Map) return '-';
+
+    return (order['order_number'] ??
+            order['po_number'] ??
+            order['order_code'] ??
+            order['id'] ??
+            '-')
+        .toString();
+  }
+
+  String _resolveOrderStatus(dynamic order) {
+    if (order is! Map) return 'pending';
+
+    return (order['status'] ?? 'pending').toString().toLowerCase();
+  }
+
+  dynamic _resolveOrderTotal(dynamic order) {
+    if (order is! Map) return 0;
+
+    return order['total_price'] ?? order['total_amount'] ?? order['total'] ?? 0;
+  }
+
+  String _resolveBuyerName(dynamic order) {
+    if (order is! Map) return 'Owner';
+
+    final buyer = order['buyer'] ?? order['owner'] ?? order['business'];
+
+    if (buyer is Map) {
+      final name =
+          buyer['business_name'] ??
+          buyer['name'] ??
+          buyer['full_name'] ??
+          buyer['owner_name'];
+
+      if (name != null && name.toString().trim().isNotEmpty) {
+        return name.toString();
+      }
+    }
+
+    final directName =
+        order['buyer_business_name'] ??
+        order['business_name'] ??
+        order['buyer_name'] ??
+        order['owner_name'];
+
+    if (directName != null && directName.toString().trim().isNotEmpty) {
+      return directName.toString();
+    }
+
+    return 'Owner';
+  }
+
+  // ============================================================
+  // DASHBOARD STATISTICS
+  // ============================================================
+
   int _getPendingOrdersCount() {
-    return orders
-        .where(
-          (order) => order['status']?.toString().toLowerCase() == 'pending',
-        )
-        .length;
+    return orders.where((order) {
+      return _resolveOrderStatus(order) == 'pending';
+    }).length;
   }
 
   int _getActiveProductsCount() {
-    return myProducts
-        .where((product) => (product['is_available'] ?? false) == true)
-        .length;
+    return myProducts.where((product) {
+      if (product is! Map) return false;
+
+      final available = product['is_available'];
+
+      return available == true ||
+          available == 1 ||
+          available?.toString().toLowerCase() == 'true';
+    }).length;
   }
 
   int _getLowStockProductsCount() {
     return myProducts.where((product) {
+      if (product is! Map) return false;
+
       final stock = parseNum(product['stock']);
       final moq = parseNum(product['minimum_order_quantity']);
+
       final effectiveMoq = moq > 0 ? moq : 5;
 
       return stock > 0 && stock <= effectiveMoq * 2;
@@ -221,6 +412,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             builder: (context, constraints) {
               final isCompact = constraints.maxWidth < 360;
               final spacing = AppStyle.itemGap;
+
               final itemWidth = isCompact
                   ? (constraints.maxWidth - spacing) / 2
                   : (constraints.maxWidth - spacing * 2) / 3;
@@ -407,7 +599,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                   Text('Pesanan Masuk Terbaru', style: AppStyle.titleMd),
                   const SizedBox(height: AppStyle.space1),
                   Text(
-                    'Pantau pesanan terbaru',
+                    'Pantau pesanan terbaru dari pelanggan',
                     style: AppStyle.captionSm.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -429,7 +621,9 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: displayOrders.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppStyle.itemGap),
+            separatorBuilder: (_, _) {
+              return const SizedBox(height: AppStyle.itemGap);
+            },
             itemBuilder: (context, index) {
               return _buildOrderCard(displayOrders[index]);
             },
@@ -473,16 +667,17 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
+  // ============================================================
+  // ORDER CARD
+  // ============================================================
+
   Widget _buildOrderCard(dynamic order) {
-    final orderId = order['id'];
-    final orderNumber = order['order_number'] ?? orderId ?? '-';
-    final status = order['status']?.toString().toLowerCase() ?? 'pending';
-
+    final orderNumber = _resolveOrderNumber(order);
+    final status = _resolveOrderStatus(order);
     final orderDate = _parseOrderDate(order);
-    final orderItems = order['order_items'];
-    final itemCount = orderItems is List ? orderItems.length : 0;
 
-    final totalPrice = order['total_price'] ?? order['total'] ?? 0;
+    final itemQuantity = _getOrderTotalQuantity(order);
+    final totalPrice = _resolveOrderTotal(order);
 
     final formattedDate = orderDate == null
         ? '-'
@@ -496,15 +691,19 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header bar
+          // ORDER HEADER
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppStyle.space4,
-              vertical: AppStyle.space2,
+              vertical: AppStyle.space3,
             ),
             child: Row(
               children: [
-                const Icon(Icons.receipt_long_outlined, size: AppStyle.iconSm, color: AppStyle.primary),
+                const Icon(
+                  Icons.receipt_long_outlined,
+                  size: AppStyle.iconSm,
+                  color: AppStyle.primary,
+                ),
                 const SizedBox(width: AppStyle.space2),
                 Expanded(
                   child: Column(
@@ -520,10 +719,10 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                       ),
                       const SizedBox(height: AppStyle.space0),
                       Text(
-                        orderNumber.toString(),
+                        orderNumber,
                         style: AppStyle.bodySm.copyWith(
                           color: AppStyle.textPrimary,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -531,40 +730,56 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                     ],
                   ),
                 ),
+                const SizedBox(width: AppStyle.space2),
                 StatusBadge(status: status),
               ],
             ),
           ),
+
           const Divider(height: 1, color: AppStyle.divider),
+
+          // ORDER INFORMATION
           Padding(
             padding: const EdgeInsets.all(AppStyle.space4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildBuyerInformation(order),
+
                 const SizedBox(height: AppStyle.space3),
+
                 Divider(height: 1, color: AppStyle.divider),
+
                 const SizedBox(height: AppStyle.space3),
+
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: _buildOrderMeta(
                         Icons.calendar_today_outlined,
-                        'ORDER DATE',
+                        'TANGGAL PESANAN',
                         formattedDate,
                       ),
                     ),
+                    const SizedBox(width: AppStyle.space3),
                     Expanded(
                       child: _buildOrderMeta(
                         Icons.shopping_bag_outlined,
-                        'TOTAL ITEMS',
-                        '$itemCount item${itemCount == 1 ? '' : 's'}',
+                        'JUMLAH BARANG',
+                        '${_formatQuantity(itemQuantity)} unit',
                       ),
                     ),
                   ],
                 ),
+
                 const SizedBox(height: AppStyle.space3),
-                _buildOrderTotal(totalPrice),
+
+                Divider(height: 1, color: AppStyle.divider),
+
+                const SizedBox(height: AppStyle.space3),
+
+                _buildOrderTotal(totalPrice, order),
               ],
             ),
           ),
@@ -572,6 +787,10 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       ),
     );
   }
+
+  // ============================================================
+  // BUYER INFORMATION
+  // ============================================================
 
   Widget _buildBuyerInformation(dynamic order) {
     return Row(
@@ -595,7 +814,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'DIPESANKAN OLEH',
+                'DIPESAN OLEH',
                 style: AppStyle.captionSm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppStyle.textSecondary,
@@ -619,6 +838,10 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
+  // ============================================================
+  // ORDER META
+  // ============================================================
+
   Widget _buildOrderMeta(IconData icon, String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -635,12 +858,13 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                   fontWeight: FontWeight.w600,
                   color: AppStyle.textSecondary,
                 ),
+                maxLines: 2,
               ),
               const SizedBox(height: AppStyle.space1),
               Text(
                 value,
                 style: AppStyle.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: AppStyle.textPrimary,
                 ),
                 maxLines: 1,
@@ -653,7 +877,11 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
-  Widget _buildOrderTotal(dynamic totalPrice) {
+  // ============================================================
+  // ORDER TOTAL AND DETAIL BUTTON
+  // ============================================================
+
+  Widget _buildOrderTotal(dynamic totalPrice, dynamic order) {
     return Row(
       children: [
         Expanded(
@@ -674,15 +902,22 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                   color: AppStyle.primary,
                   fontWeight: FontWeight.w800,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
         ),
+        const SizedBox(width: AppStyle.space2),
         TextButton(
-          onPressed: null,
+          onPressed: () => _openOrderDetail(order),
           style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: AppStyle.space3, vertical: AppStyle.space2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppStyle.space3,
+              vertical: AppStyle.space2,
+            ),
             backgroundColor: AppStyle.primary.withAlpha(15),
+            foregroundColor: AppStyle.primary,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -705,20 +940,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
         ),
       ],
     );
-  }
-
-  String _resolveBuyerName(dynamic order) {
-    final buyer = order['buyer'];
-
-    if (buyer is Map && buyer['business_name']?.toString().isNotEmpty == true) {
-      return buyer['business_name'].toString();
-    }
-
-    if (buyer is Map && buyer['name']?.toString().isNotEmpty == true) {
-      return buyer['name'].toString();
-    }
-
-    return 'Owner';
   }
 
   // ============================================================
