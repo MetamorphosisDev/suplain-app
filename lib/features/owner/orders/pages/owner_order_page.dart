@@ -23,9 +23,30 @@ class OwnerOrderPage extends StatefulWidget {
 class _OwnerOrderPageState extends State<OwnerOrderPage> {
   List<dynamic> orders = [];
   List<dynamic> businessProfiles = [];
+
   bool isLoading = true;
   String? errorMessage;
   String? currentUserRole;
+
+  String selectedStatusFilter = 'all';
+
+  static const List<String> _statusFilters = [
+    'all',
+    'pending',
+    'confirmed',
+    'rejected',
+    'completed',
+    'cancelled',
+  ];
+
+  static const Map<String, String> _statusLabels = {
+    'all': 'Semua',
+    'pending': 'Menunggu',
+    'confirmed': 'Dikonfirmasi',
+    'rejected': 'Ditolak',
+    'completed': 'Selesai',
+    'cancelled': 'Dibatalkan',
+  };
 
   @override
   void initState() {
@@ -42,17 +63,19 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
   Future<void> _loadBusinessProfiles() async {
     try {
       final response = await ApiBusiness.getAllBusinessProfiles();
+
       if (!mounted) return;
+
       businessProfiles = parseListResponse(response);
-      if (mounted) setState(() {});
+      setState(() {});
     } catch (_) {
-      // Missing business profiles only affects the display name; the order
-      // list itself is unaffected, so ignore the failure.
+      // Missing business profiles only affects the display name.
     }
   }
 
   Future<void> _loadUserRole() async {
     final role = await RoleService.getCurrentUserRole();
+
     if (mounted) {
       setState(() => currentUserRole = role);
     }
@@ -67,13 +90,14 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     });
 
     try {
-      await Future.wait([APIClient.clearCache()]);
+      await APIClient.clearCache();
 
       final response = await OrderService.getOrders();
 
       if (!mounted) return;
 
       List<dynamic> orderList = [];
+
       if (response is Map &&
           response['success'] == true &&
           response['data'] is List) {
@@ -90,6 +114,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
       });
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         errorMessage = friendlyErrorMessage(e);
         isLoading = false;
@@ -97,12 +122,28 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     }
   }
 
-  String _getStatusLabel(String? status) => getOrderStatusLabel(status);
+  String _getStatusLabel(String? status) {
+    return getOrderStatusLabel(status);
+  }
 
-  String _formatDate(dynamic dateValue) => formatDateIndonesian(dateValue);
+  String _formatDate(dynamic dateValue) {
+    return formatDateIndonesian(dateValue);
+  }
+
+  List<dynamic> _filteredOrders() {
+    if (selectedStatusFilter == 'all') {
+      return orders;
+    }
+
+    return orders
+        .where((order) => order['status']?.toString() == selectedStatusFilter)
+        .toList();
+  }
 
   String _resolveBusinessName(String? userId) {
-    if (userId == null || userId.isEmpty) return 'Supplier';
+    if (userId == null || userId.isEmpty) {
+      return 'Supplier';
+    }
 
     for (final profile in businessProfiles) {
       if (profile is Map &&
@@ -115,10 +156,56 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     return 'Supplier';
   }
 
+  Widget _buildFilterChips() {
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        scrollDirection: Axis.horizontal,
+        itemCount: _statusFilters.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final status = _statusFilters[index];
+          final isSelected = selectedStatusFilter == status;
+
+          return GestureDetector(
+            onTap: () {
+              setState(() {
+                selectedStatusFilter = status;
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected ? AppStyle.primary : AppStyle.surface,
+                borderRadius: BorderRadius.circular(AppStyle.radiusMd),
+                border: Border.all(
+                  color: isSelected ? AppStyle.primary : AppStyle.border,
+                ),
+              ),
+              child: Text(
+                _statusLabels[status] ?? status,
+                style: AppStyle.bodySm.copyWith(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? Colors.white : AppStyle.textPrimary,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildOrderCard(dynamic order) {
     final orderNumber = order['order_number'] ?? order['id'] ?? '-';
+
     final totalPrice = order['total_price'] ?? order['total'] ?? 0;
+
     final status = order['status']?.toString() ?? 'pending';
+
     final orderDate =
         order['created_at'] ?? order['ordered_at'] ?? order['order_date'];
 
@@ -141,7 +228,6 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
@@ -151,6 +237,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   StatusBadge(status: status, label: statusLabel),
                 ],
               ),
@@ -165,7 +252,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      supplierName.toString(),
+                      supplierName,
                       style: AppStyle.body.copyWith(
                         color: AppStyle.textSecondary,
                       ),
@@ -184,24 +271,32 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
                     color: AppStyle.textSecondary,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    _formatDate(orderDate),
-                    style: AppStyle.body.copyWith(
-                      color: AppStyle.textSecondary,
+                  Expanded(
+                    child: Text(
+                      _formatDate(orderDate),
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   Icon(
                     Icons.attach_money_outlined,
                     size: 14,
                     color: AppStyle.textSecondary,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    NumberFormat.rupiahFormat(totalPrice),
-                    style: AppStyle.body.copyWith(
-                      color: AppStyle.primary,
-                      fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: Text(
+                      NumberFormat.rupiahFormat(totalPrice),
+                      style: AppStyle.body.copyWith(
+                        color: AppStyle.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -234,13 +329,17 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
 
   String? _itemCountLabel(dynamic order) {
     final items = order['order_items'];
+
     if (items is List && items.isNotEmpty) {
       return '${items.length} item';
     }
+
     return null;
   }
 
   Widget _buildEmptyState() {
+    final isFiltered = selectedStatusFilter != 'all';
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -254,13 +353,15 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Belum ada pesanan pembelian',
+              isFiltered ? 'Tidak Ada Pesanan' : 'Belum ada pesanan pembelian',
               style: AppStyle.title.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'Pesan bahan baku dari supplier untuk memulai transaksi.',
+              isFiltered
+                  ? 'Tidak ada pesanan dengan status ${_statusLabels[selectedStatusFilter]}.'
+                  : 'Pesan bahan baku dari supplier untuk memulai transaksi.',
               style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -299,25 +400,36 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     }
 
     if (errorMessage != null) {
-      return ErrorState(message: errorMessage, onAction: _loadOrders);
+      return ErrorState(message: errorMessage!, onAction: _loadOrders);
     }
 
-    if (orders.isEmpty) {
-      return SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: MediaQuery.of(context).size.height - 200,
-          ),
-          child: _buildEmptyState(),
+    final filteredOrders = _filteredOrders();
+
+    return Column(
+      children: [
+        const SizedBox(height: 12),
+        _buildFilterChips(),
+        const SizedBox(height: 12),
+        Expanded(
+          child: filteredOrders.isEmpty
+              ? SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.of(context).size.height - 280,
+                    ),
+                    child: _buildEmptyState(),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: filteredOrders.length,
+                  itemBuilder: (context, index) {
+                    return _buildOrderCard(filteredOrders[index]);
+                  },
+                ),
         ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: orders.length,
-      itemBuilder: (context, index) => _buildOrderCard(orders[index]),
+      ],
     );
   }
 }
