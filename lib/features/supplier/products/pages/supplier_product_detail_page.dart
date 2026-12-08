@@ -42,6 +42,16 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
     _loadInitialData();
   }
 
+  bool _parseAvailability(dynamic value) {
+    if (value == true || value == 1) return true;
+
+    if (value is String) {
+      return value.toLowerCase() == 'true' || value == '1';
+    }
+
+    return false;
+  }
+
   Future<void> _loadInitialData() async {
     await Future.wait([_loadUserRole(), loadLookups()]);
   }
@@ -158,27 +168,33 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
 
   Future<void> _toggleAvailability() async {
     final code = _product['code']?.toString();
-    if (code == null) return;
 
-    final currentAvailability = _product['is_available'] ?? false;
+    if (code == null || code.isEmpty) {
+      _showErrorToast('Kode produk tidak ditemukan');
+      return;
+    }
+
+    final currentAvailability = _parseAvailability(_product['is_available']);
+
     final newAvailability = !currentAvailability;
 
     try {
       await ProductService.updateProduct(code, {
         'is_available': newAvailability,
       });
+
       if (!mounted) return;
+
+      setState(() {
+        _product['is_available'] = newAvailability;
+      });
 
       _showSuccessToast(
         newAvailability ? 'Produk diaktifkan' : 'Produk dinonaktifkan',
       );
-      if (mounted) {
-        setState(() {
-          _product['is_available'] = newAvailability;
-        });
-      }
     } catch (e) {
       if (!mounted) return;
+
       _showErrorToast(friendlyErrorMessage(e));
     }
   }
@@ -261,7 +277,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
 
     final minOrderLabel = minOrderValue + (unit.isNotEmpty ? ' $unit' : '');
 
-    final isAvailable = _product['is_available'] == true;
+    final isAvailable = _parseAvailability(_product['is_available']);
 
     final infoRows = <(String, String)>[
       if (category.isNotEmpty) ('Kategori', category),
