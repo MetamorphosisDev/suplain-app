@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../client/api_client.dart';
 
 class ProductService {
@@ -21,15 +24,45 @@ class ProductService {
     return APIClient.get('/products/my');
   }
 
+  static Future<Map<String, dynamic>> _prepareData(
+    Map<String, dynamic> data,
+  ) async {
+    final result = Map<String, dynamic>.from(data);
+    final image = result['image'];
+
+    if (image is XFile) {
+      result['image'] = await MultipartFile.fromFile(
+        image.path,
+        filename: image.name,
+      );
+    } else if (image is String) {
+      result.remove('image');
+    }
+
+    return result;
+  }
+
   static Future<dynamic> createProduct(Map<String, dynamic> data) async {
-    return APIClient.post('/products', data);
+    final preparedData = await _prepareData(data);
+
+    if (preparedData['image'] is MultipartFile) {
+      return APIClient.postMultipart('/products', preparedData);
+    }
+
+    return APIClient.post('/products', preparedData);
   }
 
   static Future<dynamic> updateProduct(
     String code,
     Map<String, dynamic> data,
   ) async {
-    return APIClient.put('/products/$code', data);
+    final preparedData = await _prepareData(data);
+
+    if (preparedData['image'] is MultipartFile) {
+      return APIClient.putMultipart('/products/$code', preparedData);
+    }
+
+    return APIClient.put('/products/$code', preparedData);
   }
 
   static Future<dynamic> updateProductStock(
