@@ -16,7 +16,6 @@ import 'package:suplain_application/api/services/order_service.dart';
 import 'package:suplain_application/api/services/product_service.dart';
 import 'package:suplain_application/api/services/payment_service.dart';
 import 'package:suplain_application/api/services/role_service.dart';
-import 'package:suplain_application/api/client/api_client.dart';
 
 class SupplierOrderDetailPage extends StatefulWidget {
   final String orderId;
@@ -30,15 +29,18 @@ class SupplierOrderDetailPage extends StatefulWidget {
 
 class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
   Map<String, dynamic>? order;
+  Map<String, dynamic>? payment;
+
   List<dynamic> orderItems = [];
   List<dynamic> statusHistories = [];
-  List<dynamic> businessProfiles = [];
-  Map<String, dynamic>? payment;
+
   Map<String, dynamic> _productLookup = {};
+
   bool isLoading = true;
+  bool isProcessing = false;
+
   String? errorMessage;
   String? currentUserRole;
-  bool isProcessing = false;
 
   @override
   void initState() {
@@ -46,43 +48,26 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     _loadInitialData();
   }
 
+  // ============================================================
+  // INITIAL DATA
+  // ============================================================
+
   Future<void> _loadInitialData() async {
     await _loadUserRole();
     await _loadOrderDetail();
-    await _loadSupplierProducts();
-    await _loadPayment();
   }
 
   Future<void> _loadUserRole() async {
-    final role = await RoleService.getCurrentUserRole();
-    if (mounted) {
-      setState(() => currentUserRole = role);
-    }
-  }
-
-  Future<void> _loadSupplierProducts() async {
-    final supplierId = order?['supplier_id']?.toString();
-    if (supplierId == null || supplierId.isEmpty) return;
-
     try {
-      final response = await ProductService.getProductsBySupplier(supplierId);
+      final role = await RoleService.getCurrentUserRole();
+
       if (!mounted) return;
 
-      final List<dynamic> products = parseListResponse(response);
-      if (products.isNotEmpty) {
-        final Map<String, dynamic> lookup = {};
-        for (final product in products) {
-          final code = product['code']?.toString();
-          if (code != null && code.isNotEmpty) {
-            lookup[code] = product;
-          }
-        }
-        if (mounted) {
-          setState(() => _productLookup = lookup);
-        }
-      }
-    } catch (_) {
-      // Product lookup failure only affects images; ignore.
+      setState(() {
+        currentUserRole = role;
+      });
+    } catch (e) {
+      debugPrint('LOAD USER ROLE ERROR: $e');
     }
   }
 
@@ -95,52 +80,119 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     });
 
     try {
-      await APIClient.clearCache();
-
+      // 1. Load order
       final orderResponse = await OrderService.getOrderById(widget.orderId);
 
       if (!mounted) return;
 
+      Map<String, dynamic>? loadedOrder;
+
       if (orderResponse is Map &&
           orderResponse['success'] == true &&
           orderResponse['data'] is Map) {
-        order = Map<String, dynamic>.from(orderResponse['data'] as Map);
+        loadedOrder = Map<String, dynamic>.from(orderResponse['data'] as Map);
+      } else if (orderResponse is Map && orderResponse['data'] is Map) {
+        loadedOrder = Map<String, dynamic>.from(orderResponse['data'] as Map);
       } else if (orderResponse is Map) {
-        order = Map<String, dynamic>.from(orderResponse);
+        loadedOrder = Map<String, dynamic>.from(orderResponse);
       }
 
-      if (order == null) {
+      if (loadedOrder == null || loadedOrder.isEmpty) {
         throw Exception('Pesanan tidak ditemukan.');
       }
 
+      order = loadedOrder;
+
+      // 2. Load order items
       try {
-        final itemsResponse = await OrderService.getOrderItems(widget.orderId);
+        final response = await OrderService.getOrderItems(widget.orderId);
+
         if (!mounted) return;
-        orderItems = parseListResponse(itemsResponse);
-      } catch (_) {
-        if (!mounted) return;
+
+        orderItems = parseListResponse(response);
+      } catch (e) {
+        debugPrint('LOAD ORDER ITEMS ERROR: $e');
         orderItems = [];
       }
 
+      // 3. Load status histories
       try {
-        final historyResponse = await OrderService.getOrderStatusHistories(
+        final response = await OrderService.getOrderStatusHistories(
           widget.orderId,
         );
+
         if (!mounted) return;
-        statusHistories = parseListResponse(historyResponse);
-      } catch (_) {
-        if (!mounted) return;
+
+        statusHistories = parseListResponse(response);
+      } catch (e) {
+        debugPrint('LOAD STATUS HISTORY ERROR: $e');
         statusHistories = [];
       }
 
+      // 4. Load supplier products
+      await _loadSupplierProducts();
+
       if (!mounted) return;
-      setState(() => isLoading = false);
-    } catch (e) {
+
+      // 5. Load payment
+      await _loadPayment();
+
       if (!mounted) return;
+
+      debugPrint('ORDER DETAIL LOADED');
+      debugPrint('ORDER STATUS: ${order?['status']}');
+      debugPrint(
+        'PAYMENT STATUS: '
+        '${payment?['payment_status'] ?? payment?['status']}',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('LOAD ORDER DETAIL ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
       setState(() {
         errorMessage = e.toString().replaceFirst('Exception: ', '');
-        isLoading = false;
       });
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadSupplierProducts() async {
+    final supplierId = order?['supplier_id']?.toString();
+
+    if (supplierId == null || supplierId.isEmpty) return;
+
+    try {
+      final response = await ProductService.getProductsBySupplier(supplierId);
+
+      if (!mounted) return;
+
+      final products = parseListResponse(response);
+      final lookup = <String, dynamic>{};
+
+      for (final product in products) {
+        if (product is! Map) continue;
+
+        final code = product['code']?.toString();
+
+        if (code != null && code.isNotEmpty) {
+          lookup[code] = product;
+        }
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _productLookup = lookup;
+      });
+    } catch (e) {
+      debugPrint('LOAD SUPPLIER PRODUCTS ERROR: $e');
     }
   }
 
@@ -148,37 +200,70 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     if (order == null) return;
 
     try {
-      final response = await PaymentService.getPaymentByOrder(widget.orderId);
-      if (!mounted) return;
+      dynamic response;
 
-      if (response is Map && response['data'] is Map) {
-        setState(
-          () => payment = Map<String, dynamic>.from(
-            response['data'] as Map<String, dynamic>,
-          ),
-        );
-      } else if (response is Map) {
-        setState(() => payment = Map<String, dynamic>.from(response));
+      try {
+        response = await PaymentService.checkPaymentStatus(widget.orderId);
+      } catch (e) {
+        debugPrint('PAYMENT STATUS CHECK FAILED: $e');
+
+        response = await PaymentService.getPaymentByOrder(widget.orderId);
       }
-    } catch (_) {
-      // Payment may not exist yet for pending orders — that's not an error.
+
+      if (!mounted || response is! Map) return;
+
+      dynamic paymentData = response['data'] ?? response;
+
+      if (paymentData is Map && paymentData['payment'] is Map) {
+        paymentData = paymentData['payment'];
+      }
+
+      if (paymentData is Map) {
+        setState(() {
+          payment = Map<String, dynamic>.from(paymentData);
+        });
+
+        debugPrint(
+          'PAYMENT STATUS: '
+          '${payment?['payment_status'] ?? payment?['status']}',
+        );
+      }
+    } catch (e) {
+      debugPrint('LOAD PAYMENT ERROR: $e');
     }
   }
 
-  String _getStatusLabel(String? status) => getOrderStatusLabel(status);
+  // ============================================================
+  // HELPERS
+  // ============================================================
+
+  String _getStatusLabel(String? status) {
+    return getOrderStatusLabel(status);
+  }
 
   Color _getStatusColor(String? status) {
     return AppStyle.getStatusColor(status);
   }
 
-  String _formatDate(dynamic dateValue) => formatDateTimeIndonesian(dateValue);
+  String _formatDate(dynamic value) {
+    return formatDateTimeIndonesian(value);
+  }
 
-  String _formatDateShort(dynamic dateValue) => formatDateIndonesian(dateValue);
+  String _formatDateShort(dynamic value) {
+    return formatDateIndonesian(value);
+  }
 
-  bool get _isPending => (order?['status'] ?? '').toLowerCase() == 'pending';
+  bool get _isPending =>
+      (order?['status'] ?? '').toString().toLowerCase() == 'pending';
+
   bool get _isConfirmed =>
-      (order?['status'] ?? '').toLowerCase() == 'confirmed';
+      (order?['status'] ?? '').toString().toLowerCase() == 'confirmed';
+
   bool get _isSupplier => RoleService.isSupplier(currentUserRole);
+
+  // ============================================================
+  // UPDATE ORDER STATUS
+  // ============================================================
 
   Future<void> _updateOrderStatus(String newStatus) async {
     String confirmMessage;
@@ -201,72 +286,84 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         return;
     }
 
+    if (isProcessing || isLoading) return;
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('$buttonText Order'),
-        content: Text(confirmMessage),
-        actions: [
-          AppButtonBuilder(
-            button: AppButtonBuilder.text(
-              label: 'Batal',
-              onPressed: () => Navigator.pop(context, false),
-              size: AppButtonSize.sm,
-            ),
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-          AppButtonBuilder(
-            button: AppButtonBuilder.primary(
-              label: buttonText,
-              onPressed: () => Navigator.pop(context, true),
-              size: AppButtonSize.sm,
-              width: 120,
-              backgroundColor: newStatus == 'rejected' ? AppStyle.error : null,
+          title: Text('$buttonText Order'),
+          content: Text(confirmMessage),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop(false);
+              },
+              child: const Text('Batal'),
             ),
-          ),
-        ],
-      ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: newStatus == 'rejected'
+                    ? AppStyle.error
+                    : AppStyle.primary,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(true);
+              },
+              child: Text(buttonText),
+            ),
+          ],
+        );
+      },
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
-    setState(() => isProcessing = true);
+    setState(() {
+      isProcessing = true;
+    });
 
     try {
       final response = await OrderService.updateOrderStatus(widget.orderId, {
         'status': newStatus,
       });
 
+      debugPrint('ORDER UPDATE RESPONSE: $response');
+
       if (!mounted) return;
 
-      if (response is Map && response['success'] == true) {
-        String successMessage;
-        switch (newStatus) {
-          case 'confirmed':
-            successMessage = 'Pesanan dikonfirmasi';
-            break;
-          case 'rejected':
-            successMessage = 'Pesanan ditolak';
-            break;
-          case 'completed':
-            successMessage = 'Pesanan selesai';
-            break;
-          default:
-            successMessage = 'Status diperbarui';
-        }
-
-        CustomToast.show(
-          context,
-          message: successMessage,
-          icon: Icons.check_circle,
-          color: Colors.green,
+      if (response is! Map || response['success'] != true) {
+        throw Exception(
+          response is Map
+              ? response['message'] ?? 'Gagal memperbarui status pesanan'
+              : 'Respons server tidak valid',
         );
-        await _loadOrderDetail();
-      } else {
-        throw Exception(response['message'] ?? 'Gagal memperbarui status');
       }
-    } catch (e) {
+
+      CustomToast.show(
+        context,
+        message: newStatus == 'confirmed'
+            ? 'Pesanan berhasil dikonfirmasi'
+            : newStatus == 'rejected'
+            ? 'Pesanan berhasil ditolak'
+            : 'Pesanan berhasil diselesaikan',
+        icon: Icons.check_circle,
+        color: Colors.green,
+      );
+
+      // Sudah memuat order, produk, dan payment sekaligus.
+      await _loadOrderDetail();
+    } catch (e, stackTrace) {
+      debugPrint('ORDER UPDATE ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
       if (!mounted) return;
+
       CustomToast.show(
         context,
         message: e.toString().replaceFirst('Exception: ', ''),
@@ -274,26 +371,44 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         color: Colors.red,
       );
     } finally {
-      if (mounted) setState(() => isProcessing = false);
+      if (mounted) {
+        setState(() {
+          isProcessing = false;
+        });
+      }
     }
   }
 
+  // ============================================================
+  // BUILD
+  // ============================================================
+
   @override
   Widget build(BuildContext context) {
-    final status = order?['status']?.toString() ?? 'pending';
+    // Status pada header adalah status PESANAN.
+    // Jangan mengambil status pembayaran di sini.
+    final status = (order?['status'] ?? 'pending').toString().toLowerCase();
+
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go('/orders');
+        if (!didPop) {
+          context.go('/orders');
+        }
       },
       child: Scaffold(
-      backgroundColor: AppStyle.background,
-      appBar: Appbar(showBack: true, title: 'Detail Pesanan', fallbackLocation: '/orders', onBack: () => context.go('/orders')),
-      body: SafeArea(child: _buildBody(statusLabel, statusColor)),
-      bottomNavigationBar: _buildBottomActions(),
+        backgroundColor: AppStyle.background,
+        appBar: Appbar(
+          showBack: true,
+          title: 'Detail Pesanan',
+          fallbackLocation: '/orders',
+          onBack: () => context.go('/orders'),
+        ),
+        body: SafeArea(child: _buildBody(statusLabel, statusColor)),
+        bottomNavigationBar: _buildBottomActions(),
       ),
     );
   }
@@ -323,6 +438,24 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       );
     }
 
+    if (order == null) {
+      return RefreshIndicator(
+        color: AppStyle.primary,
+        onRefresh: _loadOrderDetail,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            SizedBox(height: 100),
+            EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: 'Pesanan Tidak Ditemukan',
+              message: 'Pesanan yang Anda cari tidak ada atau telah dihapus.',
+            ),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       color: AppStyle.primary,
       onRefresh: _loadOrderDetail,
@@ -332,46 +465,43 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (order == null)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: const EmptyState(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'Pesanan Tidak Ditemukan',
-                    message:
-                        'Pesanan yang Anda cari tidak ada atau telah dihapus.',
-                  ),
-                ),
-              )
-            else ...[
-              _buildOrderHeaderCard(statusLabel, statusColor),
+            _buildOrderHeaderCard(statusLabel, statusColor),
+            const SizedBox(height: 16),
+            _buildOrderItemsCard(),
+            const SizedBox(height: 16),
+            _buildOrderSummaryCard(),
+            const SizedBox(height: 16),
+            if (payment != null) _buildPaymentCard(),
+            const SizedBox(height: 16),
+            if (isPresent(order?['notes'])) ...[
+              _buildNotesSection(),
               const SizedBox(height: 16),
-              _buildOrderItemsCard(),
-              const SizedBox(height: 16),
-              _buildOrderSummaryCard(),
-              const SizedBox(height: 16),
-              if (payment != null) _buildPaymentCard(),
-              const SizedBox(height: 16),
-              if (isPresent(order!['notes'])) ...[
-                _buildNotesSection(),
-                const SizedBox(height: 16),
-              ],
-              if (statusHistories.isNotEmpty) _buildStatusHistoryCard(),
-              const SizedBox(height: 24),
             ],
+            if (statusHistories.isNotEmpty) _buildStatusHistoryCard(),
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
 
+  // ============================================================
+  // ORDER HEADER
+  // ============================================================
+
   Widget _buildOrderHeaderCard(String statusLabel, Color statusColor) {
+    final orderData = order ?? {};
+
     final orderNumber =
-        order!['order_number']?.toString() ?? order!['id']?.toString() ?? '-';
-    final orderDate = order!['ordered_at'] ?? order!['created_at'];
-    final totalPrice = parseNum(order!['total_price']);
-    final status = order!['status']?.toString() ?? 'pending';
+        orderData['order_number']?.toString() ??
+        orderData['id']?.toString() ??
+        '-';
+
+    final orderDate = orderData['ordered_at'] ?? orderData['created_at'];
+
+    final totalPrice = parseNum(orderData['total_price']);
+
+    final status = orderData['status']?.toString() ?? 'pending';
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -412,10 +542,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    StatusBadge(
-                      status: status,
-                      label: statusLabel,
-                    ),
+                    StatusBadge(status: status, label: statusLabel),
                     const SizedBox(height: 6),
                     Text(
                       _formatDateShort(orderDate),
@@ -486,6 +613,10 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // ORDER ITEMS
+  // ============================================================
+
   Widget _buildOrderItemsCard() {
     final totalQuantity = orderItems.fold<double>(
       0,
@@ -513,7 +644,8 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                 ),
                 if (orderItems.isNotEmpty)
                   Text(
-                    '${orderItems.length} · ${NumberFormat.formatStock(totalQuantity)} total',
+                    '${orderItems.length} · '
+                    '${NumberFormat.formatStock(totalQuantity)} total',
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -549,8 +681,9 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                 itemCount: orderItems.length,
                 separatorBuilder: (context, index) =>
                     Divider(height: 1, color: AppStyle.border.withAlpha(80)),
-                itemBuilder: (context, index) =>
-                    _buildOrderItemCard(orderItems[index]),
+                itemBuilder: (context, index) {
+                  return _buildOrderItemCard(orderItems[index]);
+                },
               ),
           ],
         ),
@@ -559,17 +692,26 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
   }
 
   Widget _buildOrderItemCard(dynamic item) {
+    if (item is! Map) {
+      return const SizedBox.shrink();
+    }
+
     final productName = isPresent(item['product_name'])
         ? item['product_name'].toString()
         : '-';
+
     final productCode = isPresent(item['product_code'])
         ? item['product_code'].toString()
         : '';
+
     final quantity = parseNum(item['quantity']);
+
     final unit = isPresent(item['unit_name'])
         ? item['unit_name'].toString()
         : '';
+
     final unitPrice = parseNum(item['unit_price']);
+
     final subtotal = item['subtotal'] == null
         ? (unitPrice * quantity).roundToDouble()
         : parseNum(item['subtotal']);
@@ -577,9 +719,19 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     final productData = productCode.isNotEmpty
         ? _productLookup[productCode]
         : null;
-    final imageUrl = productData?['image_url']?.toString() ?? '';
-    final category = isPresent(productData?['category_name'])
-        ? productData!['category_name'].toString()
+
+    final imageUrl =
+        [
+              item['image_url'],
+              item['product_image_url'],
+              productData is Map ? productData['image_url'] : null,
+            ]
+            .map((value) => value?.toString().trim() ?? '')
+            .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+
+    final category =
+        isPresent(productData is Map ? productData['category_name'] : null)
+        ? productData['category_name'].toString()
         : (isPresent(item['category_name'])
               ? item['category_name'].toString()
               : '');
@@ -697,7 +849,8 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${NumberFormat.formatStock(quantity)}${unit.isNotEmpty ? ' $unit' : ''}',
+                            '${NumberFormat.formatStock(quantity)}'
+                            '${unit.isNotEmpty ? ' $unit' : ''}',
                             style: AppStyle.caption.copyWith(
                               color: AppStyle.primary,
                               fontWeight: FontWeight.w700,
@@ -730,6 +883,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -752,20 +906,22 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // ORDER SUMMARY
+  // ============================================================
+
   Widget _buildOrderSummaryCard() {
-    final subtotal = orderItems.fold<double>(
-      0,
-      (sum, item) =>
-          sum +
+    final subtotal = orderItems.fold<double>(0, (sum, item) {
+      if (item is! Map) return sum;
+
+      return sum +
           parseNum(
-            item is Map
-                ? item['subtotal'] ??
-                      (parseNum(item['unit_price']) *
-                          parseNum(item['quantity']))
-                : null,
-          ),
-    );
-    final totalPrice = parseNum(order!['total_price']);
+            item['subtotal'] ??
+                (parseNum(item['unit_price']) * parseNum(item['quantity'])),
+          );
+    });
+
+    final totalPrice = parseNum(order?['total_price']);
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -778,11 +934,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
           children: [
             Text('Ringkasan Pesanan', style: AppStyle.title),
             const SizedBox(height: 16),
-            _summaryRow(
-              'Subtotal',
-              NumberFormat.rupiahFormat(subtotal),
-              isTotal: false,
-            ),
+            _summaryRow('Subtotal', NumberFormat.rupiahFormat(subtotal)),
             const Divider(height: 24, color: AppStyle.border),
             _summaryRow(
               'Total',
@@ -835,18 +987,38 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     );
   }
 
-  Widget _buildPaymentCard() {
-    if (payment == null) return const SizedBox.shrink();
+  // ============================================================
+  // PAYMENT
+  // ============================================================
 
-    final status = payment!['status']?.toString() ?? 'pending';
-    final method = payment!['payment_method']?.toString() ?? '';
+  Widget _buildPaymentCard() {
+    final paymentData = payment;
+
+    if (paymentData == null) {
+      return const SizedBox.shrink();
+    }
+
+    final status =
+        (paymentData['payment_status'] ?? paymentData['status'] ?? 'pending')
+            .toString()
+            .toLowerCase();
+
+    final method = paymentData['payment_method']?.toString() ?? '';
+
     final methodDisplay = method.isNotEmpty ? method : '-';
+
     final amount = parseNum(
-      payment!['amount'] ?? payment!['total'] ?? payment!['total_price'],
+      paymentData['amount'] ??
+          paymentData['total'] ??
+          paymentData['total_price'],
     );
+
     final date =
-        payment!['paid_at'] ?? payment!['created_at'] ?? payment!['updated_at'];
-    final ref = payment!['reference']?.toString() ?? '';
+        paymentData['paid_at'] ??
+        paymentData['created_at'] ??
+        paymentData['updated_at'];
+
+    final ref = paymentData['reference']?.toString() ?? '';
 
     final statusLabel = _getPaymentStatusLabel(status);
     final statusColor = _getPaymentStatusColor(status);
@@ -906,12 +1078,9 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
             _paymentInfoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
             if (date != null &&
                 date.toString().isNotEmpty &&
-                date.toString() != 'null') ...[
+                date.toString() != 'null')
               _paymentInfoRow('Tanggal', _formatDate(date)),
-            ],
-            if (ref.isNotEmpty) ...[
-              _paymentInfoRow('Referensi', ref.toString()),
-            ],
+            if (ref.isNotEmpty) _paymentInfoRow('Referensi', ref),
           ],
         ),
       ),
@@ -953,7 +1122,10 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         return 'Lunas';
       case 'pending':
         return 'Menunggu Pembayaran';
+      case 'waiting_verification':
+        return 'Menunggu Verifikasi';
       case 'failed':
+      case 'rejected':
         return 'Gagal';
       case 'expired':
         return 'Kadaluarsa';
@@ -969,9 +1141,12 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       case 'pending':
         return AppStyle.statusPending;
       case 'failed':
+      case 'rejected':
         return AppStyle.statusRejected;
       case 'expired':
         return AppStyle.statusCancelled;
+      case 'waiting_verification':
+        return AppStyle.statusPending;
       default:
         return AppStyle.textSecondary;
     }
@@ -982,8 +1157,10 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       case 'paid':
         return Icons.check_circle_outline;
       case 'pending':
+      case 'waiting_verification':
         return Icons.hourglass_empty;
       case 'failed':
+      case 'rejected':
         return Icons.error_outline;
       case 'expired':
         return Icons.access_time;
@@ -992,8 +1169,12 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     }
   }
 
+  // ============================================================
+  // NOTES
+  // ============================================================
+
   Widget _buildNotesSection() {
-    final notes = order!['notes']?.toString() ?? '';
+    final notes = order?['notes']?.toString() ?? '';
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1025,6 +1206,10 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // STATUS HISTORY
+  // ============================================================
+
   Widget _buildStatusHistoryCard() {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1041,11 +1226,11 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
               children: statusHistories.asMap().entries.map((entry) {
                 final index = entry.key;
                 final history = entry.value;
-                final isLast = index == statusHistories.length - 1;
+
                 return _buildStatusHistoryItem(
                   history,
                   isFirst: index == 0,
-                  isLast: isLast,
+                  isLast: index == statusHistories.length - 1,
                 );
               }).toList(),
             ),
@@ -1060,14 +1245,22 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     bool isFirst = false,
     bool isLast = false,
   }) {
+    if (history is! Map) {
+      return const SizedBox.shrink();
+    }
+
     final status =
         history['new_status']?.toString() ??
         history['status']?.toString() ??
         '';
+
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
+
     final changedAt = history['created_at'] ?? history['changed_at'];
+
     final changedBy = history['changed_by']?.toString() ?? 'Sistem';
+
     final note = history['note']?.toString() ?? '';
 
     return Padding(
@@ -1161,10 +1354,15 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // BOTTOM ACTIONS
+  // ============================================================
+
   Widget _buildBottomActions() {
-    final isPending = _isPending;
-    final isConfirmed = _isConfirmed;
-    final isSupplier = _isSupplier;
+    // Jangan tampilkan tombol sebelum data order siap.
+    if (isLoading || errorMessage != null || order == null) {
+      return const SizedBox.shrink();
+    }
 
     if (isProcessing) {
       return SafeArea(
@@ -1179,7 +1377,11 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       );
     }
 
-    List<Widget> actions = [];
+    final isPending = _isPending;
+    final isConfirmed = _isConfirmed;
+    final isSupplier = _isSupplier;
+
+    final List<Widget> actions = [];
 
     if (isSupplier) {
       if (isPending) {
@@ -1263,6 +1465,10 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       ),
     );
   }
+
+  // ============================================================
+  // SKELETON
+  // ============================================================
 
   Widget _buildSkeleton() {
     return ListView(

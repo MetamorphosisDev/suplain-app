@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -17,7 +16,7 @@ import 'package:suplain_application/api/services/business_service.dart';
 import 'package:suplain_application/api/services/product_service.dart';
 import 'package:suplain_application/api/services/payment_service.dart';
 import 'package:suplain_application/api/services/role_service.dart';
-import 'package:suplain_application/api/client/api_client.dart';
+
 import '../components/product_selection_sheet.dart';
 
 class OwnerOrderDetailPage extends StatefulWidget {
@@ -36,10 +35,12 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   List<dynamic> businessProfiles = [];
   Map<String, dynamic>? payment;
   Map<String, dynamic> _productLookup = {};
+
   bool isLoading = true;
+  bool isProcessing = false;
+
   String? errorMessage;
   String? currentUserRole;
-  bool isProcessing = false;
 
   @override
   void initState() {
@@ -57,45 +58,53 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
   Future<void> _loadUserRole() async {
     final role = await RoleService.getCurrentUserRole();
-    if (mounted) {
-      setState(() => currentUserRole = role);
-    }
+
+    if (!mounted) return;
+
+    setState(() => currentUserRole = role);
   }
 
   Future<void> _loadBusinessProfiles() async {
     try {
       final response = await ApiBusiness.getAllBusinessProfiles();
+
       if (!mounted) return;
+
       businessProfiles = parseListResponse(response);
-      if (mounted) setState(() {});
+      setState(() {});
     } catch (_) {
-      // Missing profiles only affect the display name; ignore the failure.
+      // Profile hanya digunakan untuk informasi supplier.
     }
   }
 
   Future<void> _loadSupplierProducts() async {
     final supplierId = order?['supplier_id']?.toString();
+
     if (supplierId == null || supplierId.isEmpty) return;
 
     try {
       final response = await ProductService.getProductsBySupplier(supplierId);
+
       if (!mounted) return;
 
-      final List<dynamic> products = parseListResponse(response);
-      if (products.isNotEmpty) {
-        final Map<String, dynamic> lookup = {};
-        for (final product in products) {
-          final code = product['code']?.toString();
-          if (code != null && code.isNotEmpty) {
-            lookup[code] = product;
-          }
-        }
-        if (mounted) {
-          setState(() => _productLookup = lookup);
+      final products = parseListResponse(response);
+      final lookup = <String, dynamic>{};
+
+      for (final product in products) {
+        if (product is! Map) continue;
+
+        final code = product['code']?.toString();
+
+        if (code != null && code.isNotEmpty) {
+          lookup[code] = Map<String, dynamic>.from(product);
         }
       }
+
+      if (!mounted) return;
+
+      setState(() => _productLookup = lookup);
     } catch (_) {
-      // Product lookup failure only affects images; ignore.
+      // Product lookup hanya digunakan untuk gambar produk.
     }
   }
 
@@ -108,8 +117,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     });
 
     try {
-      await APIClient.clearCache();
-
       final orderResponse = await OrderService.getOrderById(widget.orderId);
 
       if (!mounted) return;
@@ -128,7 +135,9 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       try {
         final itemsResponse = await OrderService.getOrderItems(widget.orderId);
+
         if (!mounted) return;
+
         orderItems = parseListResponse(itemsResponse);
       } catch (_) {
         if (!mounted) return;
@@ -139,7 +148,9 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         final historyResponse = await OrderService.getOrderStatusHistories(
           widget.orderId,
         );
+
         if (!mounted) return;
+
         statusHistories = parseListResponse(historyResponse);
       } catch (_) {
         if (!mounted) return;
@@ -147,9 +158,11 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       }
 
       if (!mounted) return;
+
       setState(() => isLoading = false);
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         errorMessage = e.toString().replaceFirst('Exception: ', '');
         isLoading = false;
@@ -157,39 +170,81 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
+  // ============================================================
+  // PAYMENT
+  // Backend mengirim payment_status, bukan hanya status.
+  // ============================================================
+
   Future<void> _loadPayment() async {
     if (order == null) return;
 
     try {
-      final response = await PaymentService.getPaymentByOrder(widget.orderId);
+      dynamic response;
+
+      try {
+        response = await PaymentService.checkPaymentStatus(widget.orderId);
+      } catch (e) {
+        debugPrint('Payment status check failed: $e');
+
+        response = await PaymentService.getPaymentByOrder(widget.orderId);
+      }
+
+      if (!mounted || response is! Map) return;
+
+      dynamic paymentData = response['data'] ?? response;
+
+      if (paymentData is Map && paymentData['payment'] is Map) {
+        paymentData = paymentData['payment'];
+      }
+
+      if (paymentData is! Map) return;
+
+      final paymentResult = Map<String, dynamic>.from(paymentData);
+
       if (!mounted) return;
 
-      if (response is Map && response['data'] is Map) {
-        setState(
-          () => payment = Map<String, dynamic>.from(
-            response['data'] as Map<String, dynamic>,
-          ),
-        );
-      } else if (response is Map) {
-        setState(() => payment = Map<String, dynamic>.from(response));
-      }
-    } catch (_) {
-      // Payment may not exist yet for pending orders — that's not an error.
+      setState(() {
+        payment = paymentResult;
+      });
+
+      debugPrint(
+        'PAYMENT STATUS: '
+        '${payment?['payment_status'] ?? payment?['status']}',
+      );
+    } catch (e) {
+      debugPrint('Failed to load payment: $e');
     }
   }
 
-  String _getStatusLabel(String? status) => getOrderStatusLabel(status);
+  String _getPaymentStatus() {
+    return (payment?['payment_status'] ?? payment?['status'] ?? 'pending')
+        .toString()
+        .toLowerCase();
+  }
+
+  String _getStatusLabel(String? status) {
+    return getOrderStatusLabel(status);
+  }
 
   Color _getStatusColor(String? status) {
     return AppStyle.getStatusColor(status);
   }
 
-  String _formatDate(dynamic dateValue) => formatDateTimeIndonesian(dateValue);
+  String _formatDate(dynamic dateValue) {
+    return formatDateTimeIndonesian(dateValue);
+  }
 
-  String _formatDateShort(dynamic dateValue) => formatDateIndonesian(dateValue);
+  String _formatDateShort(dynamic dateValue) {
+    return formatDateIndonesian(dateValue);
+  }
 
-  bool get _isPending => (order?['status'] ?? '').toLowerCase() == 'pending';
-  bool get _isOwner => RoleService.isOwner(currentUserRole);
+  bool get _isPending {
+    return (order?['status'] ?? '').toString().toLowerCase() == 'pending';
+  }
+
+  bool get _isOwner {
+    return RoleService.isOwner(currentUserRole);
+  }
 
   Map<dynamic, dynamic>? _matchingProfile(String? userId) {
     if (userId == null || userId.isEmpty) return null;
@@ -203,6 +258,10 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     return null;
   }
 
+  // ============================================================
+  // EDIT ORDER NOTES
+  // ============================================================
+
   Future<void> _showEditNotesDialog() async {
     if (!_isPending) return;
 
@@ -212,7 +271,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Edit Catatan Pesanan'),
         content: TextField(
@@ -225,11 +284,11 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary),
             child: const Text('Simpan'),
           ),
@@ -237,11 +296,16 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
 
-    if (confirmed != true) return;
-    await _updateOrderNotes(notesController.text.trim());
+    if (confirmed == true) {
+      await _updateOrderNotes(notesController.text.trim());
+    }
+
+    notesController.dispose();
   }
 
   Future<void> _updateOrderNotes(String notes) async {
+    if (isProcessing) return;
+
     setState(() => isProcessing = true);
 
     try {
@@ -258,12 +322,18 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           icon: Icons.check_circle,
           color: Colors.green,
         );
+
         await _loadOrderDetail();
       } else {
-        throw Exception(response['message'] ?? 'Gagal memperbarui catatan');
+        throw Exception(
+          response is Map
+              ? response['message'] ?? 'Gagal memperbarui catatan'
+              : 'Gagal memperbarui catatan',
+        );
       }
     } catch (e) {
       if (!mounted) return;
+
       CustomToast.show(
         context,
         message: e.toString().replaceFirst('Exception: ', ''),
@@ -271,26 +341,32 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         color: Colors.red,
       );
     } finally {
-      if (mounted) setState(() => isProcessing = false);
+      if (mounted) {
+        setState(() => isProcessing = false);
+      }
     }
   }
 
+  // ============================================================
+  // CANCEL ORDER
+  // ============================================================
+
   Future<void> _cancelOrder() async {
-    if (!_isPending) return;
+    if (!_isPending || isProcessing) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Batalkan Pesanan'),
         content: const Text('Apakah Anda yakin ingin membatalkan pesanan ini?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.error),
             child: const Text('Batalkan Pesanan'),
           ),
@@ -298,7 +374,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     setState(() => isProcessing = true);
 
@@ -314,12 +390,19 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           icon: Icons.check_circle,
           color: Colors.green,
         );
+
         await _loadOrderDetail();
+        await _loadPayment();
       } else {
-        throw Exception(response['message'] ?? 'Gagal membatalkan pesanan');
+        throw Exception(
+          response is Map
+              ? response['message'] ?? 'Gagal membatalkan pesanan'
+              : 'Gagal membatalkan pesanan',
+        );
       }
     } catch (e) {
       if (!mounted) return;
+
       CustomToast.show(
         context,
         message: e.toString().replaceFirst('Exception: ', ''),
@@ -327,20 +410,40 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         color: Colors.red,
       );
     } finally {
-      if (mounted) setState(() => isProcessing = false);
+      if (mounted) {
+        setState(() => isProcessing = false);
+      }
     }
   }
 
+  // ============================================================
+  // PAYMENT NAVIGATION
+  // ============================================================
+
   Future<void> _navigateToPayment() async {
+    if (order == null || isProcessing) return;
+
     final totalPrice = parseNum(order!['total_price']);
+
+    await context.push(
+      '/payments/${widget.orderId}',
+      extra: {'orderAmount': totalPrice},
+    );
+
     if (!mounted) return;
 
-    context.push('/payments/${widget.orderId}', extra: {'orderAmount': totalPrice});
+    await _loadPayment();
   }
 
+  // ============================================================
+  // ADD ORDER ITEM
+  // ============================================================
+
   Future<void> _showAddItemSheet() async {
-    if (!_isPending || !_isOwner) return;
+    if (!_isPending || !_isOwner || isProcessing) return;
+
     final supplierId = order?['supplier_id']?.toString();
+
     if (supplierId == null || supplierId.isEmpty) return;
 
     final result = await showModalBottomSheet<Map<String, dynamic>>(
@@ -352,13 +455,18 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
 
     if (result == null) return;
+
     final code = result['product_code']?.toString() ?? '';
-    final qty = parseNum(result['quantity']);
-    if (code.isEmpty || qty <= 0) return;
-    await _addOrderItem(code, qty);
+    final quantity = parseNum(result['quantity']);
+
+    if (code.isEmpty || quantity <= 0) return;
+
+    await _addOrderItem(code, quantity);
   }
 
   Future<void> _addOrderItem(String productCode, double quantity) async {
+    if (isProcessing) return;
+
     setState(() => isProcessing = true);
 
     try {
@@ -377,12 +485,19 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           icon: Icons.check_circle,
           color: Colors.green,
         );
+
         await _loadOrderDetail();
+        await _loadSupplierProducts();
       } else {
-        throw Exception(response['message'] ?? 'Gagal menambahkan item');
+        throw Exception(
+          response is Map
+              ? response['message'] ?? 'Gagal menambahkan item'
+              : 'Gagal menambahkan item',
+        );
       }
     } catch (e) {
       if (!mounted) return;
+
       CustomToast.show(
         context,
         message: e.toString().replaceFirst('Exception: ', ''),
@@ -390,14 +505,21 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         color: Colors.red,
       );
     } finally {
-      if (mounted) setState(() => isProcessing = false);
+      if (mounted) {
+        setState(() => isProcessing = false);
+      }
     }
   }
 
+  // ============================================================
+  // UPDATE ORDER ITEM QUANTITY
+  // ============================================================
+
   Future<void> _showUpdateItemQuantityDialog(dynamic item) async {
-    if (!_isPending || !_isOwner) return;
+    if (!_isPending || !_isOwner || isProcessing) return;
 
     final itemId = item['id']?.toString();
+
     if (itemId == null) return;
 
     final qtyController = TextEditingController(
@@ -406,7 +528,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Ubah Jumlah Item'),
         content: TextField(
@@ -420,11 +542,11 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary),
             child: const Text('Simpan'),
           ),
@@ -432,18 +554,25 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
 
-    if (confirmed != true) return;
-    if (!mounted) return;
+    if (confirmed != true) {
+      qtyController.dispose();
+      return;
+    }
 
     final quantity = double.tryParse(qtyController.text.trim());
+
+    qtyController.dispose();
+
     if (quantity == null || quantity <= 0) {
       if (!mounted) return;
+
       CustomToast.show(
         context,
         message: 'Jumlah harus berupa angka positif',
         icon: Icons.error_outline,
         color: AppStyle.error,
       );
+
       return;
     }
 
@@ -451,6 +580,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   }
 
   Future<void> _updateOrderItemQuantity(String itemId, double quantity) async {
+    if (isProcessing) return;
+
     setState(() => isProcessing = true);
 
     try {
@@ -467,12 +598,18 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           icon: Icons.check_circle,
           color: Colors.green,
         );
+
         await _loadOrderDetail();
       } else {
-        throw Exception(response['message'] ?? 'Gagal memperbarui item');
+        throw Exception(
+          response is Map
+              ? response['message'] ?? 'Gagal memperbarui item'
+              : 'Gagal memperbarui item',
+        );
       }
     } catch (e) {
       if (!mounted) return;
+
       CustomToast.show(
         context,
         message: e.toString().replaceFirst('Exception: ', ''),
@@ -480,14 +617,21 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         color: Colors.red,
       );
     } finally {
-      if (mounted) setState(() => isProcessing = false);
+      if (mounted) {
+        setState(() => isProcessing = false);
+      }
     }
   }
 
+  // ============================================================
+  // DELETE ORDER ITEM
+  // ============================================================
+
   Future<void> _deleteOrderItem(dynamic item) async {
-    if (!_isPending || !_isOwner) return;
+    if (!_isPending || !_isOwner || isProcessing) return;
 
     final itemId = item['id']?.toString();
+
     if (itemId == null) return;
 
     final productName =
@@ -495,17 +639,17 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Hapus Item'),
         content: Text('Hapus "$productName" dari pesanan?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.error),
             child: const Text('Hapus'),
           ),
@@ -513,7 +657,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     setState(() => isProcessing = true);
 
@@ -529,12 +673,18 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           icon: Icons.check_circle,
           color: Colors.green,
         );
+
         await _loadOrderDetail();
       } else {
-        throw Exception(response['message'] ?? 'Gagal menghapus item');
+        throw Exception(
+          response is Map
+              ? response['message'] ?? 'Gagal menghapus item'
+              : 'Gagal menghapus item',
+        );
       }
     } catch (e) {
       if (!mounted) return;
+
       CustomToast.show(
         context,
         message: e.toString().replaceFirst('Exception: ', ''),
@@ -542,26 +692,40 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         color: Colors.red,
       );
     } finally {
-      if (mounted) setState(() => isProcessing = false);
+      if (mounted) {
+        setState(() => isProcessing = false);
+      }
     }
   }
 
+  // ============================================================
+  // BUILD
+  // ============================================================
+
   @override
   Widget build(BuildContext context) {
-    final status = order?['status']?.toString() ?? 'pending';
-    final statusLabel = _getStatusLabel(status);
-    final statusColor = _getStatusColor(status);
+    final orderStatus = (order?['status'] ?? '').toString();
+
+    final statusLabel = _getStatusLabel(orderStatus);
+    final statusColor = _getStatusColor(orderStatus);
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go('/orders');
+        if (!didPop) {
+          context.go('/orders');
+        }
       },
       child: Scaffold(
-      backgroundColor: AppStyle.background,
-      appBar: Appbar(showBack: true, title: 'Detail Pesanan', fallbackLocation: '/orders', onBack: () => context.go('/orders')),
-      body: SafeArea(child: _buildBody(statusLabel, statusColor)),
-      bottomNavigationBar: _buildBottomActions(),
+        backgroundColor: AppStyle.background,
+        appBar: Appbar(
+          showBack: true,
+          title: 'Detail Pesanan',
+          fallbackLocation: '/orders',
+          onBack: () => context.go('/orders'),
+        ),
+        body: SafeArea(child: _buildBody(statusLabel, statusColor)),
+        bottomNavigationBar: _buildBottomActions(),
       ),
     );
   }
@@ -574,7 +738,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     if (errorMessage != null) {
       return RefreshIndicator(
         color: AppStyle.primary,
-        onRefresh: _loadOrderDetail,
+        onRefresh: _refreshAll,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Center(
@@ -583,7 +747,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
               child: ErrorState(
                 title: 'Gagal memuat detail pesanan',
                 message: errorMessage,
-                onAction: _loadOrderDetail,
+                onAction: _refreshAll,
               ),
             ),
           ),
@@ -593,7 +757,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
     return RefreshIndicator(
       color: AppStyle.primary,
-      onRefresh: _loadOrderDetail,
+      onRefresh: _refreshAll,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
@@ -601,10 +765,10 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (order == null)
-              Center(
+              const Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: const EmptyState(
+                  padding: EdgeInsets.all(24),
+                  child: EmptyState(
                     icon: Icons.receipt_long_outlined,
                     title: 'Pesanan Tidak Ditemukan',
                     message:
@@ -636,10 +800,26 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
+  Future<void> _refreshAll() async {
+    await _loadOrderDetail();
+
+    if (!mounted) return;
+
+    await _loadBusinessProfiles();
+    await _loadSupplierProducts();
+    await _loadPayment();
+  }
+
+  // ============================================================
+  // ORDER HEADER
+  // ============================================================
+
   Widget _buildOrderHeaderCard(String statusLabel, Color statusColor) {
     final orderNumber =
         order!['order_number']?.toString() ?? order!['id']?.toString() ?? '-';
+
     final orderDate = order!['ordered_at'] ?? order!['created_at'];
+
     final totalPrice = parseNum(order!['total_price']);
 
     return Card(
@@ -770,20 +950,33 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // SUPPLIER
+  // ============================================================
+
   Widget _buildSupplierCard() {
     final profile = _matchingProfile(order!['supplier_id']?.toString());
-    if (profile == null) return const SizedBox.shrink();
+
+    if (profile == null) {
+      return const SizedBox.shrink();
+    }
 
     final businessName = isPresent(profile['business_name'])
         ? profile['business_name'].toString()
         : 'Supplier';
+
     final ownerName = isPresent(profile['name'])
         ? profile['name'].toString()
         : '';
+
     final phone = profile['business_phone']?.toString() ?? '';
     final email = profile['business_email']?.toString() ?? '';
     final address = profile['business_address']?.toString() ?? '';
-    final logo = profile['business_logo_url']?.toString() ?? '';
+
+    final logo = [profile['business_logo_url'], profile['business_image_url']]
+        .map((value) => value?.toString().trim() ?? '')
+        .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+
     final description = profile['business_description']?.toString() ?? '';
 
     final hasContact =
@@ -800,54 +993,29 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           children: [
             Row(
               children: [
-                Stack(
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: AppStyle.mint.withAlpha(40),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppStyle.border.withAlpha(80),
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: logo.isNotEmpty
-                            ? CachedNetworkImage(
-                                imageUrl: logo,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: double.infinity,
-                                placeholder: (context, url) => Container(
-                                  color: AppStyle.mint.withAlpha(30),
-                                  child: const Icon(
-                                    Icons.storefront_outlined,
-                                    color: AppStyle.primary,
-                                    size: 24,
-                                  ),
-                                ),
-                                errorWidget: (context, url, error) => Container(
-                                  color: AppStyle.mint.withAlpha(30),
-                                  child: const Icon(
-                                    Icons.storefront_outlined,
-                                    color: AppStyle.textSecondary,
-                                    size: 24,
-                                  ),
-                                ),
-                              )
-                            : Container(
-                                color: AppStyle.mint.withAlpha(30),
-                                child: const Icon(
-                                  Icons.storefront_outlined,
-                                  color: AppStyle.textSecondary,
-                                  size: 24,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppStyle.mint.withAlpha(40),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppStyle.border.withAlpha(80)),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: logo.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: logo,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                            placeholder: (context, url) =>
+                                _supplierImagePlaceholder(),
+                            errorWidget: (context, url, error) =>
+                                _supplierImagePlaceholder(),
+                          )
+                        : _supplierImagePlaceholder(),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -886,13 +1054,12 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                 _buildContactRow(Icons.email_outlined, email),
                 const SizedBox(height: 10),
               ],
-              if (address.isNotEmpty) ...[
+              if (address.isNotEmpty)
                 _buildContactRow(
                   Icons.location_on_outlined,
                   address,
                   isMultiline: true,
                 ),
-              ],
             ],
             if (description.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -917,6 +1084,17 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _supplierImagePlaceholder() {
+    return Container(
+      color: AppStyle.mint.withAlpha(30),
+      child: const Icon(
+        Icons.storefront_outlined,
+        color: AppStyle.textSecondary,
+        size: 24,
       ),
     );
   }
@@ -954,6 +1132,10 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // ORDER ITEMS
+  // ============================================================
+
   Widget _buildOrderItemsCard() {
     final totalQuantity = orderItems.fold<double>(
       0,
@@ -981,7 +1163,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                 ),
                 if (orderItems.isNotEmpty)
                   Text(
-                    '${orderItems.length} · ${NumberFormat.formatStock(totalQuantity)} total',
+                    '${orderItems.length} · '
+                    '${NumberFormat.formatStock(totalQuantity)} total',
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -1017,8 +1200,9 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                 itemCount: orderItems.length,
                 separatorBuilder: (context, index) =>
                     Divider(height: 1, color: AppStyle.border.withAlpha(80)),
-                itemBuilder: (context, index) =>
-                    _buildOrderItemCard(orderItems[index]),
+                itemBuilder: (context, index) {
+                  return _buildOrderItemCard(orderItems[index]);
+                },
               ),
           ],
         ),
@@ -1030,14 +1214,19 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     final productName = isPresent(item['product_name'])
         ? item['product_name'].toString()
         : '-';
+
     final productCode = isPresent(item['product_code'])
         ? item['product_code'].toString()
         : '';
+
     final quantity = parseNum(item['quantity']);
+
     final unit = isPresent(item['unit_name'])
         ? item['unit_name'].toString()
         : '';
+
     final unitPrice = parseNum(item['unit_price']);
+
     final subtotal = item['subtotal'] == null
         ? (unitPrice * quantity).roundToDouble()
         : parseNum(item['subtotal']);
@@ -1045,13 +1234,16 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     final productData = productCode.isNotEmpty
         ? _productLookup[productCode]
         : null;
-    final imageUrl = [
-      item['image_url'],
-      item['product_image_url'],
-      productData?['image_url'],
-    ]
-        .map((value) => value?.toString().trim() ?? '')
-        .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+
+    final imageUrl =
+        [
+              item['image_url'],
+              item['product_image_url'],
+              productData?['image_url'],
+            ]
+            .map((value) => value?.toString().trim() ?? '')
+            .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+
     final category = isPresent(productData?['category_name'])
         ? productData!['category_name'].toString()
         : (isPresent(item['category_name'])
@@ -1073,39 +1265,11 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                     width: 64,
                     height: 64,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      width: 64,
-                      height: 64,
-                      color: AppStyle.mint.withAlpha(30),
-                      child: const Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      width: 64,
-                      height: 64,
-                      color: AppStyle.mint.withAlpha(30),
-                      child: const Icon(
-                        Icons.image_not_supported_outlined,
-                        color: AppStyle.textSecondary,
-                        size: 24,
-                      ),
-                    ),
+                    placeholder: (context, url) => _productImagePlaceholder(),
+                    errorWidget: (context, url, error) =>
+                        _productImagePlaceholder(),
                   )
-                : Container(
-                    width: 64,
-                    height: 64,
-                    color: AppStyle.mint.withAlpha(30),
-                    child: const Icon(
-                      Icons.image_not_supported_outlined,
-                      color: AppStyle.textSecondary,
-                      size: 24,
-                    ),
-                  ),
+                : _productImagePlaceholder(),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1173,7 +1337,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${NumberFormat.formatStock(quantity)}${unit.isNotEmpty ? ' $unit' : ''}',
+                            '${NumberFormat.formatStock(quantity)}'
+                            '${unit.isNotEmpty ? ' $unit' : ''}',
                             style: AppStyle.caption.copyWith(
                               color: AppStyle.primary,
                               fontWeight: FontWeight.w700,
@@ -1206,64 +1371,43 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
               ],
             ),
           ),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 105),
+                child: Text(
                   NumberFormat.rupiahFormat(subtotal),
                   style: AppStyle.body.copyWith(
                     color: AppStyle.primary,
                     fontWeight: FontWeight.w700,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
           if (canEditItem) ...[
+            const SizedBox(width: 8),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GestureDetector(
+                _itemActionButton(
+                  icon: Icons.edit_outlined,
+                  color: AppStyle.primary,
+                  background: AppStyle.primary.withAlpha(15),
                   onTap: () => _showUpdateItemQuantityDialog(item),
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: AppStyle.primary.withAlpha(15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.edit_outlined,
-                        size: 16,
-                        color: AppStyle.primary,
-                      ),
-                    ),
-                  ),
                 ),
                 const SizedBox(height: 6),
-                GestureDetector(
+                _itemActionButton(
+                  icon: Icons.delete_outline,
+                  color: AppStyle.error,
+                  background: AppStyle.error.withAlpha(15),
                   onTap: () => _deleteOrderItem(item),
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: AppStyle.error.withAlpha(15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.delete_outline,
-                        size: 16,
-                        color: AppStyle.error,
-                      ),
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -1272,6 +1416,43 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
   }
+
+  Widget _productImagePlaceholder() {
+    return Container(
+      width: 64,
+      height: 64,
+      color: AppStyle.mint.withAlpha(30),
+      child: const Icon(
+        Icons.image_not_supported_outlined,
+        color: AppStyle.textSecondary,
+        size: 24,
+      ),
+    );
+  }
+
+  Widget _itemActionButton({
+    required IconData icon,
+    required Color color,
+    required Color background,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: isProcessing ? null : onTap,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(child: Icon(icon, size: 16, color: color)),
+      ),
+    );
+  }
+
+  // ============================================================
+  // ORDER SUMMARY
+  // ============================================================
 
   Widget _buildOrderSummaryCard() {
     final subtotal = orderItems.fold<double>(
@@ -1286,6 +1467,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                 : null,
           ),
     );
+
     final totalPrice = parseNum(order!['total_price']);
 
     return Card(
@@ -1299,11 +1481,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           children: [
             Text('Ringkasan Pesanan', style: AppStyle.title),
             const SizedBox(height: 16),
-            _summaryRow(
-              'Subtotal',
-              NumberFormat.rupiahFormat(subtotal),
-              isTotal: false,
-            ),
+            _summaryRow('Subtotal', NumberFormat.rupiahFormat(subtotal)),
             const Divider(height: 24, color: AppStyle.border),
             _summaryRow(
               'Total',
@@ -1356,17 +1534,26 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
-  Widget _buildPaymentCard() {
-    if (payment == null) return const SizedBox.shrink();
+  // ============================================================
+  // PAYMENT CARD
+  // ============================================================
 
-    final status = payment!['status']?.toString() ?? 'pending';
+  Widget _buildPaymentCard() {
+    if (payment == null) {
+      return const SizedBox.shrink();
+    }
+
+    final status = _getPaymentStatus();
+
     final method = payment!['payment_method']?.toString() ?? '';
-    final methodDisplay = method.isNotEmpty ? method : '-';
+
     final amount = parseNum(
       payment!['amount'] ?? payment!['total'] ?? payment!['total_price'],
     );
+
     final date =
         payment!['paid_at'] ?? payment!['created_at'] ?? payment!['updated_at'];
+
     final ref = payment!['reference']?.toString() ?? '';
 
     final statusLabel = _getPaymentStatusLabel(status);
@@ -1423,16 +1610,13 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
               ],
             ),
             const SizedBox(height: 14),
-            _paymentInfoRow('Metode', methodDisplay),
+            _paymentInfoRow('Metode', method.isNotEmpty ? method : '-'),
             _paymentInfoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
             if (date != null &&
                 date.toString().isNotEmpty &&
-                date.toString() != 'null') ...[
+                date.toString() != 'null')
               _paymentInfoRow('Tanggal', _formatDate(date)),
-            ],
-            if (ref.isNotEmpty) ...[
-              _paymentInfoRow('Referensi', ref.toString()),
-            ],
+            if (ref.isNotEmpty) _paymentInfoRow('Referensi', ref),
           ],
         ),
       ),
@@ -1472,12 +1656,20 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     switch (status?.toLowerCase()) {
       case 'paid':
         return 'Lunas';
+
       case 'pending':
         return 'Menunggu Pembayaran';
+
+      case 'waiting_verification':
+        return 'Menunggu Verifikasi';
+
       case 'failed':
+      case 'rejected':
         return 'Gagal';
+
       case 'expired':
         return 'Kadaluarsa';
+
       default:
         return status ?? '-';
     }
@@ -1487,12 +1679,18 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     switch (status?.toLowerCase()) {
       case 'paid':
         return AppStyle.statusPaid;
+
       case 'pending':
+      case 'waiting_verification':
         return AppStyle.statusPending;
+
       case 'failed':
+      case 'rejected':
         return AppStyle.statusRejected;
+
       case 'expired':
         return AppStyle.statusCancelled;
+
       default:
         return AppStyle.textSecondary;
     }
@@ -1502,16 +1700,26 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     switch (status?.toLowerCase()) {
       case 'paid':
         return Icons.check_circle_outline;
+
       case 'pending':
+      case 'waiting_verification':
         return Icons.hourglass_empty;
+
       case 'failed':
+      case 'rejected':
         return Icons.error_outline;
+
       case 'expired':
         return Icons.access_time;
+
       default:
         return Icons.payment_outlined;
     }
   }
+
+  // ============================================================
+  // NOTES
+  // ============================================================
 
   Widget _buildNotesSection() {
     final notes = order!['notes']?.toString() ?? '';
@@ -1540,7 +1748,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                         color: AppStyle.primary.withAlpha(15),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Center(
+                      child: const Center(
                         child: Icon(
                           Icons.edit_outlined,
                           size: 16,
@@ -1571,6 +1779,10 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // STATUS HISTORY
+  // ============================================================
+
   Widget _buildStatusHistoryCard() {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1587,11 +1799,11 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
               children: statusHistories.asMap().entries.map((entry) {
                 final index = entry.key;
                 final history = entry.value;
-                final isLast = index == statusHistories.length - 1;
+
                 return _buildStatusHistoryItem(
                   history,
                   isFirst: index == 0,
-                  isLast: isLast,
+                  isLast: index == statusHistories.length - 1,
                 );
               }).toList(),
             ),
@@ -1610,10 +1822,14 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         history['new_status']?.toString() ??
         history['status']?.toString() ??
         '';
+
     final statusLabel = _getStatusLabel(status);
     final statusColor = _getStatusColor(status);
+
     final changedAt = history['created_at'] ?? history['changed_at'];
+
     final changedBy = history['changed_by']?.toString() ?? 'Sistem';
+
     final note = history['note']?.toString() ?? '';
 
     return Padding(
@@ -1670,7 +1886,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.person_outline,
                       size: 12,
                       color: AppStyle.textSecondary,
@@ -1707,17 +1923,28 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
+  // ============================================================
+  // BOTTOM ACTIONS
+  // ============================================================
+
   Widget _buildBottomActions() {
     final isPending = _isPending;
     final isOwner = _isOwner;
-    final isConfirmed = (order?['status'] ?? '').toLowerCase() == 'confirmed';
-    final paymentStatus = payment?['payment_status']?.toString().toLowerCase() ?? '';
-    final shouldShowPay = isOwner &&
+
+    final isConfirmed =
+        (order?['status'] ?? '').toString().toLowerCase() == 'confirmed';
+
+    final paymentStatus = _getPaymentStatus();
+
+    final shouldShowPay =
+        isOwner &&
         isConfirmed &&
+        paymentStatus != 'paid' &&
         (payment == null ||
             paymentStatus == 'pending' ||
             paymentStatus == 'rejected' ||
-            paymentStatus == 'expired');
+            paymentStatus == 'expired' ||
+            paymentStatus == 'failed');
 
     if (isProcessing) {
       return SafeArea(
@@ -1732,7 +1959,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       );
     }
 
-    List<Widget> actions = [];
+    final actions = <Widget>[];
 
     if (shouldShowPay) {
       actions.addAll([
@@ -1752,21 +1979,18 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           icon: Icons.edit_outlined,
           label: 'Catatan',
           onPressed: _showEditNotesDialog,
-          isPrimary: false,
         ),
         const SizedBox(width: 10),
         _buildActionButton(
           icon: Icons.add_shopping_cart_outlined,
           label: 'Tambah',
           onPressed: _showAddItemSheet,
-          isPrimary: false,
         ),
         const SizedBox(width: 10),
         _buildActionButton(
           icon: Icons.cancel_outlined,
           label: 'Batal',
           onPressed: _cancelOrder,
-          isPrimary: false,
           isDestructive: true,
         ),
       ]);
@@ -1824,6 +2048,10 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
   }
+
+  // ============================================================
+  // SKELETON
+  // ============================================================
 
   Widget _buildSkeleton() {
     return ListView(
