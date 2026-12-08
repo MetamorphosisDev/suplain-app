@@ -92,23 +92,65 @@ class APIClient {
     }
   }
 
+  // Only public/reference GET endpoints are cacheable. User-specific and
+  // transactional endpoints always bypass the cache.
+  static bool _isCacheableGet(String endpoint) {
+    final path = endpoint.split('?').first;
+    final normalized = path.startsWith('/') ? path : '/$path';
+
+    return normalized == '/categories' ||
+        RegExp(r'^/categories/[^/]+$').hasMatch(normalized) ||
+        normalized == '/product-units' ||
+        RegExp(r'^/product-units/[^/]+$').hasMatch(normalized) ||
+        normalized == '/products' ||
+        RegExp(r'^/products/category/[^/]+$').hasMatch(normalized) ||
+        (RegExp(r'^/products/[^/]+$').hasMatch(normalized) &&
+            normalized != '/products/my') ||
+        normalized == '/business-profile' ||
+        normalized == '/business-profile/home';
+  }
+
+  static Future<Options> _getOptions(String endpoint) async {
+    final cacheOptions = APICache.options.copyWith(
+      policy: _isCacheableGet(endpoint)
+          ? CachePolicy.request
+          : CachePolicy.noCache,
+      hitCacheOnNetworkFailure: _isCacheableGet(endpoint),
+    );
+
+    return cacheOptions.toOptions().copyWith(headers: await _headers());
+  }
+
+  static Future<dynamic> _mutate(Future<dynamic> Function() action) async {
+    final result = await action();
+    // Mutation responses may affect several related cached catalog/profile
+    // entries. Clear the bounded in-memory cache rather than risk stale data.
+    await clearCache();
+    return result;
+  }
+
   // GET.
   static Future<dynamic> get(String endpoint) {
     return _request(
-      () async =>
-          _dio.get(endpoint, options: Options(headers: await _headers())),
+      () async => _dio.get(endpoint, options: await _getOptions(endpoint)),
     );
   }
 
   // POST JSON.
-  static Future<dynamic> post(String endpoint, Map<String, dynamic> data) {
-    return _request(
+  static Future<dynamic> post(
+    String endpoint,
+    Map<String, dynamic> data, {
+    bool invalidateCache = true,
+  }) {
+    final request = () => _request(
       () async => _dio.post(
         endpoint,
         data: data,
         options: Options(headers: await _headers()),
       ),
     );
+
+    return invalidateCache ? _mutate(request) : request();
   }
 
   // POST MULTIPART.
@@ -116,13 +158,15 @@ class APIClient {
     String endpoint,
     Map<String, dynamic> data,
   ) {
-    return _request(
-      () async => _dio.post(
-        endpoint,
-        data: FormData.fromMap(data),
-        options: Options(
-          headers: await _multipartHeaders(),
-          contentType: Headers.multipartFormDataContentType,
+    return _mutate(
+      () => _request(
+        () async => _dio.post(
+          endpoint,
+          data: FormData.fromMap(data),
+          options: Options(
+            headers: await _multipartHeaders(),
+            contentType: Headers.multipartFormDataContentType,
+          ),
         ),
       ),
     );
@@ -130,11 +174,13 @@ class APIClient {
 
   // PUT JSON.
   static Future<dynamic> put(String endpoint, Map<String, dynamic> data) {
-    return _request(
-      () async => _dio.put(
-        endpoint,
-        data: data,
-        options: Options(headers: await _headers()),
+    return _mutate(
+      () => _request(
+        () async => _dio.put(
+          endpoint,
+          data: data,
+          options: Options(headers: await _headers()),
+        ),
       ),
     );
   }
@@ -144,13 +190,15 @@ class APIClient {
     String endpoint,
     Map<String, dynamic> data,
   ) {
-    return _request(
-      () async => _dio.put(
-        endpoint,
-        data: FormData.fromMap(data),
-        options: Options(
-          headers: await _multipartHeaders(),
-          contentType: Headers.multipartFormDataContentType,
+    return _mutate(
+      () => _request(
+        () async => _dio.put(
+          endpoint,
+          data: FormData.fromMap(data),
+          options: Options(
+            headers: await _multipartHeaders(),
+            contentType: Headers.multipartFormDataContentType,
+          ),
         ),
       ),
     );
@@ -158,20 +206,24 @@ class APIClient {
 
   // PATCH JSON.
   static Future<dynamic> patch(String endpoint, Map<String, dynamic> data) {
-    return _request(
-      () async => _dio.patch(
-        endpoint,
-        data: data,
-        options: Options(headers: await _headers()),
+    return _mutate(
+      () => _request(
+        () async => _dio.patch(
+          endpoint,
+          data: data,
+          options: Options(headers: await _headers()),
+        ),
       ),
     );
   }
 
   // DELETE.
   static Future<dynamic> delete(String endpoint) {
-    return _request(
-      () async =>
-          _dio.delete(endpoint, options: Options(headers: await _headers())),
+    return _mutate(
+      () => _request(
+        () async =>
+            _dio.delete(endpoint, options: Options(headers: await _headers())),
+      ),
     );
   }
 
@@ -180,7 +232,13 @@ class APIClient {
     try {
       final response = await _dio.get(
         '/categories',
-        options: Options(headers: await _headers()),
+        options: APICache.options
+            .copyWith(
+              policy: CachePolicy.noCache,
+              hitCacheOnNetworkFailure: false,
+            )
+            .toOptions()
+            .copyWith(headers: await _headers()),
       );
 
       final statusCode = response.statusCode ?? 0;

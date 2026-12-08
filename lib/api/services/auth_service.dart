@@ -7,6 +7,7 @@ class AuthService {
 
     final token = response['data']['token'];
 
+    await APIClient.clearCache();
     await TokenStorage.saveToken(token);
 
     return response;
@@ -18,5 +19,6 @@ class AuthService {
 
   static Future<void> logout() async {
     await TokenStorage.deleteToken();
+    await APIClient.clearCache();
   }
 }
