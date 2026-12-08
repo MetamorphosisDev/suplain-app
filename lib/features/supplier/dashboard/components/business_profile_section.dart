@@ -49,8 +49,8 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
   Widget build(BuildContext context) {
     if (isLoading) {
       return Shimmer.fromColors(
-        baseColor: AppStyle.mint,
-        highlightColor: Colors.white,
+        baseColor: Colors.grey.shade300,
+        highlightColor: Colors.grey.shade100,
         child: SizedBox(
           height: 110,
           child: Column(
@@ -61,7 +61,7 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppStyle.mint,
+                  color: Colors.white,
                   border: Border.all(color: AppStyle.border),
                 ),
               ),
@@ -70,7 +70,7 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
                 width: 60,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: AppStyle.mint,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(5),
                 ),
               ),
