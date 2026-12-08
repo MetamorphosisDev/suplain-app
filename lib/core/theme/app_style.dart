@@ -434,6 +434,9 @@ class AppStyle {
   static const double avatar2xl = 72;
   static const double avatar3xl = 88;
 
+  /// Product image aspect ratio (width / height)
+  static const double productImageAspectRatio = 0.68;
+
   /// Input field heights
   static const double inputHeightLg = 56;
   static const double inputHeightMd = 48;
