@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:shimmer/shimmer.dart';
 
 import 'package:suplain_application/api/services/business_service.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
 import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 
 class BusinessProfileSection extends StatefulWidget {
   const BusinessProfileSection({super.key});
@@ -48,34 +48,23 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return Shimmer.fromColors(
-        baseColor: Colors.grey.shade300,
-        highlightColor: Colors.grey.shade100,
-        child: SizedBox(
-          height: 110,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  border: Border.all(color: AppStyle.border),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                width: 60,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-            ],
-          ),
+      return SizedBox(
+        height: 110,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SkeletonLoading(
+              width: 64,
+              height: 64,
+              borderRadius: AppStyle.radiusFull,
+            ),
+            const SizedBox(height: AppStyle.space2),
+            const SkeletonLoading(
+              width: 60,
+              height: 10,
+              borderRadius: AppStyle.radiusXs,
+            ),
+          ],
         ),
       );
     }
@@ -104,8 +93,10 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
                   ? CachedNetworkImage(
                       imageUrl: logo,
                       fit: BoxFit.cover,
-                      errorWidget: (context, url, error) =>
-                          const Icon(Icons.store_outlined),
+                      errorWidget: (context, url, error) => const Icon(
+                        Icons.store_outlined,
+                        color: AppStyle.primary,
+                      ),
                     )
                   : const Icon(
                       Icons.store_outlined,

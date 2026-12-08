@@ -76,7 +76,7 @@ class _SupplierBusinessProfilePageState
         context,
         message: 'Tanggal berdiri usaha wajib dipilih.',
         icon: Icons.warning,
-        color: Colors.orange,
+        color: AppStyle.accent,
       );
       return;
     }
@@ -111,7 +111,7 @@ class _SupplierBusinessProfilePageState
         context,
         message: 'Profil usaha berhasil disimpan.',
         icon: Icons.check_circle,
-        color: Colors.green,
+        color: AppStyle.success,
       );
 
       context.go(
@@ -125,7 +125,7 @@ class _SupplierBusinessProfilePageState
         context,
         message: e.toString(),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -387,11 +387,11 @@ class _SupplierBusinessProfilePageState
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
+        borderSide: const BorderSide(color: AppStyle.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red, width: 1.4),
+        borderSide: const BorderSide(color: AppStyle.error, width: 1.4),
       ),
     );
   }

@@ -320,7 +320,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           context,
           message: 'Catatan pesanan berhasil diperbarui',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
 
         await _loadOrderDetail();
@@ -338,7 +338,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         context,
         message: friendlyErrorMessage(e),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -388,7 +388,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           context,
           message: 'Pesanan berhasil dibatalkan',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
 
         await _loadOrderDetail();
@@ -407,7 +407,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         context,
         message: friendlyErrorMessage(e),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -483,7 +483,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           context,
           message: 'Item berhasil ditambahkan',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
 
         await _loadOrderDetail();
@@ -502,7 +502,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         context,
         message: friendlyErrorMessage(e),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -596,7 +596,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           context,
           message: 'Jumlah item diperbarui',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
 
         await _loadOrderDetail();
@@ -614,7 +614,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         context,
         message: friendlyErrorMessage(e),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -671,7 +671,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           context,
           message: 'Item berhasil dihapus',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
 
         await _loadOrderDetail();
@@ -689,7 +689,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         context,
         message: friendlyErrorMessage(e),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -1954,7 +1954,12 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
             color: AppStyle.white,
             border: Border(top: BorderSide(color: AppStyle.border)),
           ),
-          child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          child: const Center(
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppStyle.primary,
+            ),
+          ),
         ),
       );
     }

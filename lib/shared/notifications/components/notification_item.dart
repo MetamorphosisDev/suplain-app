@@ -100,7 +100,7 @@ class NotificationItem extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: iconColor.withAlpha(24),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppStyle.radiusMd),
               ),
               child: Icon(icon, color: iconColor, size: 22),
             ),
@@ -139,9 +139,11 @@ class NotificationItem extends StatelessWidget {
                   ),
 
                   if (message.toString().isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppStyle.space1),
                     Text(
                       message.toString(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: AppStyle.caption.copyWith(
                         color: isRead
                             ? AppStyle.textSecondary
@@ -151,11 +153,10 @@ class NotificationItem extends StatelessWidget {
                   ],
 
                   if (timestamp.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppStyle.space1),
                     Text(
                       timestamp,
                       style: AppStyle.caption.copyWith(
-                        fontSize: 11,
                         color: AppStyle.textSecondary,
                       ),
                     ),

@@ -118,27 +118,28 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
                 itemBuilder: (_, _) => const _RefundSkeleton(),
               )
             : _errorMessage != null
-                ? ErrorState(
-                    title: 'Gagal Memuat',
-                    message: _errorMessage!,
-                    actionLabel: 'Coba Lagi',
-                    onAction: _loadRefunds,
-                  )
-                : _refunds.isEmpty
-                    ? const EmptyState(
-                        icon: Icons.money_off_outlined,
-                        title: 'Belum Ada Riwayat Refund',
-                        message: 'Riwayat pengembalian dana Anda akan muncul di sini.',
-                      )
-                    : RefreshIndicator(
-                        color: AppStyle.primary,
-                        onRefresh: _loadRefunds,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(AppStyle.pagePadding),
-                          itemCount: _refunds.length,
-                          itemBuilder: (context, index) => _buildRefundCard(_refunds[index]),
-                        ),
-                      ),
+            ? ErrorState(
+                title: 'Gagal Memuat',
+                message: _errorMessage!,
+                actionLabel: 'Coba Lagi',
+                onAction: _loadRefunds,
+              )
+            : _refunds.isEmpty
+            ? const EmptyState(
+                icon: Icons.money_off_outlined,
+                title: 'Belum Ada Riwayat Refund',
+                message: 'Riwayat pengembalian dana Anda akan muncul di sini.',
+              )
+            : RefreshIndicator(
+                color: AppStyle.primary,
+                onRefresh: _loadRefunds,
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(AppStyle.pagePadding),
+                  itemCount: _refunds.length,
+                  itemBuilder: (context, index) =>
+                      _buildRefundCard(_refunds[index]),
+                ),
+              ),
       ),
     );
   }
@@ -157,7 +158,9 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppStyle.space3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyle.radiusCard)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+      ),
       elevation: 0,
       color: AppStyle.surface,
       child: Padding(
@@ -185,20 +188,28 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
                       if (createdAt.isNotEmpty)
                         Text(
                           formatDateTimeIndonesian(createdAt),
-                          style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary),
+                          style: AppStyle.captionMd.copyWith(
+                            color: AppStyle.textSecondary,
+                          ),
                         ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withAlpha(20),
                     borderRadius: BorderRadius.circular(AppStyle.radiusChip),
                   ),
                   child: Text(
                     statusLabel,
-                    style: AppStyle.captionLg.copyWith(color: statusColor, fontWeight: FontWeight.w600),
+                    style: AppStyle.captionLg.copyWith(
+                      color: statusColor,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -210,10 +221,17 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Jumlah', style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary)),
+                      Text(
+                        'Jumlah',
+                        style: AppStyle.captionMd.copyWith(
+                          color: AppStyle.textSecondary,
+                        ),
+                      ),
                       Text(
                         NumberFormat.rupiahFormat(amount),
-                        style: AppStyle.bodyMdEmphasis.copyWith(color: AppStyle.primary),
+                        style: AppStyle.bodyMdEmphasis.copyWith(
+                          color: AppStyle.primary,
+                        ),
                       ),
                     ],
                   ),
@@ -223,10 +241,17 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text('ID Midtrans', style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary)),
+                        Text(
+                          'ID Midtrans',
+                          style: AppStyle.captionMd.copyWith(
+                            color: AppStyle.textSecondary,
+                          ),
+                        ),
                         Text(
                           midtransRefundId,
-                          style: AppStyle.captionMd.copyWith(fontWeight: FontWeight.w500),
+                          style: AppStyle.captionMd.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -239,7 +264,9 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
               const SizedBox(height: AppStyle.space2),
               Text(
                 'Alasan: $reason',
-                style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary),
+                style: AppStyle.captionMd.copyWith(
+                  color: AppStyle.textSecondary,
+                ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -258,7 +285,9 @@ class _RefundSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: AppStyle.space3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyle.radiusCard)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+      ),
       color: AppStyle.surface,
       child: Padding(
         padding: const EdgeInsets.all(AppStyle.cardPadding),
@@ -267,11 +296,19 @@ class _RefundSkeleton extends StatelessWidget {
           children: [
             Row(
               children: [
-                SkeletonLoading(height: 36, width: 36, borderRadius: 18),
+                SkeletonLoading(
+                  height: 36,
+                  width: 36,
+                  borderRadius: AppStyle.radiusFull,
+                ),
                 const SizedBox(width: AppStyle.space3),
                 Expanded(child: SkeletonLoading(height: 20, width: 120)),
                 const SizedBox(width: AppStyle.space3),
-                SkeletonLoading(height: 28, width: 80, borderRadius: 8),
+                SkeletonLoading(
+                  height: 28,
+                  width: 80,
+                  borderRadius: AppStyle.radiusChip,
+                ),
               ],
             ),
             const SizedBox(height: AppStyle.space3),

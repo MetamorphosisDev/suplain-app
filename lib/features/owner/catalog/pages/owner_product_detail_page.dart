@@ -191,7 +191,7 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
       context,
       message: message,
       icon: Icons.check_circle_outline,
-      color: Colors.green,
+      color: AppStyle.success,
     );
   }
 
@@ -336,57 +336,61 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
         if (!didPop) context.go('/products');
       },
       child: Scaffold(
-      backgroundColor: AppStyle.background,
-      appBar: Appbar(showBack: true, fallbackLocation: '/products', onBack: () => context.go('/products')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ProductHeader(
-                product: _product,
-                isInStock: _isInStock,
-                name: name,
-                category: category,
-                supplierName: supplierName,
-                priceLabel: priceLabel,
-                unit: unit,
-                stockLabel: stockLabel,
-                minOrderLabel: minOrderLabel,
-              ),
-              if (description.isNotEmpty) ...[
+        backgroundColor: AppStyle.background,
+        appBar: Appbar(
+          showBack: true,
+          fallbackLocation: '/products',
+          onBack: () => context.go('/products'),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ProductHeader(
+                  product: _product,
+                  isInStock: _isInStock,
+                  name: name,
+                  category: category,
+                  supplierName: supplierName,
+                  priceLabel: priceLabel,
+                  unit: unit,
+                  stockLabel: stockLabel,
+                  minOrderLabel: minOrderLabel,
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  ProductDescription(text: description),
+                ],
                 const SizedBox(height: 20),
-                ProductDescription(text: description),
+                ProductInformation(rows: infoRows),
+                const SizedBox(height: 20),
+                ProductOrderSection(
+                  quantity: _quantity,
+                  minOrder: _minOrder,
+                  stock: _stock,
+                  isInStock: _canOrder,
+                  unit: unit,
+                  subtotalLabel: subtotalLabel,
+                  onDecrease: () => _changeQuantity(-1),
+                  onIncrease: () => _changeQuantity(1),
+                ),
+                const SizedBox(height: 24),
               ],
-              const SizedBox(height: 20),
-              ProductInformation(rows: infoRows),
-              const SizedBox(height: 20),
-              ProductOrderSection(
-                quantity: _quantity,
-                minOrder: _minOrder,
-                stock: _stock,
-                isInStock: _canOrder,
-                unit: unit,
-                subtotalLabel: subtotalLabel,
-                onDecrease: () => _changeQuantity(-1),
-                onIncrease: () => _changeQuantity(1),
-              ),
-              const SizedBox(height: 24),
-            ],
+            ),
           ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: BottomActionBar(
-          subtotalLabel: subtotalLabel,
-          quantityDisplay: NumberFormat.formatStock(_quantity),
-          unit: unit,
-          isInStock: _canShowOrderButton,
-          isLoading: _isCreatingOrder,
-          onOrder: _onOrder,
+        bottomNavigationBar: SafeArea(
+          child: BottomActionBar(
+            subtotalLabel: subtotalLabel,
+            quantityDisplay: NumberFormat.formatStock(_quantity),
+            unit: unit,
+            isInStock: _canShowOrderButton,
+            isLoading: _isCreatingOrder,
+            onOrder: _onOrder,
+          ),
         ),
-      ),
       ),
     );
   }

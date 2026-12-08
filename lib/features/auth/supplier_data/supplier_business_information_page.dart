@@ -88,7 +88,7 @@ class _SupplierBusinessInformationPageState
         context,
         message: 'Informasi usaha berhasil disimpan.',
         icon: Icons.check_circle,
-        color: Colors.green,
+        color: AppStyle.success,
       );
 
       context.go(AppRoutes.home);
@@ -99,7 +99,7 @@ class _SupplierBusinessInformationPageState
         context,
         message: e.toString(),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -316,11 +316,11 @@ class _SupplierBusinessInformationPageState
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
+        borderSide: const BorderSide(color: AppStyle.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red, width: 1.4),
+        borderSide: const BorderSide(color: AppStyle.error, width: 1.4),
       ),
     );
   }

@@ -26,10 +26,14 @@ class _CategorySectionState extends State<CategorySection> {
         scrollDirection: Axis.horizontal,
         itemCount: 4,
         separatorBuilder: (context, index) {
-          return const SizedBox(width: 10);
+          return const SizedBox(width: AppStyle.space2);
         },
         itemBuilder: (context, index) {
-          return const SkeletonLoading(height: 44, width: 80, borderRadius: 12);
+          return const SkeletonLoading(
+            height: 44,
+            width: 80,
+            borderRadius: AppStyle.radiusMd,
+          );
         },
       ),
     );
@@ -76,7 +80,13 @@ class _CategorySectionState extends State<CategorySection> {
     }
 
     if (errorMessage != null) {
-      return Text(errorMessage!);
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppStyle.space2),
+        child: Text(
+          errorMessage!,
+          style: AppStyle.bodySm.copyWith(color: AppStyle.textSecondary),
+        ),
+      );
     }
 
     return SizedBox(
@@ -85,7 +95,7 @@ class _CategorySectionState extends State<CategorySection> {
         scrollDirection: Axis.horizontal,
         itemCount: categories.length + 1,
         separatorBuilder: (context, index) {
-          return const SizedBox(width: 10);
+          return const SizedBox(width: AppStyle.space2);
         },
         itemBuilder: (context, index) {
           String? id;
@@ -113,18 +123,16 @@ class _CategorySectionState extends State<CategorySection> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected ? AppStyle.primary : Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                color: isSelected ? AppStyle.primary : AppStyle.surface,
+                borderRadius: BorderRadius.circular(AppStyle.radiusMd),
                 border: Border.all(
                   color: isSelected ? AppStyle.primary : AppStyle.border,
                 ),
               ),
               child: Text(
                 name,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: isSelected ? Colors.white : Colors.black87,
+                style: AppStyle.bodySmEmphasis.copyWith(
+                  color: isSelected ? AppStyle.white : AppStyle.textPrimary,
                 ),
               ),
             ),

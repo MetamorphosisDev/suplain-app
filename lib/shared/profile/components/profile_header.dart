@@ -48,11 +48,7 @@ class ProfileHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            name,
-            style: AppStyle.heading.copyWith(fontSize: 22),
-            textAlign: TextAlign.center,
-          ),
+          Text(name, style: AppStyle.heading, textAlign: TextAlign.center),
           const SizedBox(height: 4),
           Text(
             email,
@@ -118,15 +114,19 @@ class _BusinessBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          const Icon(
             Icons.business_outlined,
             size: 14,
             color: AppStyle.textSecondary,
           ),
           const SizedBox(width: 4),
-          Text(
-            businessName,
-            style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+          Flexible(
+            child: Text(
+              businessName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
+            ),
           ),
         ],
       ),

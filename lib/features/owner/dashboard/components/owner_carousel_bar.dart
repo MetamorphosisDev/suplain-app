@@ -34,7 +34,7 @@ class _CarouselBarState extends State<CarouselBar> {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppStyle.radiusXl),
                 child: Image.network(
                   image,
                   width: double.infinity,
@@ -45,17 +45,17 @@ class _CarouselBarState extends State<CarouselBar> {
                     return const SkeletonLoading(
                       height: 180,
                       width: double.infinity,
-                      borderRadius: 20,
+                      borderRadius: AppStyle.radiusXl,
                     );
                   },
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
-                      color: Colors.grey.shade100,
+                      color: AppStyle.background,
                       alignment: Alignment.center,
-                      child: Icon(
+                      child: const Icon(
                         Icons.image_not_supported_outlined,
-                        color: Colors.grey.shade400,
-                        size: 30,
+                        color: AppStyle.textTertiary,
+                        size: AppStyle.iconXl,
                       ),
                     );
                   },
@@ -102,8 +102,8 @@ class _CarouselBarState extends State<CarouselBar> {
                 width: isActive ? 24 : 7,
                 height: 6,
                 decoration: BoxDecoration(
-                  color: isActive ? AppStyle.textPrimary : Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(20),
+                  color: isActive ? AppStyle.textPrimary : AppStyle.border,
+                  borderRadius: BorderRadius.circular(AppStyle.radiusFull),
                 ),
               ),
             );

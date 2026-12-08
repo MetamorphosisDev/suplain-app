@@ -353,7 +353,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
             ? 'Pesanan berhasil ditolak'
             : 'Pesanan berhasil diselesaikan',
         icon: Icons.check_circle,
-        color: Colors.green,
+        color: AppStyle.success,
       );
 
       // Sudah memuat order, produk, dan payment sekaligus.
@@ -368,7 +368,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         context,
         message: friendlyErrorMessage(e),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
@@ -749,17 +749,10 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                     width: 64,
                     height: 64,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
+                    placeholder: (context, url) => const SkeletonLoading(
                       width: 64,
                       height: 64,
-                      color: AppStyle.mint.withAlpha(30),
-                      child: const Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
+                      borderRadius: AppStyle.radiusMd,
                     ),
                     errorWidget: (context, url, error) => Container(
                       width: 64,
@@ -1372,7 +1365,12 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
             color: AppStyle.white,
             border: Border(top: BorderSide(color: AppStyle.border)),
           ),
-          child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          child: const Center(
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppStyle.primary,
+            ),
+          ),
         ),
       );
     }

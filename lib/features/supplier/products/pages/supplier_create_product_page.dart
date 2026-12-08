@@ -13,7 +13,6 @@ import 'package:suplain_application/api/services/product_service.dart';
 import 'package:suplain_application/api/services/category_service.dart';
 import 'package:suplain_application/api/services/product_units_service.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
-import 'package:suplain_application/core/utils/formatter_number.dart';
 
 class SupplierCreateProductPage extends StatefulWidget {
   const SupplierCreateProductPage({super.key});
@@ -275,17 +274,17 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
       labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
       prefixIcon: Icon(icon, color: AppStyle.textSecondary),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppStyle.surface,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppStyle.radiusInput),
         borderSide: const BorderSide(color: AppStyle.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppStyle.radiusInput),
         borderSide: const BorderSide(color: AppStyle.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppStyle.radiusInput),
         borderSide: const BorderSide(color: AppStyle.secondary),
       ),
     );
@@ -298,8 +297,8 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
         width: double.infinity,
         height: 200,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: AppStyle.surface,
+          borderRadius: BorderRadius.circular(AppStyle.radiusCard),
           border: Border.all(
             color: _imageError != null
                 ? AppStyle.error
@@ -312,7 +311,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
                 fit: StackFit.expand,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(AppStyle.radiusCard),
                     child: Image.file(
                       File(_selectedImage!.path),
                       fit: BoxFit.cover,
@@ -514,8 +513,8 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppStyle.surface,
+                  borderRadius: BorderRadius.circular(AppStyle.radiusCard),
                   border: Border.all(color: AppStyle.border),
                 ),
                 child: Row(

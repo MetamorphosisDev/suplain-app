@@ -37,7 +37,7 @@ class _LoginPageState extends State<LoginPage> {
         context,
         message: 'Email and password are required.',
         icon: Icons.warning,
-        color: Colors.orange,
+        color: AppStyle.accent,
       );
       return;
     }
@@ -54,7 +54,7 @@ class _LoginPageState extends State<LoginPage> {
         context,
         message: 'Login successful!',
         icon: Icons.check_circle,
-        color: Colors.green,
+        color: AppStyle.success,
       );
       context.go(AppRoutes.home);
     } catch (e) {
@@ -64,7 +64,7 @@ class _LoginPageState extends State<LoginPage> {
         context,
         message: e.toString(),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {

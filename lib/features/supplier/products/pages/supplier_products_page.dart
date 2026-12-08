@@ -13,7 +13,6 @@ import 'package:suplain_application/api/services/product_service.dart';
 import 'package:suplain_application/api/services/category_service.dart';
 import 'package:suplain_application/api/services/product_units_service.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
-import 'package:suplain_application/core/routing/app_routes.dart';
 import 'package:suplain_application/shared/products/components/product_card.dart';
 
 class SupplierProductsPage extends StatefulWidget {
@@ -146,7 +145,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
     context.pushNamed('createProduct');
   }
 
-void _navigateToEditProduct(dynamic product) {
+  void _navigateToEditProduct(dynamic product) {
     context.pushNamed('editProduct', extra: product);
   }
 

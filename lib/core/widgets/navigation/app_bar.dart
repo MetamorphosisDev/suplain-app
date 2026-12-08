@@ -38,13 +38,15 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 24,
       leading: showBack
           ? IconButton(
-              onPressed: onBack ?? () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go(fallbackLocation ?? AppRoutes.home);
-                }
-              },
+              onPressed:
+                  onBack ??
+                  () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(fallbackLocation ?? AppRoutes.home);
+                    }
+                  },
               icon: const Icon(Icons.arrow_back),
             )
           : null,
@@ -70,7 +72,7 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
                 context,
                 message: 'Logout successful.',
                 icon: Icons.check_circle,
-                color: Colors.green,
+                color: AppStyle.success,
               );
 
               context.go(AppRoutes.welcome);

@@ -3,12 +3,15 @@ import '../client/api_client.dart';
 
 class AuthService {
   static Future<dynamic> login(Map<String, dynamic> data) async {
+    await APIClient.clearCache();
+
     final response = await APIClient.post('/auth/login', data);
 
     final token = response['data']['token'];
 
-    await APIClient.clearCache();
     await TokenStorage.saveToken(token);
+
+    await APIClient.clearCache();
 
     return response;
   }
@@ -19,6 +22,7 @@ class AuthService {
 
   static Future<void> logout() async {
     await TokenStorage.deleteToken();
+
     await APIClient.clearCache();
   }
 }

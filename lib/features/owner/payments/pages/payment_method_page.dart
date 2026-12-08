@@ -34,7 +34,9 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
       final orderId = parseInt(widget.orderId);
       if (orderId <= 0) throw Exception('ID pesanan tidak valid.');
 
-      final response = await PaymentService.createPayment(orderId: widget.orderId);
+      final response = await PaymentService.createPayment(
+        orderId: widget.orderId,
+      );
       if (!mounted) return;
 
       dynamic data;
@@ -52,10 +54,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
       context.push(
         '/payments/${widget.orderId}/processing',
-        extra: {
-          'orderAmount': widget.orderAmount,
-          'redirectUrl': redirectUrl,
-        },
+        extra: {'orderAmount': widget.orderAmount, 'redirectUrl': redirectUrl},
       );
     } catch (error) {
       if (!mounted) return;
@@ -78,81 +77,98 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
         if (!didPop) context.go('/orders/${widget.orderId}');
       },
       child: Scaffold(
-      backgroundColor: AppStyle.background,
-      appBar: Appbar(
-        showBack: true,
-        title: 'Pembayaran',
-        showLogo: false,
-        fallbackLocation: '/orders/${widget.orderId}',
-        onBack: () => context.go('/orders/${widget.orderId}'),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppStyle.pagePadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppStyle.cardPadding),
-                decoration: BoxDecoration(
-                  color: AppStyle.surface,
-                  borderRadius: BorderRadius.circular(AppStyle.radiusCard),
-                  border: Border.all(color: AppStyle.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Ringkasan Pesanan', style: AppStyle.titleLg),
-                    const SizedBox(height: AppStyle.itemGap),
-                    Text('Nomor Pesanan', style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary)),
-                    const SizedBox(height: AppStyle.space1),
-                    Text(widget.orderId, style: AppStyle.bodyMdEmphasis),
-                    const SizedBox(height: AppStyle.space3),
-                    Text('Total Pembayaran', style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary)),
-                    const SizedBox(height: AppStyle.space1),
-                    Text(
-                      NumberFormat.rupiahFormat(widget.orderAmount),
-                      style: AppStyle.headingLg.copyWith(color: AppStyle.primary),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppStyle.space4),
-              Container(
-                padding: const EdgeInsets.all(AppStyle.cardPadding),
-                decoration: BoxDecoration(
-                  color: AppStyle.mint,
-                  borderRadius: BorderRadius.circular(AppStyle.radiusCard),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.lock_outline_rounded, color: AppStyle.primary),
-                    const SizedBox(width: AppStyle.space3),
-                    Expanded(
-                      child: Text(
-                        'Pilih metode pembayaran langsung di halaman aman Midtrans. Suplain tidak meminta Anda memilih metode pembayaran di halaman terpisah.',
-                        style: AppStyle.bodyMd.copyWith(color: AppStyle.textPrimary),
+        backgroundColor: AppStyle.background,
+        appBar: Appbar(
+          showBack: true,
+          title: 'Pembayaran',
+          showLogo: false,
+          fallbackLocation: '/orders/${widget.orderId}',
+          onBack: () => context.go('/orders/${widget.orderId}'),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppStyle.pagePadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppStyle.cardPadding),
+                  decoration: BoxDecoration(
+                    color: AppStyle.surface,
+                    borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+                    border: Border.all(color: AppStyle.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Ringkasan Pesanan', style: AppStyle.titleLg),
+                      const SizedBox(height: AppStyle.itemGap),
+                      Text(
+                        'Nomor Pesanan',
+                        style: AppStyle.captionMd.copyWith(
+                          color: AppStyle.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppStyle.space1),
+                      Text(widget.orderId, style: AppStyle.bodyMdEmphasis),
+                      const SizedBox(height: AppStyle.space3),
+                      Text(
+                        'Total Pembayaran',
+                        style: AppStyle.captionMd.copyWith(
+                          color: AppStyle.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppStyle.space1),
+                      Text(
+                        NumberFormat.rupiahFormat(widget.orderAmount),
+                        style: AppStyle.headingLg.copyWith(
+                          color: AppStyle.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Spacer(),
-              AppButtonBuilder(
-                button: AppButtonBuilder.primary(
-                  label: 'Lanjutkan ke Midtrans',
-                  onPressed: _isCreatingPayment ? null : _startPayment,
-                  isLoading: _isCreatingPayment,
-                  size: AppButtonSize.lg,
-                  icon: Icons.arrow_forward_rounded,
-                  iconTrailing: true,
+                const SizedBox(height: AppStyle.space4),
+                Container(
+                  padding: const EdgeInsets.all(AppStyle.cardPadding),
+                  decoration: BoxDecoration(
+                    color: AppStyle.mint,
+                    borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        color: AppStyle.primary,
+                      ),
+                      const SizedBox(width: AppStyle.space3),
+                      Expanded(
+                        child: Text(
+                          'Pilih metode pembayaran langsung di halaman aman Midtrans. Suplain tidak meminta Anda memilih metode pembayaran di halaman terpisah.',
+                          style: AppStyle.bodyMd.copyWith(
+                            color: AppStyle.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: AppStyle.space6),
+                AppButtonBuilder(
+                  button: AppButtonBuilder.primary(
+                    label: 'Lanjutkan ke Midtrans',
+                    onPressed: _isCreatingPayment ? null : _startPayment,
+                    isLoading: _isCreatingPayment,
+                    size: AppButtonSize.lg,
+                    icon: Icons.arrow_forward_rounded,
+                    iconTrailing: true,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

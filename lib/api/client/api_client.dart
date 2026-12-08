@@ -92,8 +92,6 @@ class APIClient {
     }
   }
 
-  // Only public/reference GET endpoints are cacheable. User-specific and
-  // transactional endpoints always bypass the cache.
   static bool _isCacheableGet(String endpoint) {
     final path = endpoint.split('?').first;
     final normalized = path.startsWith('/') ? path : '/$path';
@@ -106,8 +104,7 @@ class APIClient {
         RegExp(r'^/products/category/[^/]+$').hasMatch(normalized) ||
         (RegExp(r'^/products/[^/]+$').hasMatch(normalized) &&
             normalized != '/products/my') ||
-        normalized == '/business-profile' ||
-        normalized == '/business-profile/home';
+        normalized == '/business-profile';
   }
 
   static Future<Options> _getOptions(String endpoint) async {

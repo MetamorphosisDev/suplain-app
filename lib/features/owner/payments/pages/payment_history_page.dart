@@ -82,29 +82,28 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                 itemBuilder: (_, _) => const _PaymentHistorySkeleton(),
               )
             : _errorMessage != null
-                ? ErrorState(
-                    title: 'Gagal Memuat',
-                    message: _errorMessage!,
-                    actionLabel: 'Coba Lagi',
-                    onAction: _loadPayments,
-                  )
-                : _payments.isEmpty
-                    ? const EmptyState(
-                        icon: Icons.payment_outlined,
-                        title: 'Belum Ada Riwayat Pembayaran',
-                        message:
-                            'Riwayat pembayaran Anda akan muncul di sini setelah melakukan transaksi.',
-                      )
-                    : RefreshIndicator(
-                        color: AppStyle.primary,
-                        onRefresh: _loadPayments,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(AppStyle.pagePadding),
-                          itemCount: _payments.length,
-                          itemBuilder: (context, index) =>
-                              _buildPaymentCard(_payments[index]),
-                        ),
-                      ),
+            ? ErrorState(
+                title: 'Gagal Memuat',
+                message: _errorMessage!,
+                actionLabel: 'Coba Lagi',
+                onAction: _loadPayments,
+              )
+            : _payments.isEmpty
+            ? const EmptyState(
+                icon: Icons.payment_outlined,
+                title: 'Belum Ada Riwayat Pembayaran',
+                message: 'Riwayat pembayaran Anda akan muncul di sini setelah melakukan transaksi.',
+              )
+            : RefreshIndicator(
+                color: AppStyle.primary,
+                onRefresh: _loadPayments,
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(AppStyle.pagePadding),
+                  itemCount: _payments.length,
+                  itemBuilder: (context, index) =>
+                      _buildPaymentCard(_payments[index]),
+                ),
+              ),
       ),
     );
   }
@@ -120,7 +119,9 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppStyle.space3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyle.radiusCard)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+      ),
       elevation: 0,
       color: AppStyle.surface,
       child: InkWell(
@@ -207,7 +208,9 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                 const SizedBox(height: AppStyle.space2),
                 Text(
                   'ID Transaksi: $transactionId',
-                  style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary),
+                  style: AppStyle.captionMd.copyWith(
+                    color: AppStyle.textSecondary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -250,10 +253,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    'Detail Pembayaran',
-                    style: AppStyle.titleLg,
-                  ),
+                  child: Text('Detail Pembayaran', style: AppStyle.titleLg),
                 ),
                 StatusBadge(status: status),
               ],
@@ -262,8 +262,10 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             _detailRow('Nomor Pesanan', orderId),
             _detailRow('Metode', method),
             _detailRow('Jumlah', NumberFormat.rupiahFormat(amount)),
-            if (transactionId.isNotEmpty) _detailRow('ID Transaksi', transactionId),
-            if (midtransOrderId.isNotEmpty) _detailRow('ID Midtrans', midtransOrderId),
+            if (transactionId.isNotEmpty)
+              _detailRow('ID Transaksi', transactionId),
+            if (midtransOrderId.isNotEmpty)
+              _detailRow('ID Midtrans', midtransOrderId),
             _detailRow('Dibuat', formatDateTimeIndonesian(createdAt)),
             _detailRow('Diperbarui', formatDateTimeIndonesian(updatedAt)),
             const SizedBox(height: AppStyle.space4),
@@ -285,8 +287,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                       );
                     },
                     size: AppButtonSize.md,
-                    borderColor: AppStyle.accent,
-                    foregroundColor: AppStyle.accent,
+                    borderColor: AppStyle.primary,
+                    foregroundColor: AppStyle.primary,
                   ),
                 ),
               ),
@@ -343,7 +345,9 @@ class _PaymentHistorySkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: AppStyle.space3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyle.radiusCard)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+      ),
       color: AppStyle.surface,
       child: Padding(
         padding: const EdgeInsets.all(AppStyle.cardPadding),
@@ -354,7 +358,11 @@ class _PaymentHistorySkeleton extends StatelessWidget {
               children: [
                 Expanded(child: SkeletonLoading(height: 18, width: 120)),
                 const SizedBox(width: AppStyle.space3),
-                SkeletonLoading(height: 28, width: 80, borderRadius: 8),
+                SkeletonLoading(
+                  height: 28,
+                  width: 80,
+                  borderRadius: AppStyle.radiusChip,
+                ),
               ],
             ),
             const SizedBox(height: AppStyle.space3),

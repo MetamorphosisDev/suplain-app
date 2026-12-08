@@ -541,12 +541,19 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppStyle.border),
         ),
-        child: const Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey),
-            SizedBox(height: 12),
-            Text('Belum ada produk', style: TextStyle(color: Colors.grey)),
+            const Icon(
+              Icons.inventory_2_outlined,
+              size: 48,
+              color: AppStyle.textTertiary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Belum ada produk',
+              style: AppStyle.bodyMd.copyWith(color: AppStyle.textTertiary),
+            ),
           ],
         ),
       );
@@ -814,13 +821,17 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppStyle.border),
             ),
-            child: const Column(
+            child: Column(
               children: [
-                Icon(Icons.history, size: 44, color: Colors.grey),
-                SizedBox(height: 12),
+                const Icon(
+                  Icons.history,
+                  size: 44,
+                  color: AppStyle.textTertiary,
+                ),
+                const SizedBox(height: 12),
                 Text(
                   'Belum ada riwayat stok',
-                  style: TextStyle(color: Colors.grey),
+                  style: AppStyle.bodyMd.copyWith(color: AppStyle.textTertiary),
                 ),
               ],
             ),

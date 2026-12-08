@@ -18,7 +18,7 @@ class ProductCardSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image skeleton
+          // Image skeleton (top-rounded only, matching ProductCard's image clip)
           SkeletonLoading(
             height: 150,
             width: double.infinity,

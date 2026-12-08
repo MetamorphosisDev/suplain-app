@@ -212,7 +212,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: 'Profil berhasil diperbarui',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
       } else {
         _handleValidationError(
@@ -234,7 +234,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: 'Gagal memperbarui profil: $errorMsg',
           icon: Icons.error,
-          color: Colors.red,
+          color: AppStyle.error,
         );
       }
     } finally {
@@ -249,7 +249,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       context,
       message: message,
       icon: Icons.warning,
-      color: Colors.orange,
+      color: AppStyle.accent,
     );
   }
 
@@ -258,7 +258,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       context,
       message: 'Sesi telah berakhir. Silakan masuk kembali.',
       icon: Icons.warning,
-      color: Colors.orange,
+      color: AppStyle.accent,
     );
 
     AuthService.logout();
@@ -301,7 +301,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: 'Akun berhasil dihapus',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
 
         context.go(AppRoutes.welcome);
@@ -310,7 +310,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: response['message'] ?? 'Gagal menghapus akun',
           icon: Icons.error,
-          color: Colors.red,
+          color: AppStyle.error,
         );
       }
     } catch (e) {
@@ -327,14 +327,14 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: 'Tidak dapat menghapus akun: masih memiliki pesanan atau produk aktif',
           icon: Icons.warning,
-          color: Colors.orange,
+          color: AppStyle.accent,
         );
       } else {
         CustomToast.show(
           context,
           message: 'Gagal menghapus akun: $errorMsg',
           icon: Icons.error,
-          color: Colors.red,
+          color: AppStyle.error,
         );
       }
     } finally {
@@ -368,7 +368,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         context,
         message: 'Ukuran file maksimal 5MB',
         icon: Icons.warning,
-        color: Colors.orange,
+        color: AppStyle.accent,
       );
 
       return;
@@ -407,7 +407,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       context,
       message: 'Pilihan gambar dibatalkan',
       icon: Icons.check_circle,
-      color: Colors.green,
+      color: AppStyle.success,
     );
   }
 
@@ -423,7 +423,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         context,
         message: 'ID profil bisnis tidak ditemukan. Muat ulang halaman.',
         icon: Icons.warning,
-        color: Colors.orange,
+        color: AppStyle.accent,
       );
       return;
     }
@@ -433,7 +433,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         context,
         message: 'Nama bisnis wajib diisi',
         icon: Icons.warning,
-        color: Colors.orange,
+        color: AppStyle.accent,
       );
       return;
     }
@@ -443,7 +443,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         context,
         message: 'Alamat bisnis wajib diisi',
         icon: Icons.warning,
-        color: Colors.orange,
+        color: AppStyle.accent,
       );
       return;
     }
@@ -518,7 +518,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: 'Profil bisnis berhasil diperbarui',
           icon: Icons.check_circle,
-          color: Colors.green,
+          color: AppStyle.success,
         );
       } else {
         CustomToast.show(
@@ -528,7 +528,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                     'Gagal memperbarui profil bisnis'
               : 'Respons server tidak valid',
           icon: Icons.error,
-          color: Colors.red,
+          color: AppStyle.error,
         );
       }
     } catch (e) {
@@ -545,7 +545,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: 'Gagal memperbarui profil bisnis: $errorMsg',
           icon: Icons.error,
-          color: Colors.red,
+          color: AppStyle.error,
         );
       }
     } finally {
@@ -762,8 +762,8 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
             icon: const Icon(Icons.delete_outline),
             label: const Text('Hapus Akun'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.red,
-              side: const BorderSide(color: Colors.red),
+              foregroundColor: AppStyle.error,
+              side: const BorderSide(color: AppStyle.error),
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -1099,13 +1099,13 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                                   errorBuilder: (_, _, _) => const Icon(
                                     Icons.storefront_outlined,
                                     size: 40,
-                                    color: Colors.grey,
+                                    color: AppStyle.textTertiary,
                                   ),
                                 )
                               : const Icon(
                                   Icons.storefront_outlined,
                                   size: 40,
-                                  color: Colors.grey,
+                                  color: AppStyle.textTertiary,
                                 ),
                         ),
                       ),

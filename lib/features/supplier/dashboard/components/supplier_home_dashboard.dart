@@ -59,6 +59,11 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     setState(() {
       isLoading = true;
       errorMessage = null;
+
+      businessName = null;
+      myProducts = [];
+      orders = [];
+      _orderQuantities = {};
     });
 
     try {
@@ -88,26 +93,38 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
 
       if (!mounted) return;
 
+      String? newBusinessName;
+
       if (response is Map &&
           response['success'] == true &&
           response['data'] is List &&
-          response['data'].isNotEmpty) {
+          (response['data'] as List).isNotEmpty) {
         final data = response['data'][0];
 
         if (data is Map) {
-          setState(() {
-            businessName = data['business_name']?.toString();
-          });
+          newBusinessName = data['business_name']?.toString();
         }
       } else if (response is Map && response['data'] is Map) {
         final data = response['data'];
 
-        setState(() {
-          businessName = data['business_name']?.toString();
-        });
+        newBusinessName = data['business_name']?.toString();
       }
-    } catch (_) {
-      // Business profile may not exist yet.
+
+      if (newBusinessName != null && newBusinessName.trim().isEmpty) {
+        newBusinessName = null;
+      }
+
+      setState(() {
+        businessName = newBusinessName;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        businessName = null;
+      });
+
+      debugPrint('LOAD BUSINESS INFO ERROR: $e');
     }
   }
 

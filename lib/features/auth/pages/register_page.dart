@@ -55,7 +55,7 @@ class _RegisterPageState extends State<RegisterPage> {
         context,
         message: 'All fields are required.',
         icon: Icons.warning,
-        color: Colors.orange,
+        color: AppStyle.accent,
       );
       return;
     }
@@ -65,7 +65,7 @@ class _RegisterPageState extends State<RegisterPage> {
         context,
         message: 'Passwords do not match.',
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
       return;
     }
@@ -90,7 +90,7 @@ class _RegisterPageState extends State<RegisterPage> {
         context,
         message: 'Registration successful.',
         icon: Icons.check_circle,
-        color: Colors.green,
+        color: AppStyle.success,
       );
 
       if (selectedRole == 'supplier') {
@@ -105,7 +105,7 @@ class _RegisterPageState extends State<RegisterPage> {
         context,
         message: e.toString(),
         icon: Icons.error,
-        color: Colors.red,
+        color: AppStyle.error,
       );
     } finally {
       if (mounted) {
