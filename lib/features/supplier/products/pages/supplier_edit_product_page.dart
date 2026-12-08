@@ -31,7 +31,6 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
-  late final TextEditingController _skuController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _priceController;
   late final TextEditingController _stockController;
@@ -39,7 +38,11 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
   String? _selectedCategoryId;
   String? _selectedUnitId;
+
   bool _isAvailable = true;
+  bool _isLoadingCategories = true;
+  bool _isLoadingUnits = true;
+  bool _isSubmitting = false;
 
   List<dynamic> _categories = [];
   List<dynamic> _productUnits = [];
@@ -47,10 +50,6 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
   XFile? _selectedImage;
   String? _currentImageUrl;
   String? _imageError;
-
-  bool _isLoadingCategories = true;
-  bool _isLoadingUnits = true;
-  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -62,30 +61,44 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
   void _initializeControllers() {
     final p = widget.product;
+
     _nameController = TextEditingController(text: p['name']?.toString() ?? '');
-    _skuController = TextEditingController(text: p['sku']?.toString() ?? '');
+
     _descriptionController = TextEditingController(
       text: p['description']?.toString() ?? '',
     );
+
     _priceController = TextEditingController(
       text: parseNum(p['price']).toString(),
     );
+
     _stockController = TextEditingController(
-      text: parseInt(p['stock']).toString(),
+      text: parseNum(p['stock']).toString(),
     );
+
     _moqController = TextEditingController(
-      text: parseInt(p['minimum_order_quantity']).toString(),
+      text: parseNum(p['minimum_order_quantity']).toString(),
     );
+
     _selectedCategoryId = p['category_id']?.toString();
     _selectedUnitId = p['unit_id']?.toString();
-    _isAvailable = p['is_available'] ?? false;
+
+    final availability = p['is_available'];
+    _isAvailable =
+        availability == true ||
+        availability == 1 ||
+        availability?.toString().toLowerCase() == 'true' ||
+        availability?.toString() == '1';
+
     _currentImageUrl = p['image_url']?.toString();
+    if (_currentImageUrl?.isEmpty == true) {
+      _currentImageUrl = null;
+    }
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _skuController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
     _stockController.dispose();
@@ -96,67 +109,94 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
   Future<void> _loadCategories() async {
     try {
       final response = await CategoriesService.getAllCategories();
+
       if (!mounted) return;
-      _categories = parseListResponse(response);
+
+      setState(() {
+        _categories = parseListResponse(response);
+      });
     } catch (_) {
-      _categories = [];
+      if (!mounted) return;
+      setState(() => _categories = []);
     } finally {
-      if (mounted) setState(() => _isLoadingCategories = false);
+      if (mounted) {
+        setState(() => _isLoadingCategories = false);
+      }
     }
   }
 
   Future<void> _loadProductUnits() async {
     try {
       final response = await ProductunitsService.getAllProductUnits();
+
       if (!mounted) return;
-      _productUnits = parseListResponse(response);
+
+      setState(() {
+        _productUnits = parseListResponse(response);
+      });
     } catch (_) {
-      _productUnits = [];
+      if (!mounted) return;
+      setState(() => _productUnits = []);
     } finally {
-      if (mounted) setState(() => _isLoadingUnits = false);
+      if (mounted) {
+        setState(() => _isLoadingUnits = false);
+      }
     }
   }
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
+    final picked = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       maxWidth: 1920,
       maxHeight: 1920,
       imageQuality: 85,
     );
 
-    if (picked != null && mounted) {
-      final file = File(picked.path);
-      final sizeInMb = await file.length() / (1024 * 1024);
+    if (picked == null || !mounted) return;
 
-      if (sizeInMb > 5) {
-        setState(() {
-          _imageError = 'Gambar harus kurang dari 5MB';
-          _selectedImage = null;
-        });
-        return;
-      }
+    final sizeInMb = await File(picked.path).length() / (1024 * 1024);
 
+    if (sizeInMb > 5) {
       setState(() {
-        _selectedImage = picked;
-        _imageError = null;
+        _imageError = 'Gambar harus kurang dari 5MB';
+        _selectedImage = null;
       });
+      return;
     }
-  }
 
-  void _removeImage() {
     setState(() {
-      _selectedImage = null;
-      _currentImageUrl = null;
+      _selectedImage = picked;
       _imageError = null;
     });
   }
 
+  void _removeSelectedImage() {
+    setState(() {
+      _selectedImage = null;
+      _imageError = null;
+    });
+  }
+
+  double? _parseDecimal(String value) {
+    return double.tryParse(value.trim().replaceAll(',', '.'));
+  }
+
   String? _validateRequired(String? value, String fieldName) {
     if (value == null || value.trim().isEmpty) {
-      return '$fieldName is required';
+      return '$fieldName wajib diisi';
     }
+    return null;
+  }
+
+  String? _validateDescription(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Deskripsi produk wajib diisi';
+    }
+
+    if (value.trim().length > 1000) {
+      return 'Deskripsi maksimal 1000 karakter';
+    }
+
     return null;
   }
 
@@ -164,10 +204,13 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
     if (value == null || value.trim().isEmpty) {
       return 'Harga wajib diisi';
     }
-    final price = double.tryParse(value.replaceAll(',', ''));
-    if (price == null || price < 0) {
-      return 'Masukkan harga yang valid';
+
+    final price = _parseDecimal(value);
+
+    if (price == null || price < 0 || price % 1 != 0) {
+      return 'Harga harus berupa bilangan bulat';
     }
+
     return null;
   }
 
@@ -175,10 +218,13 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
     if (value == null || value.trim().isEmpty) {
       return 'Stok wajib diisi';
     }
-    final stock = int.tryParse(value);
-    if (stock == null || stock < 0) {
+
+    final stock = _parseDecimal(value);
+
+    if (stock == null || !stock.isFinite || stock < 0) {
       return 'Masukkan angka stok yang valid';
     }
+
     return null;
   }
 
@@ -186,53 +232,63 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
     if (value == null || value.trim().isEmpty) {
       return 'MOQ wajib diisi';
     }
-    final moq = int.tryParse(value);
-    if (moq == null || moq < 1) {
-      return 'MOQ minimal 1';
+
+    final moq = _parseDecimal(value);
+
+    if (moq == null || !moq.isFinite || moq <= 0) {
+      return 'MOQ harus lebih dari 0';
     }
+
     return null;
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppStyle.error,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedCategoryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Silakan pilih kategori'),
-          backgroundColor: AppStyle.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    if (_selectedCategoryId == null || _selectedCategoryId!.isEmpty) {
+      _showError('Silakan pilih kategori');
       return;
     }
 
-    if (_selectedUnitId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Silakan pilih satuan'),
-          backgroundColor: AppStyle.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    if (_selectedUnitId == null || _selectedUnitId!.isEmpty) {
+      _showError('Silakan pilih satuan');
       return;
     }
+
+    final code = widget.product['code']?.toString();
+
+    if (code == null || code.isEmpty) {
+      _showError('Kode produk tidak ditemukan');
+      return;
+    }
+
+    final price = _parseDecimal(_priceController.text);
+    final stock = _parseDecimal(_stockController.text);
+    final moq = _parseDecimal(_moqController.text);
+
+    if (price == null || stock == null || moq == null) return;
 
     setState(() => _isSubmitting = true);
 
     try {
-      final code = widget.product['code']?.toString();
-      if (code == null) throw Exception('Kode produk tidak ditemukan');
-
       final formData = <String, dynamic>{
         'name': _nameController.text.trim(),
-        'sku': _skuController.text.trim(),
         'description': _descriptionController.text.trim(),
-        'price': NumberFormat.parseNumericInput(_priceController.text),
-        'stock': parseInt(_stockController.text),
-        'minimum_order_quantity': parseInt(_moqController.text),
-        'category_id': _selectedCategoryId!,
-        'unit_id': _selectedUnitId!,
+        'price': price.toInt(),
+        'stock': stock,
+        'minimum_order_quantity': moq,
+        'category_id': int.parse(_selectedCategoryId!),
+        'unit_id': int.parse(_selectedUnitId!),
         'is_available': _isAvailable,
       };
 
@@ -255,16 +311,131 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
       context.pop(true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyErrorMessage(e)),
-          backgroundColor: AppStyle.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      _showError(friendlyErrorMessage(e));
     } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
     }
+  }
+
+  InputDecoration _dropdownDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: AppStyle.body.copyWith(color: AppStyle.textSecondary),
+      prefixIcon: Icon(icon, color: AppStyle.textSecondary),
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppStyle.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppStyle.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppStyle.secondary),
+      ),
+    );
+  }
+
+  Widget _buildImagePicker() {
+    final hasImage = _selectedImage != null || _currentImageUrl != null;
+
+    return Container(
+      width: double.infinity,
+      height: 200,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _imageError != null
+              ? AppStyle.error
+              : (hasImage ? AppStyle.primary : AppStyle.border),
+          width: hasImage ? 2 : 1,
+        ),
+      ),
+      child: hasImage
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: _selectedImage != null
+                      ? Image.file(
+                          File(_selectedImage!.path),
+                          fit: BoxFit.cover,
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: _currentImageUrl!,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => const SkeletonLoading(
+                            height: double.infinity,
+                            width: double.infinity,
+                            borderRadius: 0,
+                          ),
+                          errorWidget: (context, url, error) =>
+                              const _ImagePlaceholder(),
+                        ),
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: _pickImage,
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black54,
+                        ),
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
+                      if (_selectedImage != null)
+                        IconButton(
+                          onPressed: _removeSelectedImage,
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.black54,
+                          ),
+                          icon: const Icon(Icons.close, color: Colors.white),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          : GestureDetector(
+              onTap: _pickImage,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.cloud_upload_outlined,
+                    size: 48,
+                    color: AppStyle.textSecondary,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Ketuk untuk mengunggah gambar produk',
+                    style: AppStyle.body.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Maksimal 5MB • JPG, PNG',
+                    style: AppStyle.caption.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
   }
 
   @override
@@ -279,7 +450,6 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Basic Info Section
               AppSectionHeader(title: 'Informasi Dasar'),
               const SizedBox(height: 16),
 
@@ -293,23 +463,15 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               const SizedBox(height: 16),
 
               AppTextField(
-                controller: _skuController,
-                label: 'SKU',
-                hintText: 'Kode produk unik (opsional)',
-                prefixIcon: const Icon(Icons.qr_code_outlined),
-              ),
-              const SizedBox(height: 16),
-
-              AppTextField(
                 controller: _descriptionController,
                 label: 'Deskripsi',
-                hintText: 'Deskripsi produk',
+                hintText: 'Masukkan deskripsi produk',
                 maxLines: 4,
+                validator: _validateDescription,
                 prefixIcon: const Icon(Icons.description_outlined),
               ),
               const SizedBox(height: 24),
 
-              // Pricing & Stock Section
               AppSectionHeader(title: 'Harga & Stok'),
               const SizedBox(height: 16),
 
@@ -320,7 +482,9 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                       controller: _priceController,
                       label: 'Harga (Rp)',
                       hintText: '0',
-                      keyboardType: TextInputType.number,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: false,
+                      ),
                       validator: _validatePrice,
                       prefixIcon: const Icon(Icons.attach_money_outlined),
                     ),
@@ -331,7 +495,9 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                       controller: _stockController,
                       label: 'Stok',
                       hintText: '0',
-                      keyboardType: TextInputType.number,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       validator: _validateStock,
                       prefixIcon: const Icon(Icons.inventory_outlined),
                     ),
@@ -344,60 +510,43 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                 controller: _moqController,
                 label: 'Minimum Order Quantity (MOQ)',
                 hintText: '1',
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: _validateMoq,
                 prefixIcon: const Icon(Icons.shopping_cart_outlined),
               ),
               const SizedBox(height: 24),
 
-              // Category & Unit Section
               AppSectionHeader(title: 'Kategori & Satuan'),
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
-                initialValue: _selectedCategoryId,
-                decoration: InputDecoration(
-                  labelText: 'Kategori',
-                  labelStyle: AppStyle.body.copyWith(
-                    color: AppStyle.textSecondary,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.category_outlined,
-                    color: AppStyle.textSecondary,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppStyle.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppStyle.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppStyle.secondary),
-                  ),
+                key: ValueKey('category-$_isLoadingCategories'),
+                initialValue: _isLoadingCategories ? null : _selectedCategoryId,
+                decoration: _dropdownDecoration(
+                  'Kategori',
+                  Icons.category_outlined,
                 ),
-                items: [
-                  if (_isLoadingCategories)
-                    const DropdownMenuItem(
-                      value: '',
-                      enabled: false,
-                      child: Text('Memuat kategori...'),
-                    )
-                  else
-                    ..._categories.map(
-                      (cat) => DropdownMenuItem(
-                        value: cat['id'].toString(),
-                        child: Text(cat['name']?.toString() ?? ''),
-                      ),
-                    ),
-                ],
+                items: _isLoadingCategories
+                    ? const [
+                        DropdownMenuItem(
+                          value: '',
+                          enabled: false,
+                          child: Text('Memuat kategori...'),
+                        ),
+                      ]
+                    : _categories.map<DropdownMenuItem<String>>((cat) {
+                        return DropdownMenuItem(
+                          value: cat['id'].toString(),
+                          child: Text(cat['name']?.toString() ?? ''),
+                        );
+                      }).toList(),
                 onChanged: _isLoadingCategories
                     ? null
-                    : (value) => setState(() => _selectedCategoryId = value),
+                    : (value) {
+                        setState(() => _selectedCategoryId = value);
+                      },
                 validator: (value) => value == null || value.isEmpty
                     ? 'Silakan pilih kategori'
                     : null,
@@ -405,58 +554,39 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
-                initialValue: _selectedUnitId,
-                decoration: InputDecoration(
-                  labelText: 'Satuan',
-                  labelStyle: AppStyle.body.copyWith(
-                    color: AppStyle.textSecondary,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.straighten_outlined,
-                    color: AppStyle.textSecondary,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppStyle.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppStyle.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppStyle.secondary),
-                  ),
+                key: ValueKey('unit-$_isLoadingUnits'),
+                initialValue: _isLoadingUnits ? null : _selectedUnitId,
+                decoration: _dropdownDecoration(
+                  'Satuan',
+                  Icons.straighten_outlined,
                 ),
-                items: [
-                  if (_isLoadingUnits)
-                    const DropdownMenuItem(
-                      value: '',
-                      enabled: false,
-                      child: Text('Memuat satuan...'),
-                    )
-                  else
-                    ..._productUnits.map(
-                      (unit) => DropdownMenuItem(
-                        value: unit['id'].toString(),
-                        child: Text(
-                          '${unit['name']} (${unit['abbreviation']})',
+                items: _isLoadingUnits
+                    ? const [
+                        DropdownMenuItem(
+                          value: '',
+                          enabled: false,
+                          child: Text('Memuat satuan...'),
                         ),
-                      ),
-                    ),
-                ],
+                      ]
+                    : _productUnits.map<DropdownMenuItem<String>>((unit) {
+                        return DropdownMenuItem(
+                          value: unit['id'].toString(),
+                          child: Text(
+                            '${unit['name']} (${unit['abbreviation']})',
+                          ),
+                        );
+                      }).toList(),
                 onChanged: _isLoadingUnits
                     ? null
-                    : (value) => setState(() => _selectedUnitId = value),
+                    : (value) {
+                        setState(() => _selectedUnitId = value);
+                      },
                 validator: (value) => value == null || value.isEmpty
                     ? 'Silakan pilih satuan'
                     : null,
               ),
               const SizedBox(height: 24),
 
-              // Availability Section
               AppSectionHeader(title: 'Ketersediaan'),
               const SizedBox(height: 16),
 
@@ -493,8 +623,9 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                     ),
                     Switch.adaptive(
                       value: _isAvailable,
-                      onChanged: (value) =>
-                          setState(() => _isAvailable = value),
+                      onChanged: (value) {
+                        setState(() => _isAvailable = value);
+                      },
                       activeThumbColor: AppStyle.primary,
                     ),
                   ],
@@ -502,104 +633,10 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               ),
               const SizedBox(height: 24),
 
-              // Image Section
               AppSectionHeader(title: 'Gambar Produk'),
               const SizedBox(height: 16),
 
-              GestureDetector(
-                onTap: _selectedImage == null && _currentImageUrl == null
-                    ? _pickImage
-                    : null,
-                child: Container(
-                  width: double.infinity,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: _imageError != null
-                          ? AppStyle.error
-                          : (_selectedImage != null || _currentImageUrl != null
-                                ? AppStyle.primary
-                                : AppStyle.border),
-                      width:
-                          (_selectedImage != null || _currentImageUrl != null)
-                          ? 2
-                          : 1,
-                      style: BorderStyle.solid,
-                    ),
-                  ),
-                  child: (_selectedImage != null || _currentImageUrl != null)
-                      ? Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(15),
-                              child: _selectedImage != null
-                                  ? Image.file(
-                                      File(_selectedImage!.path),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : CachedNetworkImage(
-                                      imageUrl: _currentImageUrl!,
-                                      fit: BoxFit.cover,
-                                      placeholder: (context, url) =>
-                                          const SkeletonLoading(
-                                            height: double.infinity,
-                                            width: double.infinity,
-                                            borderRadius: 0,
-                                          ),
-                                      errorWidget: (context, url, error) =>
-                                          const _ImagePlaceholder(),
-                                    ),
-                            ),
-                            Positioned(
-                              top: 8,
-                              right: 8,
-                              child: GestureDetector(
-                                onTap: _removeImage,
-                                child: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.black54,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.close,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.cloud_upload_outlined,
-                              size: 48,
-                              color: AppStyle.textSecondary,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Ketuk untuk mengunggah gambar produk',
-                              style: AppStyle.body.copyWith(
-                                color: AppStyle.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Maks 5MB • JPG, PNG',
-                              style: AppStyle.caption.copyWith(
-                                color: AppStyle.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
-              ),
+              _buildImagePicker(),
 
               if (_imageError != null) ...[
                 const SizedBox(height: 8),
@@ -610,16 +647,16 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               ],
               const SizedBox(height: 24),
 
-              // Submit + Cancel Actions
               AppButtonBuilder(
                 button: AppButtonBuilder.primary(
-                  label: _isSubmitting ? 'Memperbarui…' : 'Perbarui Produk',
+                  label: _isSubmitting ? 'Memperbarui...' : 'Perbarui Produk',
                   onPressed: _isSubmitting ? null : _submit,
                   isLoading: _isSubmitting,
                   width: double.infinity,
                 ),
               ),
               const SizedBox(height: AppStyle.space3),
+
               AppButtonBuilder(
                 button: AppButtonBuilder.outline(
                   label: 'Batal',
