@@ -91,7 +91,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
         isLoading = false;
       });
     }

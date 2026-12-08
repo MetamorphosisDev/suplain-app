@@ -179,7 +179,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      _showErrorToast('Gagal memperbarui: ${e.toString()}');
+      _showErrorToast(friendlyErrorMessage(e));
     }
   }
 
@@ -228,7 +228,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      _showErrorToast('Gagal menghapus: ${e.toString()}');
+      _showErrorToast(friendlyErrorMessage(e));
     }
   }
 
@@ -304,7 +304,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
                     Expanded(
                       child: AppButtonBuilder(
                         button: AppButton(
-                          label: 'Edit',
+                          label: 'Edit Produk',
                           icon: Icons.edit_outlined,
                           onPressed: _navigateToEdit,
                           variant: AppButtonVariant.outline,

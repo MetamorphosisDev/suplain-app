@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 import 'package:suplain_application/api/services/business_service.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
@@ -47,9 +48,35 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const SizedBox(
-        height: 110,
-        child: Center(child: CircularProgressIndicator()),
+      return Shimmer.fromColors(
+        baseColor: AppStyle.mint,
+        highlightColor: Colors.white,
+        child: SizedBox(
+          height: 110,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppStyle.mint,
+                  border: Border.all(color: AppStyle.border),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                width: 60,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: AppStyle.mint,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
 

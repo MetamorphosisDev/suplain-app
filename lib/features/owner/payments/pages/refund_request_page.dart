@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
 import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/core/widgets/inputs/app_text_field.dart';
@@ -70,7 +71,7 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
       if (!mounted) return;
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error_outline,
         color: AppStyle.error,
       );

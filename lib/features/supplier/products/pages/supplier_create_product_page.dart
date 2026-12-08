@@ -225,7 +225,7 @@ class _SupplierCreateProductPageState extends State<SupplierCreateProductPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal membuat produk: ${e.toString()}'),
+          content: Text(friendlyErrorMessage(e)),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),

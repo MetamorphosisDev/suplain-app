@@ -166,7 +166,7 @@ class _NoConnectionPageState extends State<NoConnectionPage> {
                           ),
                         )
                       : Text(
-                          'Try Again',
+                          'Coba Lagi',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,

@@ -58,7 +58,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        _errorMessage = friendlyErrorMessage(e);
         _isLoading = false;
       });
     }

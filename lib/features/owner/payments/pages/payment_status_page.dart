@@ -110,7 +110,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
       if (!mounted) return;
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error_outline,
         color: AppStyle.error,
       );

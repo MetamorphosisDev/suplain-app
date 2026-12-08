@@ -152,7 +152,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -366,7 +366,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
 
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error,
         color: Colors.red,
       );

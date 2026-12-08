@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
@@ -303,10 +304,15 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
 
   Widget _buildProductList() {
     if (_isLoading) {
-      return ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: 4,
-        itemBuilder: (_, i) => const _ProductSkeleton(),
+      return Shimmer.fromColors(
+        baseColor: AppStyle.mint,
+        highlightColor: Colors.white,
+        child: ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: 4,
+          itemBuilder: (_, i) => _ProductSkeleton(),
+          shrinkWrap: true,
+        ),
       );
     }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
 import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 
@@ -70,7 +71,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -129,7 +130,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
     } catch (e) {
       if (!mounted) return;
 
-      final errorMsg = e.toString().replaceFirst('Exception: ', '');
+      final errorMsg = friendlyErrorMessage(e);
 
       if (errorMsg.contains('400') || errorMsg.contains('Validasi gagal')) {
         _handleValidationError(errorMsg);
@@ -220,7 +221,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
     } catch (e) {
       if (!mounted) return;
 
-      final errorMsg = e.toString().replaceFirst('Exception: ', '');
+      final errorMsg = friendlyErrorMessage(e);
 
       if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
         _handleUnauthorized();

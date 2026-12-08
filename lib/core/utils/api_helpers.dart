@@ -146,6 +146,74 @@ String getPaymentStatusLabel(String? status) {
   return paymentStatusLabels[status?.toLowerCase() ?? ''] ?? (status ?? '-');
 }
 
+/// Returns a user-friendly Indonesian error message from a caught exception.
+///
+/// Raw exception strings (e.g. DioError details, stack traces) are never
+/// exposed to end users. The message maps known conditions to short,
+/// actionable Indonesian text and falls back to a generic friendly message.
+String friendlyErrorMessage(Object? error) {
+  if (error == null) return 'Terjadi kesalahan. Silakan coba lagi.';
+
+  // Normalise: a plain `Exception('...')` or `Error` renders as
+  // "Exception: <message>". Strip the type-name prefix so we can reason
+  // about the payload the caller actually passed.
+  var payload = error.toString();
+  const prefix = 'Exception: ';
+  if (payload.startsWith(prefix)) {
+    payload = payload.substring(prefix.length);
+  }
+
+  // Network / connectivity problems.
+  if (payload.contains('SocketException') ||
+      payload.contains('HandshakeException') ||
+      payload.contains('Failed host lookup') ||
+      payload.contains('Network is unreachable')) {
+    return 'Periksa koneksi internet Anda, lalu coba lagi.';
+  }
+
+  // Timeout.
+  if (payload.contains('TimeoutException') ||
+      payload.contains('timed out') ||
+      payload.contains('timeout')) {
+    return 'Waktu permintaan habis. Silakan coba lagi.';
+  }
+
+  // HTTP status-code errors surfaced by Dio.
+  final isDioBadResponse =
+      payload.contains('DioException [bad response]') ||
+      payload.contains('DioException [connection error]');
+  final isAuthExpired =
+      payload.contains('status code 401') || payload.contains('status code 403');
+
+  if (isDioBadResponse || isAuthExpired) {
+    if (isAuthExpired) {
+      return 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+    }
+    return 'Gagal memuat data. Silakan coba lagi.';
+  }
+
+  // If the caller already passed a short, clean user-facing string, keep it.
+  // Anything that still looks like a raw technical dump falls back to the
+  // generic message. Technical markers we never surface to the user.
+  const technicalMarkers = <String>[
+    'DioException',
+    'Invalid argument',
+    'RangeError',
+    'LateInitializationError',
+    'NoSuchMethodError',
+    'http://',
+    'https://',
+    'Stack trace',
+  ];
+
+  final isCleanUserFacing =
+      payload.length <= 80 && !technicalMarkers.any(payload.contains);
+
+  if (isCleanUserFacing) return payload;
+
+  return 'Terjadi kesalahan. Silakan coba lagi.';
+}
+
 /// User role constants.
 class UserRoles {
   static const String owner = 'owner';

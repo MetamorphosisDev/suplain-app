@@ -327,5 +327,49 @@ void main() {
         expect(getBool({'key': 'invalid'}, 'key', fallback: false), isFalse);
       });
     });
+
+    group('friendlyErrorMessage', () {
+      test('returns generic message for null', () {
+        expect(friendlyErrorMessage(null), contains('Terjadi kesalahan'));
+      });
+
+      test('maps SocketException to connectivity message', () {
+        expect(
+          friendlyErrorMessage(Exception('SocketException: no route')),
+          contains('Periksa koneksi internet Anda'),
+        );
+      });
+
+      test('maps TimeoutException to timeout message', () {
+        expect(
+          friendlyErrorMessage(Exception('TimeoutException: timed out')),
+          contains('Waktu permintaan habis'),
+        );
+      });
+
+      test('maps 401/403 to session-expired message', () {
+        expect(
+          friendlyErrorMessage(Exception('DioException: status code 401')),
+          contains('Sesi Anda telah berakhir'),
+        );
+      });
+
+      test('never exposes raw DioException dump', () {
+        final raw =
+            'DioException [bad response]: status code 500 with body: '
+            'Internal Server Error at [http://api.example.com]';
+        final msg = friendlyErrorMessage(Exception(raw));
+        expect(msg, isNot(contains('Internal Server Error')));
+        expect(msg, isNot(contains('http://api.example.com')));
+        expect(msg, contains('Gagal memuat data'));
+      });
+
+      test('keeps short clean user-facing strings', () {
+        expect(
+          friendlyErrorMessage(Exception('Gagal memuat data.')),
+          equals('Gagal memuat data.'),
+        );
+      });
+    });
   });
 }

@@ -89,7 +89,7 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
 
           if (index == 0) {
             id = null;
-            name = 'All';
+            name = 'Semua';
           } else {
             id = categories[index - 1]['id'].toString();
             name = categories[index - 1]['name'].toString();

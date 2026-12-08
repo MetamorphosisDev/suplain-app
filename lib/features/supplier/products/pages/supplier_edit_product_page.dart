@@ -257,7 +257,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal memperbarui produk: ${e.toString()}'),
+          content: Text(friendlyErrorMessage(e)),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/api/services/product_service.dart';
@@ -65,7 +66,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -326,7 +327,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quick Actions', style: AppStyle.title),
+        Text('Aksi Cepat', style: AppStyle.title),
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -449,10 +450,10 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Recent Incoming Orders', style: AppStyle.title),
+                  Text('Pesanan Masuk Terbaru', style: AppStyle.title),
                   const SizedBox(height: 4),
                   Text(
-                    'Keep track of your latest orders',
+                    'Pantau pesanan terkinimu',
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                       fontSize: 11,
@@ -463,7 +464,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             ),
             TextButton(
               onPressed: widget.onViewAllOrders ?? widget.onNavigateToOrders,
-              child: const Text('View All'),
+              child: const Text('Lihat Semua'),
             ),
           ],
         ),
@@ -510,13 +511,13 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           ),
           const SizedBox(height: 16),
           Text(
-            'No Incoming Orders Yet',
+            'Belum Ada Pesanan Masuk',
             style: AppStyle.title.copyWith(fontSize: 15),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 7),
           Text(
-            'Orders from business owners will appear here.',
+            'Pesanan dari pemilik bisnis akan muncul di sini.',
             style: AppStyle.caption.copyWith(
               color: AppStyle.textSecondary,
               fontSize: 11,
@@ -621,7 +622,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ORDER NUMBER',
+                  'NO. PESANAN',
                   style: AppStyle.caption.copyWith(
                     color: AppStyle.textSecondary,
                     fontSize: 10,
@@ -672,7 +673,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'ORDERED BY',
+                'DIPESANKAN OLEH',
                 style: AppStyle.caption.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -743,7 +744,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'TOTAL ORDER',
+                'TOTAL PESANAN',
                 style: AppStyle.caption.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -773,7 +774,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'View Details',
+                'Lihat Detail',
                 style: AppStyle.caption.copyWith(
                   color: AppStyle.primary,
                   fontWeight: FontWeight.w700,
@@ -797,35 +798,35 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     switch (status) {
       case 'confirmed':
         return {
-          'label': 'Confirmed',
+          'label': AppStyle.getStatusLabel(status),
           'color': AppStyle.statusConfirmed,
           'background': AppStyle.statusConfirmedBg,
         };
 
       case 'rejected':
         return {
-          'label': 'Rejected',
+          'label': AppStyle.getStatusLabel(status),
           'color': AppStyle.statusRejected,
           'background': AppStyle.statusRejectedBg,
         };
 
       case 'completed':
         return {
-          'label': 'Completed',
+          'label': AppStyle.getStatusLabel(status),
           'color': AppStyle.statusCompleted,
           'background': AppStyle.statusCompletedBg,
         };
 
       case 'cancelled':
         return {
-          'label': 'Cancelled',
+          'label': AppStyle.getStatusLabel(status),
           'color': AppStyle.statusCancelled,
           'background': AppStyle.statusCancelledBg,
         };
 
       default:
         return {
-          'label': 'Pending',
+          'label': AppStyle.getStatusLabel(status),
           'color': AppStyle.statusPending,
           'background': AppStyle.statusPendingBg,
         };
@@ -896,17 +897,21 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            height: 180,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: Colors.grey.shade200,
+          Shimmer.fromColors(
+            baseColor: AppStyle.mint,
+            highlightColor: Colors.white,
+            child: Container(
+              width: double.infinity,
+              height: 180,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: AppStyle.mint,
+              ),
             ),
           ),
           const SizedBox(height: 26),
 
-          Text('Quick Actions', style: AppStyle.title),
+          Text('Aksi Cepat', style: AppStyle.title),
           const SizedBox(height: 14),
 
           LayoutBuilder(
@@ -941,7 +946,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
 
           const SizedBox(height: 30),
 
-          Text('Recent Incoming Orders', style: AppStyle.title),
+          Text('Pesanan Masuk Terbaru', style: AppStyle.title),
           const SizedBox(height: 16),
 
           ListView.separated(

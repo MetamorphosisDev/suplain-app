@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_style.dart';
+import '../widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/api/services/role_service.dart';
 import '../widgets/navigation/app_bar.dart';
 import '../widgets/navigation/navigation_menu.dart';
@@ -172,9 +173,7 @@ class _DashboardShellState extends State<DashboardShell> {
     if (!_isRoleLoaded) {
       return Scaffold(
         backgroundColor: AppStyle.background,
-        body: const Center(
-          child: CircularProgressIndicator(color: AppStyle.primary),
-        ),
+        body: const FullPageShimmer(),
       );
     }
 

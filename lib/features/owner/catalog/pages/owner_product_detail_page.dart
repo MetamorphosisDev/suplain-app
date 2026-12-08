@@ -293,7 +293,7 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      _showErrorToast(e.toString().replaceFirst('Exception: ', ''));
+      _showErrorToast(friendlyErrorMessage(e));
     } finally {
       if (mounted) setState(() => _isCreatingOrder = false);
     }

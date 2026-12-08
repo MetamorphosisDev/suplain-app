@@ -23,7 +23,7 @@ class ProfileError extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Failed to load profile',
+              'Gagal memuat profil',
               style: AppStyle.title,
               textAlign: TextAlign.center,
             ),
@@ -47,7 +47,7 @@ class ProfileError extends StatelessWidget {
                   vertical: 14,
                 ),
               ),
-              child: const Text('Try Again'),
+              child: const Text('Coba Lagi'),
             ),
           ],
         ),

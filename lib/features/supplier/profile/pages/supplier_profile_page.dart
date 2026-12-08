@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
@@ -125,7 +126,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -221,7 +222,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     } catch (e) {
       if (!mounted) return;
 
-      final errorMsg = e.toString().replaceFirst('Exception: ', '');
+      final errorMsg = friendlyErrorMessage(e);
 
       if (errorMsg.contains('400') || errorMsg.contains('Validation failed')) {
         _handleValidationError(errorMsg);
@@ -315,7 +316,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     } catch (e) {
       if (!mounted) return;
 
-      final errorMsg = e.toString().replaceFirst('Exception: ', '');
+      final errorMsg = friendlyErrorMessage(e);
 
       if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
         _handleUnauthorized();
@@ -533,7 +534,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     } catch (e) {
       if (!mounted) return;
 
-      final errorMsg = e.toString().replaceFirst('Exception: ', '');
+      final errorMsg = friendlyErrorMessage(e);
 
       debugPrint('Update business profile error: $errorMsg');
 
@@ -719,7 +720,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
             const ProfileSectionDivider(),
             ProfileInfoTile(
               icon: Icons.map_outlined,
-              label: 'District',
+              label: 'Kecamatan',
               value: profile?['district'],
             ),
             const ProfileSectionDivider(),
@@ -780,9 +781,37 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
   Widget _buildBusinessProfile() {
     if (isLoadingBusiness) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
+      return Shimmer.fromColors(
+        baseColor: AppStyle.mint,
+        highlightColor: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 104,
+                height: 104,
+                decoration: BoxDecoration(
+                  color: AppStyle.mint,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              const SizedBox(height: 20),
+              for (int i = 0; i < 2; i++) ...[
+                if (i > 0) const SizedBox(height: 20),
+                Container(
+                  height: 180,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppStyle.border.withAlpha(120)),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       );
     }
 

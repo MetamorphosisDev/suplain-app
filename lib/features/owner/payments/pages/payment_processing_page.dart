@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/core/widgets/status/state_views.dart';
 import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
@@ -83,7 +84,7 @@ class _PaymentProcessingPageState extends State<PaymentProcessingPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        _errorMessage = friendlyErrorMessage(e);
       });
     }
   }
@@ -138,7 +139,7 @@ class _PaymentProcessingPageState extends State<PaymentProcessingPage> {
       if (!autoNavigate) {
         CustomToast.show(
           context,
-          message: e.toString().replaceFirst('Exception: ', ''),
+          message: friendlyErrorMessage(e),
           icon: Icons.error_outline,
           color: AppStyle.error,
         );

@@ -100,7 +100,7 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
         isLoading = false;
       });
     }

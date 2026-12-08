@@ -22,6 +22,7 @@ import '../../features/owner/payments/pages/refund_request_page.dart';
 import '../../features/owner/payments/pages/refund_history_page.dart';
 import '../../api/services/role_service.dart';
 import '../theme/app_style.dart';
+import '../widgets/loading/skeleton_loading.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -245,9 +246,7 @@ class _RoleAwareOrderDetailPageState extends State<_RoleAwareOrderDetailPage> {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
             backgroundColor: AppStyle.background,
-            body: Center(
-              child: CircularProgressIndicator(color: AppStyle.primary),
-            ),
+            body: FullPageShimmer(),
           );
         }
 

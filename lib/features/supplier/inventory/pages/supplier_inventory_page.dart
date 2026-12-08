@@ -53,7 +53,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -194,7 +194,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal memperbarui stok: ${e.toString()}'),
+          content: Text(friendlyErrorMessage(e)),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),

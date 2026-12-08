@@ -64,7 +64,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -228,7 +228,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal memperbarui: ${e.toString()}'),
+          content: Text(friendlyErrorMessage(e)),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -279,7 +279,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('$name deleted successfully'),
+          content: Text('"$name" berhasil dihapus'),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -291,7 +291,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal menghapus: ${e.toString()}'),
+          content: Text(friendlyErrorMessage(e)),
           backgroundColor: AppStyle.error,
           behavior: SnackBarBehavior.floating,
         ),

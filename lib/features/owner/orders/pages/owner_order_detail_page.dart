@@ -164,7 +164,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = e.toString().replaceFirst('Exception: ', '');
+        errorMessage = friendlyErrorMessage(e);
         isLoading = false;
       });
     }
@@ -336,7 +336,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error,
         color: Colors.red,
       );
@@ -405,7 +405,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error,
         color: Colors.red,
       );
@@ -500,7 +500,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error,
         color: Colors.red,
       );
@@ -612,7 +612,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error,
         color: Colors.red,
       );
@@ -687,7 +687,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       CustomToast.show(
         context,
-        message: e.toString().replaceFirst('Exception: ', ''),
+        message: friendlyErrorMessage(e),
         icon: Icons.error,
         color: Colors.red,
       );

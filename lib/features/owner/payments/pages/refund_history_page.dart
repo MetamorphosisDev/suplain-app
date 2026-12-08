@@ -55,7 +55,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        _errorMessage = friendlyErrorMessage(e);
         _isLoading = false;
       });
     }
