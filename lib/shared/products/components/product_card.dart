@@ -6,11 +6,18 @@ import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
 
+/// Unified product card for both Owner and Supplier roles.
+///
+/// Uses the existing design tokens from [AppStyle] for consistent spacing,
+/// typography, and border radius. Supports optional action menu for supplier
+/// product management.
 class ProductCard extends StatelessWidget {
   final dynamic product;
   final List productUnits;
   final List categories;
   final VoidCallback onTap;
+  final bool showAvailability;
+  final Widget? actionWidget;
 
   const ProductCard({
     super.key,
@@ -18,6 +25,8 @@ class ProductCard extends StatelessWidget {
     required this.productUnits,
     required this.categories,
     required this.onTap,
+    this.showAvailability = true,
+    this.actionWidget,
   });
 
   String _getUnitName(dynamic unitId) {
@@ -47,23 +56,24 @@ class ProductCard extends StatelessWidget {
     final unit = _getUnitName(product['unit_id']);
     final category = _getCategoryName(product['category_id']);
     final outOfStock = parseInt(stock) == 0;
+    final isAvailable = product['is_available'] == true;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
         decoration: BoxDecoration(
           color: AppStyle.surface,
-          borderRadius: BorderRadius.circular(AppStyle.radiusLg),
-          border: Border.all(color: AppStyle.border),
+          borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+          border: Border.all(color: AppStyle.border, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Product image
             Expanded(
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
+                  top: Radius.circular(AppStyle.radiusCard),
                 ),
                 child: image != null && image.toString().isNotEmpty
                     ? CachedNetworkImage(
@@ -76,62 +86,83 @@ class ProductCard extends StatelessWidget {
                           borderRadius: 0,
                         ),
                         errorWidget: (context, url, error) =>
-                            const _ImagePlaceholder(),
+                            const ImagePlaceholder(),
                       )
-                    : const _ImagePlaceholder(),
+                    : const ImagePlaceholder(),
               ),
             ),
 
+            // Product info
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppStyle.space3),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   if (category.isNotEmpty) ...[
                     Text(
                       category,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppStyle.caption.copyWith(
+                      style: AppStyle.captionMd.copyWith(
                         color: AppStyle.secondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppStyle.space1),
                   ],
 
+                  // Product name
                   Text(
                     name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppStyle.body.copyWith(
+                    style: AppStyle.bodyMd.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: AppStyle.textPrimary,
+                      color: isAvailable
+                          ? AppStyle.textPrimary
+                          : AppStyle.textSecondary,
                     ),
                   ),
 
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppStyle.space2),
 
+                  // Price
                   Text(
                     NumberFormat.rupiahFormat(price),
-                    style: AppStyle.body.copyWith(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppStyle.bodyMd.copyWith(
                       color: AppStyle.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
 
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppStyle.space1),
 
-                  Text(
-                    outOfStock
-                        ? 'Stok Habis'
-                        : 'Stok: ${NumberFormat.formatStock(stock)}'
-                              '${unit.isNotEmpty ? ' $unit' : ''}',
-                    style: AppStyle.caption.copyWith(
-                      color: outOfStock
-                          ? AppStyle.statusOutOfStock
-                          : AppStyle.textSecondary,
-                    ),
+                  // Stock / action row
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          outOfStock
+                              ? 'Stok habis'
+                              : 'Stok: ${NumberFormat.formatStock(stock)}'
+                                  '${unit.isNotEmpty ? ' $unit' : ''}',
+                          style: AppStyle.captionMd.copyWith(
+                            color: outOfStock
+                                ? AppStyle.statusOutOfStock
+                                : AppStyle.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (actionWidget != null) ...[
+                        const SizedBox(width: AppStyle.space1),
+                        actionWidget!,
+                      ],
+                    ],
                   ),
                 ],
               ),
@@ -143,13 +174,18 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-class _ImagePlaceholder extends StatelessWidget {
-  const _ImagePlaceholder();
+/// Standardized image placeholder for product cards
+class ImagePlaceholder extends StatelessWidget {
+  const ImagePlaceholder({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Icon(Icons.inventory_2_outlined, color: AppStyle.textSecondary),
+    return Center(
+      child: Icon(
+        Icons.inventory_2_outlined,
+        size: AppStyle.iconLg,
+        color: AppStyle.textTertiary,
+      ),
     );
   }
 }
