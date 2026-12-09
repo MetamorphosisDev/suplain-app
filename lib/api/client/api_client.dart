@@ -19,7 +19,6 @@ class APIClient {
     ),
   )..interceptors.add(DioCacheInterceptor(options: APICache.options));
 
-  // JSON headers.
   static Future<Map<String, String>> _headers() async {
     final token = await TokenStorage.getToken();
 
@@ -30,7 +29,6 @@ class APIClient {
     };
   }
 
-  // Multipart headers.
   static Future<Map<String, String>> _multipartHeaders() async {
     final token = await TokenStorage.getToken();
 
@@ -40,7 +38,6 @@ class APIClient {
     };
   }
 
-  // Handle API response.
   static dynamic _handleResponse(Response response) {
     final body = response.data;
     final statusCode = response.statusCode ?? 0;
@@ -72,8 +69,6 @@ class APIClient {
     Future<Response<dynamic>> Function() request,
   ) async {
     try {
-      // DEBUG: We can't easily log the URL here without executing the request
-      // The URL will be logged by Dio's interceptor if we add one
       final response = await request();
 
       return _handleResponse(response);
@@ -127,14 +122,12 @@ class APIClient {
     return result;
   }
 
-  // GET.
   static Future<dynamic> get(String endpoint) {
     return _request(
       () async => _dio.get(endpoint, options: await _getOptions(endpoint)),
     );
   }
 
-  // POST JSON.
   static Future<dynamic> post(
     String endpoint,
     Map<String, dynamic> data, {
@@ -151,7 +144,6 @@ class APIClient {
     return invalidateCache ? _mutate(request) : request();
   }
 
-  // POST MULTIPART.
   static Future<dynamic> postMultipart(
     String endpoint,
     Map<String, dynamic> data,
@@ -170,7 +162,6 @@ class APIClient {
     );
   }
 
-  // PUT JSON.
   static Future<dynamic> put(String endpoint, Map<String, dynamic> data) {
     return _mutate(
       () => _request(
@@ -183,7 +174,6 @@ class APIClient {
     );
   }
 
-  // PUT MULTIPART.
   static Future<dynamic> putMultipart(
     String endpoint,
     Map<String, dynamic> data,
@@ -202,7 +192,6 @@ class APIClient {
     );
   }
 
-  // PATCH JSON.
   static Future<dynamic> patch(String endpoint, Map<String, dynamic> data) {
     return _mutate(
       () => _request(
@@ -215,7 +204,6 @@ class APIClient {
     );
   }
 
-  // DELETE.
   static Future<dynamic> delete(String endpoint) {
     return _mutate(
       () => _request(
@@ -225,7 +213,6 @@ class APIClient {
     );
   }
 
-  // Check API connection.
   static Future<bool> checkConnection() async {
     try {
       final response = await _dio.get(
@@ -247,12 +234,10 @@ class APIClient {
     }
   }
 
-  // Clear API cache.
   static Future<void> clearCache() async {
     await APICache.clear();
   }
 
-  // Get authentication token.
   static Future<String?> getToken() async {
     return TokenStorage.getToken();
   }

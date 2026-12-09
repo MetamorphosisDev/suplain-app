@@ -2,15 +2,12 @@ import '../client/api_client.dart';
 import '../../core/utils/api_helpers.dart';
 
 class PaymentService {
-  static Future<dynamic> createPayment({
-    required String orderId,
-  }) async {
-    // Validate orderId is a valid positive integer before sending
+  static Future<dynamic> createPayment({required String orderId}) async {
     final orderIdInt = parseInt(orderId);
     if (orderIdInt <= 0) {
       throw Exception('ID pesanan tidak valid: $orderId');
     }
-    
+
     return APIClient.post('/payments/$orderId', {});
   }
 
@@ -23,8 +20,7 @@ class PaymentService {
     if (orderIdInt <= 0) {
       throw Exception('ID pesanan tidak valid: $orderId');
     }
-    // POST deliberately bypasses the GET cache and asks the backend to query
-    // Midtrans directly before returning the latest persisted status.
+    // POST bypasses the GET cache; backend queries Midtrans for the latest status.
     return APIClient.post(
       '/payments/$orderId/check-status',
       {},
@@ -40,7 +36,6 @@ class PaymentService {
     return APIClient.get('/payments/methods');
   }
 
-  // Refund endpoints
   static Future<dynamic> createRefund({
     required String paymentId,
     required int amount,
