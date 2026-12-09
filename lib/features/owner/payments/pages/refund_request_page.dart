@@ -35,7 +35,6 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
   @override
   void initState() {
     super.initState();
-    // Default to full amount
     _amountController.text = widget.maxAmount.toString();
   }
 
@@ -56,7 +55,9 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
       await PaymentService.createRefund(
         paymentId: widget.paymentId,
         amount: amount,
-        reason: _reasonController.text.trim().isEmpty ? null : _reasonController.text.trim(),
+        reason: _reasonController.text.trim().isEmpty
+            ? null
+            : _reasonController.text.trim(),
       );
 
       if (!mounted) return;
@@ -131,7 +132,10 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
           Text('Informasi Pembayaran', style: AppStyle.titleMd),
           const SizedBox(height: AppStyle.itemGap),
           _infoRow('Nomor Pesanan', widget.orderId),
-          _infoRow('Maksimal Refund', NumberFormat.rupiahFormat(widget.maxAmount)),
+          _infoRow(
+            'Maksimal Refund',
+            NumberFormat.rupiahFormat(widget.maxAmount),
+          ),
           _infoRow('Status', 'Hanya pembayaran lunas yang bisa dikembalikan'),
         ],
       ),
@@ -146,7 +150,10 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label, style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary)),
+            child: Text(
+              label,
+              style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary),
+            ),
           ),
           Expanded(child: Text(value, style: AppStyle.bodyMdEmphasis)),
         ],
@@ -223,7 +230,12 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
             children: [
               Icon(Icons.info_outline, color: AppStyle.primary, size: 20),
               const SizedBox(width: AppStyle.space2),
-              Text('Catatan Penting', style: AppStyle.bodyMdEmphasis.copyWith(color: AppStyle.primary)),
+              Text(
+                'Catatan Penting',
+                style: AppStyle.bodyMdEmphasis.copyWith(
+                  color: AppStyle.primary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppStyle.space2),
@@ -233,7 +245,10 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
             '• Dana akan dikembalikan ke rekening/e-wallet yang digunakan bayar\n'
             '• Supplier tidak terlibat dalam proses refund dana (Suplain mengelola dana)\n'
             '• Riwayat refund dapat dilihat di menu Riwayat Refund',
-            style: AppStyle.bodySm.copyWith(color: AppStyle.textSecondary, height: 1.5),
+            style: AppStyle.bodySm.copyWith(
+              color: AppStyle.textSecondary,
+              height: 1.5,
+            ),
           ),
         ],
       ),

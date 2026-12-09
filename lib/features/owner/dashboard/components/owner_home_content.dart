@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/routing/app_routes.dart';
 import 'package:suplain_application/core/widgets/buttons/app_button.dart';
+
 import './owner_carousel_bar.dart';
 import '../../catalog/components/product_section.dart';
 import '../../../supplier/dashboard/components/business_profile_section.dart';
@@ -24,7 +25,6 @@ class OwnerHomeContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Greeting
           Text('Halo!', style: AppStyle.headingMd),
           const SizedBox(height: AppStyle.space1),
           Text(
@@ -35,11 +35,9 @@ class OwnerHomeContent extends StatelessWidget {
           ),
           const SizedBox(height: AppStyle.sectionGap),
 
-          // Banner carousel
           const CarouselBar(),
           const SizedBox(height: AppStyle.sectionGap),
 
-          // New products section
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -63,13 +61,11 @@ class OwnerHomeContent extends StatelessWidget {
           ),
           const SizedBox(height: AppStyle.sectionGap),
 
-          // Business profiles
           Text('Bisnis', style: AppStyle.titleLg),
           const SizedBox(height: AppStyle.itemGap),
           const BusinessProfileSection(),
           const SizedBox(height: AppStyle.sectionGap),
 
-          // Footer
           Divider(color: AppStyle.divider, thickness: 1),
           const SizedBox(height: AppStyle.space3),
           Center(

@@ -170,10 +170,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // PAYMENT
   // Backend mengirim payment_status, bukan hanya status.
-  // ============================================================
 
   Future<void> _loadPayment() async {
     if (order == null) return;
@@ -257,10 +254,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
     return null;
   }
-
-  // ============================================================
-  // EDIT ORDER NOTES
-  // ============================================================
 
   Future<void> _showEditNotesDialog() async {
     if (!_isPending) return;
@@ -347,10 +340,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // CANCEL ORDER
-  // ============================================================
-
   Future<void> _cancelOrder() async {
     if (!_isPending || isProcessing) return;
 
@@ -416,10 +405,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // PAYMENT NAVIGATION
-  // ============================================================
-
   Future<void> _navigateToPayment() async {
     if (order == null || isProcessing) return;
 
@@ -434,10 +419,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
     await _loadPayment();
   }
-
-  // ============================================================
-  // ADD ORDER ITEM
-  // ============================================================
 
   Future<void> _showAddItemSheet() async {
     if (!_isPending || !_isOwner || isProcessing) return;
@@ -510,10 +491,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       }
     }
   }
-
-  // ============================================================
-  // UPDATE ORDER ITEM QUANTITY
-  // ============================================================
 
   Future<void> _showUpdateItemQuantityDialog(dynamic item) async {
     if (!_isPending || !_isOwner || isProcessing) return;
@@ -623,10 +600,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // DELETE ORDER ITEM
-  // ============================================================
-
   Future<void> _deleteOrderItem(dynamic item) async {
     if (!_isPending || !_isOwner || isProcessing) return;
 
@@ -697,10 +670,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       }
     }
   }
-
-  // ============================================================
-  // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -809,10 +778,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     await _loadSupplierProducts();
     await _loadPayment();
   }
-
-  // ============================================================
-  // ORDER HEADER
-  // ============================================================
 
   Widget _buildOrderHeaderCard(String statusLabel, Color statusColor) {
     final orderNumber =
@@ -949,10 +914,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
   }
-
-  // ============================================================
-  // SUPPLIER
-  // ============================================================
 
   Widget _buildSupplierCard() {
     final profile = _matchingProfile(order!['supplier_id']?.toString());
@@ -1131,10 +1092,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ],
     );
   }
-
-  // ============================================================
-  // ORDER ITEMS
-  // ============================================================
 
   Widget _buildOrderItemsCard() {
     final totalQuantity = orderItems.fold<double>(
@@ -1450,10 +1407,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
-  // ============================================================
-  // ORDER SUMMARY
-  // ============================================================
-
   Widget _buildOrderSummaryCard() {
     final subtotal = orderItems.fold<double>(
       0,
@@ -1533,10 +1486,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ],
     );
   }
-
-  // ============================================================
-  // PAYMENT CARD
-  // ============================================================
 
   Widget _buildPaymentCard() {
     if (payment == null) {
@@ -1717,10 +1666,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // NOTES
-  // ============================================================
-
   Widget _buildNotesSection() {
     final notes = order!['notes']?.toString() ?? '';
     final isEditable = _isOwner && _isPending;
@@ -1778,10 +1723,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
   }
-
-  // ============================================================
-  // STATUS HISTORY
-  // ============================================================
 
   Widget _buildStatusHistoryCard() {
     return Card(
@@ -1923,10 +1864,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     );
   }
 
-  // ============================================================
-  // BOTTOM ACTIONS
-  // ============================================================
-
   Widget _buildBottomActions() {
     final isPending = _isPending;
     final isOwner = _isOwner;
@@ -2053,10 +1990,6 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       ),
     );
   }
-
-  // ============================================================
-  // SKELETON
-  // ============================================================
 
   Widget _buildSkeleton() {
     return ListView(

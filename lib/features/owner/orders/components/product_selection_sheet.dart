@@ -8,23 +8,7 @@ import 'package:suplain_application/core/utils/api_helpers.dart';
 import 'package:suplain_application/api/services/product_service.dart';
 import 'package:suplain_application/api/services/category_service.dart';
 
-/// A bottom-sheet widget that lets the owner browse and select products from
-/// the supplier's catalog, set a quantity, and return the selection to the
-/// caller via [Navigator.pop].
-///
-/// The caller pops it with:
-/// ```dart
-/// final result = await showModalBottomSheet<Map<String, dynamic>>(
-///   context: context,
-///   isScrollControlled: true,
-///   useSafeArea: true,
-///   backgroundColor: Colors.transparent,
-///   builder: (_) => ProductSelectionSheet(supplierId: supplierId),
-/// );
-/// ```
-///
-/// [result] will be `{ 'product_code': 'PR-000001', 'quantity': 5.0 }` on
-/// success, or `null` if the user dismissed the sheet without selecting.
+/// Pops with `{'product_code', 'quantity'}`, or `null` if dismissed.
 class ProductSelectionSheet extends StatefulWidget {
   final String supplierId;
 
@@ -123,7 +107,6 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
     if (product is! Map) return;
     final code = product['code']?.toString();
     if (code == null || code.isEmpty) return;
-    // Pop the bottom sheet with the selection result.
     Navigator.pop(context, <String, dynamic>{
       'product_code': code,
       'quantity': _quantity,
@@ -408,7 +391,6 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Back row
           Row(
             children: [
               GestureDetector(
@@ -428,7 +410,6 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           ),
           const SizedBox(height: 10),
 
-          // Product summary card
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -505,7 +486,6 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           ),
           const SizedBox(height: 12),
 
-          // Quantity section
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -590,7 +570,6 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           ),
           const SizedBox(height: 12),
 
-          // Confirm button
           SizedBox(
             height: 48,
             child: ElevatedButton(
@@ -670,8 +649,6 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
     );
   }
 }
-
-// ── Product Card ──────────────────────────────────────────────────────────────
 
 class _ProductCard extends StatelessWidget {
   final Map<dynamic, dynamic> product;
@@ -814,8 +791,6 @@ class _ProductCard extends StatelessWidget {
     );
   }
 }
-
-// ── Skeleton ──────────────────────────────────────────────────────────────────
 
 class _ProductSkeleton extends StatelessWidget {
   const _ProductSkeleton();
