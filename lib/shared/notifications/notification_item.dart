@@ -55,25 +55,25 @@ class NotificationItem extends StatelessWidget {
 
   String _monthName(int month) {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Agu',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Des',
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
     return months[(month - 1).clamp(0, 11)];
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = notification['title'] ?? 'Notifikasi';
+    final title = notification['title'] ?? "Notifications";
     final message = notification['message'] ?? '';
     final type = notification['type'];
     final isRead = notification['is_read'] ?? false;

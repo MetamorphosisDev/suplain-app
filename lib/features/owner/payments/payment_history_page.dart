@@ -70,7 +70,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       backgroundColor: AppStyle.background,
       appBar: const Appbar(
         showBack: true,
-        title: 'Riwayat Pembayaran',
+        title: 'Payment History',
         fallbackLocation: '/home',
         showLogo: false,
       ),
@@ -83,16 +83,16 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               )
             : _errorMessage != null
             ? ErrorState(
-                title: 'Gagal Memuat',
+                title: 'Failed to Load',
                 message: _errorMessage!,
-                actionLabel: 'Coba Lagi',
+                actionLabel: "Try Again",
                 onAction: _loadPayments,
               )
             : _payments.isEmpty
             ? const EmptyState(
                 icon: Icons.payment_outlined,
-                title: 'Belum Ada Riwayat Pembayaran',
-                message: 'Riwayat pembayaran Anda akan muncul di sini setelah melakukan transaksi.',
+                title: 'No Payment History Yet',
+                message: 'Your payment history will appear here after making transactions.',
               )
             : RefreshIndicator(
                 color: AppStyle.primary,
@@ -186,7 +186,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          'Jumlah',
+                          "Quantity",
                           style: AppStyle.captionMd.copyWith(
                             color: AppStyle.textSecondary,
                           ),
@@ -261,7 +261,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             const SizedBox(height: AppStyle.itemGap),
             _detailRow('Nomor Pesanan', orderId),
             _detailRow('Metode', method),
-            _detailRow('Jumlah', NumberFormat.rupiahFormat(amount)),
+            _detailRow("Quantity", NumberFormat.rupiahFormat(amount)),
             if (transactionId.isNotEmpty)
               _detailRow('ID Transaksi', transactionId),
             if (midtransOrderId.isNotEmpty)

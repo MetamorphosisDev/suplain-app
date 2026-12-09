@@ -11,22 +11,22 @@ class NavigationMenu extends StatelessWidget {
 
   static const List<_NavItemDef> _items = [
     _NavItemDef(
-      'Produk',
+      "Products",
       Icons.inventory_2_outlined,
       Icons.inventory_2_rounded,
     ),
     _NavItemDef(
-      'Pesanan',
+      "Orders",
       Icons.shopping_bag_outlined,
       Icons.shopping_bag_rounded,
     ),
-    _NavItemDef('Beranda', Icons.home_outlined, Icons.home_rounded),
+    _NavItemDef("Home", Icons.home_outlined, Icons.home_rounded),
     _NavItemDef(
-      'Info',
+      "Info",
       Icons.notifications_none_outlined,
       Icons.notifications_none_rounded,
     ),
-    _NavItemDef('Akun', Icons.person_outline_rounded, Icons.person_rounded),
+    _NavItemDef("Account", Icons.person_outline_rounded, Icons.person_rounded),
   ];
 
   @override

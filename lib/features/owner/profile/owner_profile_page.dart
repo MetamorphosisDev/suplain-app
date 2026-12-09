@@ -118,13 +118,13 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
 
         CustomToast.show(
           context,
-          message: 'Profil berhasil diperbarui',
+          message: "Profile updated successfully",
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
       } else {
         _handleValidationError(
-          response['message'] ?? 'Gagal memperbarui profil',
+          response['message'] ?? "Failed to update profile",
         );
       }
     } catch (e) {
@@ -140,7 +140,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
       } else {
         CustomToast.show(
           context,
-          message: 'Gagal memperbarui profil: $errorMsg',
+          message: 'Failed to update profile: $errorMsg',
           icon: Icons.error,
           color: AppStyle.error,
         );
@@ -164,7 +164,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
   void _handleUnauthorized() {
     CustomToast.show(
       context,
-      message: 'Sesi berakhir. Silakan masuk kembali.',
+      message: 'Session has expired. Please sign in again.',
       icon: Icons.warning,
       color: AppStyle.accent,
     );
@@ -204,7 +204,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
 
         CustomToast.show(
           context,
-          message: 'Akun berhasil dihapus',
+          message: "Account deleted successfully",
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
@@ -213,7 +213,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
       } else {
         CustomToast.show(
           context,
-          message: response['message'] ?? 'Gagal menghapus akun',
+          message: response['message'] ?? "Failed to delete account",
           icon: Icons.error,
           color: AppStyle.error,
         );
@@ -237,7 +237,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
       } else {
         CustomToast.show(
           context,
-          message: 'Gagal menghapus akun: $errorMsg',
+          message: 'Failed to delete account: $errorMsg',
           icon: Icons.error,
           color: AppStyle.error,
         );
@@ -299,7 +299,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
             width: double.infinity,
             child: AppButtonBuilder(
               button: AppButton(
-                label: 'Edit Profil',
+                label: 'Edit Profile',
                 icon: Icons.edit_outlined,
                 onPressed: () => setState(() => isEditing = true),
                 variant: AppButtonVariant.outline,
@@ -312,23 +312,23 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
           const SizedBox(height: 24),
 
           ProfileSection(
-            title: 'Informasi Pribadi',
+            title: "Personal Information",
             children: [
               ProfileInfoTile(
                 icon: Icons.person_outline,
-                label: 'Nama Lengkap',
+                label: "Full Name",
                 value: profile?['name'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.email_outlined,
-                label: 'Email',
+                label: "Email",
                 value: profile?['email'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.phone_outlined,
-                label: 'No. Telepon',
+                label: 'Phone No.',
                 value: profile?['phone'],
               ),
               const ProfileSectionDivider(),
@@ -345,41 +345,41 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
           const SizedBox(height: 24),
 
           ProfileSection(
-            title: 'Informasi Alamat',
+            title: "Address Information",
             children: [
               ProfileInfoTile(
                 icon: Icons.home_outlined,
-                label: 'Alamat',
+                label: "Address",
                 value: profile?['address'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.location_city_outlined,
-                label: 'Kelurahan',
+                label: "Village",
                 value: profile?['village'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.map_outlined,
-                label: 'Kecamatan',
+                label: "District",
                 value: profile?['district'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.location_on_outlined,
-                label: 'Kota',
+                label: "City",
                 value: profile?['city'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.landscape_outlined,
-                label: 'Provinsi',
+                label: "Province",
                 value: profile?['province'],
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.markunread_mailbox_outlined,
-                label: 'Kode Pos',
+                label: "Postal Code",
                 value: profile?['postal_code'],
               ),
             ],
@@ -388,21 +388,21 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
           const SizedBox(height: 24),
 
           ProfileSection(
-            title: 'Informasi Akun',
+            title: 'Account Information',
             children: [
               ProfileInfoTile(
                 icon: Icons.badge_outlined,
                 label: 'Role',
                 value: profile?['role'] != null
-                    ? (profile!['role'] == 'owner' ? 'Owner' : 'Supplier')
+                    ? (profile!['role'] == 'owner' ? "Owner" : "Supplier")
                     : null,
-                emptyText: 'Tidak diketahui',
+                emptyText: "Unknown",
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.toggle_on_outlined,
-                label: 'Status Akun',
-                value: profile?['is_active'] == true ? 'Aktif' : 'Nonaktif',
+                label: 'Account Status',
+                value: profile?['is_active'] == true ? 'Active' : 'Inactive',
               ),
               const ProfileSectionDivider(),
               ProfileInfoTile(
@@ -413,7 +413,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
               const ProfileSectionDivider(),
               ProfileInfoTile(
                 icon: Icons.update_outlined,
-                label: 'Terakhir Diperbarui',
+                label: 'Last Updated',
                 value: _formatDateTime(profile?['updated_at']),
               ),
             ],
@@ -422,7 +422,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
           const SizedBox(height: 32),
 
           ProfileActionButton(
-            label: 'Keluar',
+            label: "Out",
             onPressed: _logout,
             isPrimary: false,
             icon: Icons.logout_rounded,
@@ -467,7 +467,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
 
     CustomToast.show(
       context,
-      message: 'Berhasil keluar',
+      message: 'Successfully logged out',
       icon: Icons.check_circle,
       color: AppStyle.success,
     );

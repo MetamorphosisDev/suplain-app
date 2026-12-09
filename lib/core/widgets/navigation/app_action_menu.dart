@@ -46,7 +46,7 @@ class AppActionMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       padding: EdgeInsets.zero,
-      tooltip: tooltip ?? 'Aksi',
+      tooltip: tooltip ?? "Actions",
       iconSize: AppStyle.iconMd,
       offset: offset ?? const Offset(0, 40),
       enableFeedback: enableFeedback,
@@ -119,13 +119,13 @@ class ProductActionMenu {
     return [
       AppActionMenuItem(
         value: 'edit',
-        label: 'Edit Produk',
+        label: "Edit Product",
         icon: Icons.edit_outlined,
         iconColor: AppStyle.primary,
       ),
       AppActionMenuItem(
         value: 'toggle',
-        label: isAvailable ? 'Nonaktifkan' : 'Aktifkan',
+        label: isAvailable ? "Deactivate" : "Activate",
         icon: isAvailable
             ? Icons.visibility_off_outlined
             : Icons.visibility_outlined,
@@ -133,7 +133,7 @@ class ProductActionMenu {
       ),
       AppActionMenuItem(
         value: 'delete',
-        label: 'Hapus',
+        label: "Delete",
         icon: Icons.delete_outline,
         iconColor: AppStyle.error,
         isDestructive: true,
@@ -157,7 +157,7 @@ class ProductActionMenu {
       items.add(
         AppActionMenuItem(
           value: 'confirm',
-          label: 'Konfirmasi',
+          label: "Confirm",
           icon: Icons.check_circle_outline,
           iconColor: AppStyle.success,
         ),
@@ -167,7 +167,7 @@ class ProductActionMenu {
       items.add(
         AppActionMenuItem(
           value: 'reject',
-          label: 'Tolak',
+          label: "Reject",
           icon: Icons.cancel_outlined,
           iconColor: AppStyle.error,
         ),
@@ -177,7 +177,7 @@ class ProductActionMenu {
       items.add(
         AppActionMenuItem(
           value: 'ship',
-          label: 'Kirim',
+          label: "Ship",
           icon: Icons.local_shipping_outlined,
           iconColor: AppStyle.primary,
         ),
@@ -187,7 +187,7 @@ class ProductActionMenu {
       items.add(
         AppActionMenuItem(
           value: 'cancel',
-          label: 'Batalkan',
+          label: "Cancel",
           icon: Icons.close_outlined,
           iconColor: AppStyle.error,
           isDestructive: true,

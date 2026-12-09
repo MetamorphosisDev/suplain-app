@@ -125,7 +125,7 @@ class ProductHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Harga', style: AppStyle.caption),
+          Text("Price", style: AppStyle.caption),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -159,7 +159,7 @@ class ProductHeader extends StatelessWidget {
               Expanded(
                 child: _infoTile(
                   icon: Icons.inventory_2_outlined,
-                  label: 'Stok',
+                  label: "Stock",
                   value: stockLabel,
                   valueColor: isInStock ? null : AppStyle.statusOutOfStock,
                   iconColor: isInStock

@@ -89,11 +89,11 @@ String formatDateTimeIndonesian(dynamic dateValue) {
 
 /// Order status labels in Indonesian.
 const Map<String, String> orderStatusLabels = {
-  'pending': 'Menunggu Konfirmasi',
-  'confirmed': 'Dikonfirmasi',
-  'rejected': 'Ditolak',
-  'completed': 'Selesai',
-  'cancelled': 'Dibatalkan',
+  'pending': "Awaiting Confirmation",
+  'confirmed': "Confirmed",
+  'rejected': "Rejected",
+  'completed': "Completed",
+  'cancelled': "Cancelled",
 };
 
 const Map<String, int> orderStatusColorValues = {
@@ -107,7 +107,7 @@ const Map<String, int> orderStatusColorValues = {
 /// Returns the Indonesian label for an order status.
 String getOrderStatusLabel(String? status) {
   return orderStatusLabels[status?.toLowerCase() ?? ''] ??
-      (status ?? 'Tidak diketahui');
+      (status ?? "Unknown");
 }
 
 int getOrderStatusColorValue(String? status) {
@@ -116,10 +116,10 @@ int getOrderStatusColorValue(String? status) {
 
 /// Payment status labels in Indonesian.
 const Map<String, String> paymentStatusLabels = {
-  'paid': 'Lunas',
-  'pending': 'Menunggu Pembayaran',
-  'failed': 'Gagal',
-  'expired': 'Kadaluarsa',
+  'paid': "Paid",
+  'pending': "Awaiting Payment",
+  'failed': "Failed",
+  'expired': "Expired",
 };
 
 /// Returns the Indonesian label for a payment status.
@@ -129,7 +129,7 @@ String getPaymentStatusLabel(String? status) {
 
 /// Maps a caught exception to a short Indonesian error message; raw technical details are never shown to users.
 String friendlyErrorMessage(Object? error) {
-  if (error == null) return 'Terjadi kesalahan. Silakan coba lagi.';
+  if (error == null) return 'An error occurred. Please try again.';
 
   // Strip the "Exception: " type prefix so we can match the actual payload.
   var payload = error.toString();
@@ -143,14 +143,14 @@ String friendlyErrorMessage(Object? error) {
       payload.contains('HandshakeException') ||
       payload.contains('Failed host lookup') ||
       payload.contains('Network is unreachable')) {
-    return 'Periksa koneksi internet Anda, lalu coba lagi.';
+    return 'Check your internet connection and try again.';
   }
 
   // Timeout.
   if (payload.contains('TimeoutException') ||
       payload.contains('timed out') ||
       payload.contains('timeout')) {
-    return 'Waktu permintaan habis. Silakan coba lagi.';
+    return 'Request timed out. Please try again.';
   }
 
   // HTTP status-code errors surfaced by Dio.
@@ -163,9 +163,9 @@ String friendlyErrorMessage(Object? error) {
 
   if (isDioBadResponse || isAuthExpired) {
     if (isAuthExpired) {
-      return 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+      return 'Your session has expired. Please sign in again.';
     }
-    return 'Gagal memuat data. Silakan coba lagi.';
+    return 'Failed to load data. Please try again.';
   }
 
   // Keep short clean user-facing strings; anything technical falls back to the generic message.
@@ -185,7 +185,7 @@ String friendlyErrorMessage(Object? error) {
 
   if (isCleanUserFacing) return payload;
 
-  return 'Terjadi kesalahan. Silakan coba lagi.';
+  return 'An error occurred. Please try again.';
 }
 
 /// User role constants.
@@ -199,9 +199,9 @@ class UserRoles {
   static String getDisplayName(String? role) {
     switch (role?.toLowerCase()) {
       case owner:
-        return 'Owner';
+        return "Owner";
       case supplier:
-        return 'Supplier';
+        return "Supplier";
       default:
         return 'Unknown';
     }

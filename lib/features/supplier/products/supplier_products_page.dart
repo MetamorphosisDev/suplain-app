@@ -190,16 +190,16 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus Produk'),
-        content: Text('Yakin ingin menghapus "${product['name']}"?'),
+        content: Text('Are you sure you want to delete "${product['name']}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
+            child: const Text("Cancel"),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppStyle.error),
-            child: const Text('Hapus'),
+            child: const Text("Delete"),
           ),
         ],
       ),
@@ -261,12 +261,12 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Produk Saya',
+                      "My Products",
                       style: AppStyle.headingSm.copyWith(fontSize: 20),
                     ),
                     const SizedBox(height: AppStyle.space1),
                     Text(
-                      'Kelola dan pantau produk bisnis Anda',
+                      'Manage and monitor your business products',
                       style: AppStyle.captionMd.copyWith(
                         color: AppStyle.textSecondary,
                       ),
@@ -276,7 +276,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
               ),
               AppButtonBuilder(
                 button: AppButtonBuilder.primary(
-                  label: 'Tambah Produk',
+                  label: "Add Product",
                   icon: Icons.add_rounded,
                   onPressed: _navigateToAddProduct,
                   size: AppButtonSize.sm,
@@ -298,7 +298,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
               Container(width: 1, height: 48, color: AppStyle.divider),
               Expanded(
                 child: _buildStatItem(
-                  'Produk Aktif',
+                  "Active Products",
                   activeProducts.toString(),
                   Icons.check_circle_outline,
                 ),
@@ -306,7 +306,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
               Container(width: 1, height: 48, color: AppStyle.divider),
               Expanded(
                 child: _buildStatItem(
-                  'Total Stok',
+                  "Total Stock",
                   totalStock.toString(),
                   Icons.production_quantity_limits_outlined,
                 ),
@@ -343,7 +343,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
   Widget _buildSearchBar() {
     return AppTextField(
       controller: _searchController,
-      hintText: 'Cari produk...',
+      hintText: 'Search products...',
       prefixIcon: Icon(Icons.search_rounded),
       fillColor: AppStyle.surface,
     );
@@ -354,7 +354,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _buildCategoryChip('all', 'Semua'),
+          _buildCategoryChip('all', "All"),
           const SizedBox(width: AppStyle.space2),
           ...categories.map(
             (cat) => Padding(
@@ -456,7 +456,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
           Text(
             searchQuery.isNotEmpty || selectedCategory != 'all'
                 ? 'Produk Tidak Ditemukan'
-                : 'Belum Ada Produk',
+                : "No Products Yet",
             style: AppStyle.bodyLg.copyWith(fontWeight: FontWeight.w600),
             textAlign: TextAlign.center,
           ),
@@ -464,7 +464,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
           Text(
             searchQuery.isNotEmpty || selectedCategory != 'all'
                 ? 'Coba ubah pencarian atau filter kategori'
-                : 'Mulai tambahkan produk pertama Anda',
+                : 'Start by adding your first product',
             style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary),
             textAlign: TextAlign.center,
           ),
@@ -495,7 +495,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
         ),
         AppActionMenuItem(
           value: 'toggle',
-          label: product['is_available'] == true ? 'Nonaktifkan' : 'Aktifkan',
+          label: product['is_available'] == true ? "Deactivate" : "Activate",
           icon: product['is_available'] == true
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
@@ -505,7 +505,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
         ),
         AppActionMenuItem(
           value: 'delete',
-          label: 'Hapus',
+          label: "Delete",
           icon: Icons.delete_outline,
           iconColor: AppStyle.error,
           isDestructive: true,

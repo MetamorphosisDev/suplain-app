@@ -203,13 +203,13 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Buat Pesanan'),
+        title: const Text('Create Order'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pesan ${NumberFormat.formatStock(_quantity)} ${_getUnitName().isNotEmpty ? _getUnitName() : ''} ${(_product['name'] ?? '').toString()}',
+              'Order ${NumberFormat.formatStock(_quantity)} ${_getUnitName().isNotEmpty ? _getUnitName() : ''} ${(_product['name'] ?? '').toString()}',
               style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 16),
@@ -227,12 +227,12 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
+            child: const Text("Cancel"),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary),
-            child: const Text('Pesan'),
+            child: const Text('Order'),
           ),
         ],
       ),
@@ -255,18 +255,18 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
       }
 
       if (productCode == null || productCode.isEmpty) {
-        throw Exception('Kode produk tidak ditemukan');
+        throw Exception('Product code not found');
       }
 
       final qty = double.parse(_quantity.toStringAsFixed(3));
       if (qty < _minOrder) {
         throw Exception(
-          'Jumlah pesanan tidak boleh kurang dari minimum order (${NumberFormat.formatStock(_minOrder)} ${_getUnitName()})',
+          'Order quantity cannot be less than minimum order (${NumberFormat.formatStock(_minOrder)} ${_getUnitName()})',
         );
       }
       if (qty > _stock) {
         throw Exception(
-          'Jumlah pesanan melebihi stok tersedia (${NumberFormat.formatStock(_stock)} ${_getUnitName()})',
+          'Order quantity exceeds available stock (${NumberFormat.formatStock(_stock)} ${_getUnitName()})',
         );
       }
 
@@ -287,9 +287,9 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
       if (!mounted) return;
 
       if (response is Map && response['success'] == true) {
-        _showSuccessToast('Pesanan berhasil dibuat');
+        _showSuccessToast('Order created successfully');
       } else {
-        throw Exception(response['message'] ?? 'Gagal membuat pesanan');
+        throw Exception(response['message'] ?? 'Failed to create order');
       }
     } catch (e) {
       if (!mounted) return;
@@ -323,11 +323,11 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
     final minOrderLabel = minOrderValue + (unit.isNotEmpty ? ' $unit' : '');
 
     final infoRows = <(String, String)>[
-      ('Kategori', category),
+      ('Category', category),
       if (unit.isNotEmpty) ('Satuan', unit),
       ('Min. Order', minOrderLabel),
-      ('Stok', stockLabel),
-      ('Status', _canOrder ? 'Tersedia' : 'Tidak Tersedia'),
+      ("Stock", stockLabel),
+      ('Status', _canOrder ? "Available" : "Unavailable"),
     ];
 
     return PopScope(

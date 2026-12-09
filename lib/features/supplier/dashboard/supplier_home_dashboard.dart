@@ -310,7 +310,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
   }
 
   String _resolveBuyerName(dynamic order) {
-    if (order is! Map) return 'Owner';
+    if (order is! Map) return "Owner";
 
     final buyer = order['buyer'] ?? order['owner'] ?? order['business'];
 
@@ -336,7 +336,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       return directName.toString();
     }
 
-    return 'Owner';
+    return "Owner";
   }
 
   int _getPendingOrdersCount() {
@@ -376,11 +376,11 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     String greeting;
 
     if (hour < 12) {
-      greeting = 'Selamat Pagi';
+      greeting = "Good Morning";
     } else if (hour < 17) {
-      greeting = 'Selamat Siang';
+      greeting = "Good Afternoon";
     } else {
-      greeting = 'Selamat Malam';
+      greeting = "Good Evening";
     }
 
     return AppCard(
@@ -397,7 +397,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           ),
           const SizedBox(height: AppStyle.space1),
           Text(
-            businessName ?? 'Bisnis Saya',
+            businessName ?? "My Business",
             style: AppStyle.headingSm.copyWith(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -426,7 +426,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                     child: _buildStatChip(
                       Icons.inventory_2_outlined,
                       _getActiveProductsCount().toString(),
-                      'Produk Aktif',
+                      "Active Products",
                     ),
                   ),
                   SizedBox(
@@ -434,7 +434,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                     child: _buildStatChip(
                       Icons.shopping_bag_outlined,
                       _getPendingOrdersCount().toString(),
-                      'Pesanan Masuk',
+                      "Incoming Orders",
                     ),
                   ),
                   SizedBox(
@@ -442,7 +442,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
                     child: _buildStatChip(
                       Icons.warning_amber_rounded,
                       _getLowStockProductsCount().toString(),
-                      'Stok Menipis',
+                      "Low Stock",
                     ),
                   ),
                 ],
@@ -489,7 +489,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Aksi Cepat', style: AppStyle.titleMd),
+        Text("Quick Actions", style: AppStyle.titleMd),
         const SizedBox(height: AppStyle.space3),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -505,25 +505,25 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               children: [
                 _buildActionCard(
                   Icons.add_box_outlined,
-                  'Tambah Produk',
+                  "Add Product",
                   AppStyle.primary,
                   () => widget.onNavigateToProducts?.call(),
                 ),
                 _buildActionCard(
                   Icons.inventory_2_outlined,
-                  'Kelola Produk',
+                  "Manage Products",
                   AppStyle.secondary,
                   () => widget.onNavigateToProducts?.call(),
                 ),
                 _buildActionCard(
                   Icons.shopping_bag_outlined,
-                  'Pesanan Masuk',
+                  "Incoming Orders",
                   AppStyle.accent,
                   () => widget.onNavigateToOrders?.call(),
                 ),
                 _buildActionCard(
                   Icons.analytics_outlined,
-                  'Stok & Inventaris',
+                  'Stock & Inventory',
                   AppStyle.secondary,
                   () => widget.onNavigateToInventory?.call(),
                 ),
@@ -588,10 +588,10 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Pesanan Masuk Terbaru', style: AppStyle.titleMd),
+                  Text("Latest Incoming Orders", style: AppStyle.titleMd),
                   const SizedBox(height: AppStyle.space1),
                   Text(
-                    'Pantau pesanan terbaru dari pelanggan',
+                    "Monitor latest orders from customers",
                     style: AppStyle.captionSm.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -601,7 +601,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             ),
             TextButton(
               onPressed: widget.onViewAllOrders ?? widget.onNavigateToOrders,
-              child: const Text('Lihat Semua'),
+              child: const Text("View All"),
             ),
           ],
         ),
@@ -644,13 +644,13 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
           ),
           const SizedBox(height: AppStyle.space3),
           Text(
-            'Belum Ada Pesanan Masuk',
+            "No Incoming Orders Yet",
             style: AppStyle.bodyMd.copyWith(fontWeight: FontWeight.w600),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppStyle.space1),
           Text(
-            'Pesanan dari pemilik bisnis akan muncul di sini.',
+            'Orders from business owners will appear here.',
             style: AppStyle.captionSm.copyWith(color: AppStyle.textSecondary),
             textAlign: TextAlign.center,
           ),
@@ -897,7 +897,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Lihat Detail',
+                "View Details",
                 style: AppStyle.captionMd.copyWith(
                   color: AppStyle.primary,
                   fontWeight: FontWeight.w700,

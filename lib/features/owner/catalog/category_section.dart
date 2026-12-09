@@ -103,7 +103,7 @@ class _CategorySectionState extends State<CategorySection> {
 
           if (index == 0) {
             id = null;
-            name = 'Semua';
+            name = "All";
           } else {
             id = categories[index - 1]['id'].toString();
             name = categories[index - 1]['name'].toString();

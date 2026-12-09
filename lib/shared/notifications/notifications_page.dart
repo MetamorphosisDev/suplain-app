@@ -73,7 +73,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       if (!mounted) return;
       setState(() {
         notifications = [];
-        errorMessage = 'Gagal memuat notifikasi. Periksa koneksi Anda.';
+        errorMessage = 'Failed to load notifications. Check your connection.';
       });
     } finally {
       if (mounted) setState(() => isLoading = false);
@@ -115,10 +115,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Notifikasi', style: AppStyle.heading),
+            Text("Notifications", style: AppStyle.heading),
             const SizedBox(height: 8),
             Text(
-              'Tetap update dengan aktivitas bisnis Anda.',
+              'Stay updated with your business activity.',
               style: AppStyle.caption,
             ),
             const SizedBox(height: 24),
@@ -130,10 +130,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
             else if (notifications.isEmpty)
               EmptyState(
                 icon: Icons.notifications_none_outlined,
-                title: 'Belum ada notifikasi',
+                title: 'No notifications yet',
                 message:
                     'Notifikasi akan muncul di sini saat ada aktivitas baru.',
-                actionLabel: 'Muat Ulang',
+                actionLabel: "Reload",
                 onAction: loadNotifications,
               )
             else

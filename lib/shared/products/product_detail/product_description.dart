@@ -12,7 +12,7 @@ class ProductDescription extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Deskripsi', style: AppStyle.title),
+        Text("Description", style: AppStyle.title),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),

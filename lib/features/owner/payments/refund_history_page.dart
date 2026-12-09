@@ -68,7 +68,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
       case 'pending':
         return 'Diproses';
       case 'failed':
-        return 'Gagal';
+        return "Failed";
       default:
         return status ?? '-';
     }
@@ -121,7 +121,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
             ? ErrorState(
                 title: 'Gagal Memuat',
                 message: _errorMessage!,
-                actionLabel: 'Coba Lagi',
+                actionLabel: "Try Again",
                 onAction: _loadRefunds,
               )
             : _refunds.isEmpty
@@ -222,7 +222,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Jumlah',
+                        "Quantity",
                         style: AppStyle.captionMd.copyWith(
                           color: AppStyle.textSecondary,
                         ),

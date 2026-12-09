@@ -168,7 +168,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
 
   void _showUpdateStockDialog(dynamic product) {
     final code = product['code']?.toString();
-    final name = product['name']?.toString() ?? 'Tidak diketahui';
+    final name = product['name']?.toString() ?? "Unknown";
     final currentStock = _getProductStock(product);
 
     if (code == null || code.isEmpty) return;
@@ -197,7 +197,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Update Stok', style: AppStyle.title),
+                  Text("Update Stock", style: AppStyle.title),
                   const SizedBox(height: 6),
                   Text(
                     name,
@@ -208,7 +208,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                   const SizedBox(height: 20),
 
                   Text(
-                    'Stok Saat Ini',
+                    "Current Stock",
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -222,7 +222,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                   const SizedBox(height: 20),
 
                   Text(
-                    'Stok Baru',
+                    "New Stock",
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                       fontWeight: FontWeight.w600,
@@ -237,7 +237,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                       decimal: true,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Masukkan jumlah stok',
+                      hintText: "Enter stock quantity",
                       filled: true,
                       fillColor: AppStyle.background,
                       contentPadding: const EdgeInsets.symmetric(
@@ -269,7 +269,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                       Expanded(
                         child: AppButtonBuilder(
                           button: AppButtonBuilder.text(
-                            label: 'Batal',
+                            label: "Cancel",
                             onPressed: _isUpdatingStock
                                 ? null
                                 : () {
@@ -284,7 +284,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                       Expanded(
                         child: AppButtonBuilder(
                           button: AppButtonBuilder.primary(
-                            label: 'Update',
+                            label: "Update",
                             onPressed: _isUpdatingStock
                                 ? null
                                 : () => _updateStock(code, dialogContext),
@@ -311,12 +311,12 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
 
     if (input.isEmpty || !newStock.isFinite || newStock < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Masukkan jumlah stok yang valid.')),
+        const SnackBar(content: Text("Please enter a valid stock quantity.")),
       );
       return;
     }
 
-    final productName = _editingProductName ?? 'Produk';
+    final productName = _editingProductName ?? "Products";
 
     setState(() => _isUpdatingStock = true);
 
@@ -334,7 +334,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Stok $productName diperbarui menjadi '
+            'Stock $productName updated to '
             '${NumberFormat.formatStock(newStock)}',
           ),
           backgroundColor: AppStyle.success,
@@ -361,9 +361,9 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
   String _getMovementTypeLabel(dynamic type) {
     switch (type?.toString()) {
       case 'in':
-        return 'Masuk';
+        return "In";
       case 'out':
-        return 'Keluar';
+        return "Out";
       case 'adjustment':
         return 'Penyesuaian';
       default:
@@ -415,7 +415,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
             SizedBox(
               width: cardWidth,
               child: _buildStatCard(
-                'Total Stok',
+                "Total Stock",
                 NumberFormat.formatStock(_getTotalStock()),
                 Icons.inventory_2_outlined,
                 AppStyle.primary,
@@ -424,7 +424,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
             SizedBox(
               width: cardWidth,
               child: _buildStatCard(
-                'Produk Aktif',
+                "Active Products",
                 _getActiveProductCount().toString(),
                 Icons.check_circle_outline,
                 AppStyle.statusCompleted,
@@ -433,7 +433,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
             SizedBox(
               width: cardWidth,
               child: _buildStatCard(
-                'Stok Menipis',
+                "Low Stock",
                 _getLowStockCount().toString(),
                 Icons.warning_amber_rounded,
                 AppStyle.statusLowStock,
@@ -442,7 +442,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
             SizedBox(
               width: cardWidth,
               child: _buildStatCard(
-                'Stok Habis',
+                "Out of Stock",
                 _getOutOfStockCount().toString(),
                 Icons.remove_circle_outline,
                 AppStyle.statusOutOfStock,
@@ -527,7 +527,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Belum ada produk',
+              "No products yet",
               style: AppStyle.bodyMd.copyWith(color: AppStyle.textTertiary),
             ),
           ],
@@ -555,10 +555,10 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
 
         if (isOutOfStock) {
           statusColor = AppStyle.statusOutOfStock;
-          statusLabel = 'Stok Habis';
+          statusLabel = "Out of Stock";
         } else if (isLowStock) {
           statusColor = AppStyle.statusLowStock;
-          statusLabel = 'Stok Menipis';
+          statusLabel = "Low Stock";
         } else {
           statusColor = AppStyle.statusAvailable;
           statusLabel = 'Normal';
@@ -582,7 +582,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          product['name']?.toString() ?? 'Tidak diketahui',
+                          product['name']?.toString() ?? "Unknown",
                           style: AppStyle.body.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -636,7 +636,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                 children: [
                   Expanded(
                     child: _buildStockInfo(
-                      'Stok Tersedia',
+                      "Available Stock",
                       NumberFormat.formatStock(stock),
                       Icons.inventory_outlined,
                     ),
@@ -662,7 +662,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                   _buildAvailabilityBadge(isAvailable),
                   AppButtonBuilder(
                     button: AppButtonBuilder.outline(
-                      label: 'Update Stok',
+                      label: "Update Stock",
                       onPressed: () => _showUpdateStockDialog(product),
                       icon: Icons.edit_outlined,
                       size: AppButtonSize.sm,
@@ -695,7 +695,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
         border: Border.all(color: color.withAlpha(50)),
       ),
       child: Text(
-        isAvailable ? 'Tersedia' : 'Tidak Tersedia',
+        isAvailable ? "Available" : "Unavailable",
         style: AppStyle.caption.copyWith(
           color: color,
           fontWeight: FontWeight.w600,
@@ -736,7 +736,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Riwayat Stok', style: AppStyle.title)),
+            Expanded(child: Text("Stock History", style: AppStyle.title)),
             if (myProducts.isNotEmpty)
               SizedBox(
                 width: 155,
@@ -744,13 +744,13 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                   isExpanded: true,
                   value: selectedProductCode ?? '',
                   hint: const Text(
-                    'Semua Produk',
+                    "All Products",
                     overflow: TextOverflow.ellipsis,
                   ),
                   items: [
                     const DropdownMenuItem<String>(
                       value: '',
-                      child: Text('Semua Produk'),
+                      child: Text("All Products"),
                     ),
                     ...myProducts.map(
                       (product) => DropdownMenuItem<String>(
@@ -802,7 +802,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Belum ada riwayat stok',
+                  "No stock history yet",
                   style: AppStyle.bodyMd.copyWith(color: AppStyle.textTertiary),
                 ),
               ],
@@ -826,7 +826,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     final productName =
         movement['product_name']?.toString() ??
         movement['product_code']?.toString() ??
-        'Tidak diketahui';
+        "Unknown";
 
     final movementType = movement['movement_type'];
     final type = _getMovementTypeLabel(movementType);
@@ -1113,14 +1113,14 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
 
                     const SizedBox(height: 28),
 
-                    AppSectionHeader(title: 'Daftar Stok Produk'),
+                    AppSectionHeader(title: 'Product Stock List'),
                     const SizedBox(height: 16),
 
                     _buildProductStockList(),
 
                     const SizedBox(height: 28),
 
-                    AppSectionHeader(title: 'Riwayat Pergerakan Stok'),
+                    AppSectionHeader(title: 'Stock Movement History'),
                     const SizedBox(height: 16),
 
                     _buildStockMovementsSection(),

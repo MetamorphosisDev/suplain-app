@@ -322,7 +322,7 @@ class AppSearchField extends StatelessWidget {
   const AppSearchField({
     super.key,
     this.controller,
-    this.hintText = 'Search...',
+    this.hintText = "Search...",
     this.onClear,
     this.onChanged,
     this.onSubmitted,

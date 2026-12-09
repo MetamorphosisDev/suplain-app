@@ -483,23 +483,23 @@ class AppStyle {
   static String getStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'pending':
-        return 'Menunggu';
+        return "Pending";
       case 'confirmed':
-        return 'Dikonfirmasi';
+        return "Confirmed";
       case 'rejected':
-        return 'Ditolak';
+        return "Rejected";
       case 'completed':
-        return 'Selesai';
+        return "Completed";
       case 'cancelled':
-        return 'Dibatalkan';
+        return "Cancelled";
       case 'paid':
-        return 'Lunas';
+        return "Paid";
       case 'available':
-        return 'Tersedia';
+        return "Available";
       case 'low_stock':
-        return 'Stok Menipis';
+        return "Low Stock";
       case 'out_of_stock':
-        return 'Stok Habis';
+        return "Out of Stock";
       default:
         return status ?? '-';
     }

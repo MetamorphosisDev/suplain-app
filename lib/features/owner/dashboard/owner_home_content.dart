@@ -41,10 +41,10 @@ class OwnerHomeContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Produk Terbaru', style: AppStyle.titleLg),
+              Text('Latest Products', style: AppStyle.titleLg),
               AppButtonBuilder(
                 button: AppButtonBuilder.text(
-                  label: 'Lihat Semua',
+                  label: "View All",
                   onPressed: onViewAll ?? () => context.go(AppRoutes.products),
                   size: AppButtonSize.sm,
                 ),
@@ -61,7 +61,7 @@ class OwnerHomeContent extends StatelessWidget {
           ),
           const SizedBox(height: AppStyle.sectionGap),
 
-          Text('Bisnis', style: AppStyle.titleLg),
+          Text('Business', style: AppStyle.titleLg),
           const SizedBox(height: AppStyle.itemGap),
           const BusinessProfileSection(),
           const SizedBox(height: AppStyle.sectionGap),

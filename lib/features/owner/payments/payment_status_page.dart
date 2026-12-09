@@ -43,7 +43,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
       case 'paid':
         return 'Pembayaran Berhasil';
       case 'pending':
-        return 'Menunggu Pembayaran';
+        return "Awaiting Payment";
       case 'rejected':
         return 'Pembayaran Ditolak';
       case 'expired':
@@ -252,7 +252,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
             Text('Detail Pembayaran', style: AppStyle.titleLg),
             const SizedBox(height: AppStyle.itemGap),
             _infoRow('Nomor Pesanan', widget.orderId),
-            _infoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
+            _infoRow("Quantity", NumberFormat.rupiahFormat(amount)),
             _infoRow('Metode', method),
             if (transactionId.isNotEmpty)
               _infoRow('ID Transaksi', transactionId),
@@ -334,7 +334,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
           const SizedBox(height: AppStyle.space3),
           AppButtonBuilder(
             button: AppButtonBuilder.outline(
-              label: 'Kembali ke Beranda',
+              label: "Back to Home",
               onPressed: _goToHome,
               size: AppButtonSize.lg,
               borderColor: AppStyle.primary,
@@ -353,7 +353,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
           const SizedBox(height: AppStyle.space3),
           AppButtonBuilder(
             button: AppButtonBuilder.outline(
-              label: 'Kembali ke Beranda',
+              label: "Back to Home",
               onPressed: _goToHome,
               size: AppButtonSize.lg,
               borderColor: AppStyle.primary,

@@ -157,7 +157,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
     if (sizeInMb > 5) {
       setState(() {
-        _imageError = 'Gambar harus kurang dari 5MB';
+        _imageError = 'Image must be less than 5MB';
         _selectedImage = null;
       });
       return;
@@ -189,11 +189,11 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
   String? _validateDescription(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Deskripsi produk wajib diisi';
+      return 'Product description is required';
     }
 
     if (value.trim().length > 1000) {
-      return 'Deskripsi maksimal 1000 karakter';
+      return 'Description maximum 1000 characters';
     }
 
     return null;
@@ -201,13 +201,13 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
   String? _validatePrice(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Harga wajib diisi';
+      return 'Price is required';
     }
 
     final price = _parseDecimal(value);
 
     if (price == null || price < 0 || price % 1 != 0) {
-      return 'Harga harus berupa bilangan bulat';
+      return 'Price must be an integer';
     }
 
     return null;
@@ -215,7 +215,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
   String? _validateStock(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Stok wajib diisi';
+      return 'Stock is required';
     }
 
     final stock = _parseDecimal(value);
@@ -255,19 +255,19 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_selectedCategoryId == null || _selectedCategoryId!.isEmpty) {
-      _showError('Silakan pilih kategori');
+      _showError('Please select a category');
       return;
     }
 
     if (_selectedUnitId == null || _selectedUnitId!.isEmpty) {
-      _showError('Silakan pilih satuan');
+      _showError('Please select a unit');
       return;
     }
 
     final code = widget.product['code']?.toString();
 
     if (code == null || code.isEmpty) {
-      _showError('Kode produk tidak ditemukan');
+      _showError('Product code not found');
       return;
     }
 
@@ -426,7 +426,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Maksimal 5MB • JPG, PNG',
+                    'Max 5MB • JPG, PNG',
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -441,7 +441,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppStyle.background,
-      appBar: const Appbar(logout: false, title: 'Edit Produk'),
+      appBar: const Appbar(logout: false, title: "Edit Product"),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -449,21 +449,21 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppSectionHeader(title: 'Informasi Dasar'),
+              AppSectionHeader(title: 'Basic Information'),
               const SizedBox(height: 16),
 
               AppTextField(
                 controller: _nameController,
-                label: 'Nama Produk',
+                label: 'Product Name',
                 hintText: 'Masukkan nama produk',
-                validator: (v) => _validateRequired(v, 'Nama produk'),
+                validator: (v) => _validateRequired(v, 'Product name'),
                 prefixIcon: const Icon(Icons.inventory_2_outlined),
               ),
               const SizedBox(height: 16),
 
               AppTextField(
                 controller: _descriptionController,
-                label: 'Deskripsi',
+                label: "Description",
                 hintText: 'Masukkan deskripsi produk',
                 maxLines: 4,
                 validator: _validateDescription,
@@ -471,7 +471,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               ),
               const SizedBox(height: 24),
 
-              AppSectionHeader(title: 'Harga & Stok'),
+              AppSectionHeader(title: 'Price & Stock'),
               const SizedBox(height: 16),
 
               Row(
@@ -479,7 +479,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                   Expanded(
                     child: AppTextField(
                       controller: _priceController,
-                      label: 'Harga (Rp)',
+                      label: 'Price (Rp)',
                       hintText: '0',
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: false,
@@ -492,7 +492,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                   Expanded(
                     child: AppTextField(
                       controller: _stockController,
-                      label: 'Stok',
+                      label: "Stock",
                       hintText: '0',
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -517,14 +517,14 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               ),
               const SizedBox(height: 24),
 
-              AppSectionHeader(title: 'Kategori & Satuan'),
+              AppSectionHeader(title: 'Category & Unit'),
               const SizedBox(height: 16),
 
               DropdownButtonFormField<String>(
                 key: ValueKey('category-$_isLoadingCategories'),
                 initialValue: _isLoadingCategories ? null : _selectedCategoryId,
                 decoration: _dropdownDecoration(
-                  'Kategori',
+                  'Category',
                   Icons.category_outlined,
                 ),
                 items: _isLoadingCategories
@@ -532,7 +532,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                         DropdownMenuItem(
                           value: '',
                           enabled: false,
-                          child: Text('Memuat kategori...'),
+                          child: Text('Loading categories...'),
                         ),
                       ]
                     : _categories.map<DropdownMenuItem<String>>((cat) {
@@ -547,7 +547,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                         setState(() => _selectedCategoryId = value);
                       },
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Silakan pilih kategori'
+                    ? 'Please select a category'
                     : null,
               ),
               const SizedBox(height: 16),
@@ -556,7 +556,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                 key: ValueKey('unit-$_isLoadingUnits'),
                 initialValue: _isLoadingUnits ? null : _selectedUnitId,
                 decoration: _dropdownDecoration(
-                  'Satuan',
+                  'Unit',
                   Icons.straighten_outlined,
                 ),
                 items: _isLoadingUnits
@@ -564,7 +564,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                         DropdownMenuItem(
                           value: '',
                           enabled: false,
-                          child: Text('Memuat satuan...'),
+                          child: Text('Loading units...'),
                         ),
                       ]
                     : _productUnits.map<DropdownMenuItem<String>>((unit) {
@@ -581,7 +581,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                         setState(() => _selectedUnitId = value);
                       },
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Silakan pilih satuan'
+                    ? 'Please select a unit'
                     : null,
               ),
               const SizedBox(height: 24),
@@ -603,7 +603,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Status Produk',
+                            'Product Status',
                             style: AppStyle.body.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -632,7 +632,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               ),
               const SizedBox(height: 24),
 
-              AppSectionHeader(title: 'Gambar Produk'),
+              AppSectionHeader(title: 'Product Image'),
               const SizedBox(height: 16),
 
               _buildImagePicker(),
@@ -658,7 +658,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
               AppButtonBuilder(
                 button: AppButtonBuilder.outline(
-                  label: 'Batal',
+                  label: "Cancel",
                   onPressed: _isSubmitting ? null : () => context.pop(false),
                 ),
               ),

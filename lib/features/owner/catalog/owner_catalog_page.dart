@@ -71,7 +71,7 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
   Widget _buildSearchBar() {
     return AppSearchField(
       controller: _searchController,
-      hintText: 'Cari produk...',
+      hintText: 'Search products...',
       onClear: () => _onSearchChanged(''),
       onChanged: _onSearchChanged,
     );
@@ -90,7 +90,7 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
 
           if (index == 0) {
             id = null;
-            name = 'Semua';
+            name = "All";
           } else {
             id = categories[index - 1]['id'].toString();
             name = categories[index - 1]['name'].toString();
@@ -139,7 +139,7 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Produk', style: AppStyle.headingMd),
+            Text("Products", style: AppStyle.headingMd),
             const SizedBox(height: AppStyle.space1),
             Text(
               'Temukan bahan baku yang dibutuhkan bisnismu.',

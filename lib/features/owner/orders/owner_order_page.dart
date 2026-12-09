@@ -40,12 +40,12 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
   ];
 
   static const Map<String, String> _statusLabels = {
-    'all': 'Semua',
-    'pending': 'Menunggu',
-    'confirmed': 'Dikonfirmasi',
-    'rejected': 'Ditolak',
-    'completed': 'Selesai',
-    'cancelled': 'Dibatalkan',
+    'all': "All",
+    'pending': "Pending",
+    'confirmed': "Confirmed",
+    'rejected': "Rejected",
+    'completed': "Completed",
+    'cancelled': "Cancelled",
   };
 
   @override
@@ -142,7 +142,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
 
   String _resolveBusinessName(String? userId) {
     if (userId == null || userId.isEmpty) {
-      return 'Supplier';
+      return "Supplier";
     }
 
     for (final profile in businessProfiles) {
@@ -153,7 +153,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
       }
     }
 
-    return 'Supplier';
+    return "Supplier";
   }
 
   Widget _buildFilterChips() {
@@ -353,15 +353,15 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              isFiltered ? 'Tidak Ada Pesanan' : 'Belum ada pesanan pembelian',
+              isFiltered ? 'No Orders' : 'No purchase orders yet',
               style: AppStyle.title.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               isFiltered
-                  ? 'Tidak ada pesanan dengan status ${_statusLabels[selectedStatusFilter]}.'
-                  : 'Pesan bahan baku dari supplier untuk memulai transaksi.',
+                  ? 'No orders with status ${_statusLabels[selectedStatusFilter]}.'
+                  : 'Order raw materials from suppliers to start transactions.',
               style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -376,7 +376,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
     return Scaffold(
       backgroundColor: AppStyle.background,
       appBar: AppBar(
-        title: Text('Pesanan Saya', style: AppStyle.title),
+        title: Text('My Orders', style: AppStyle.title),
         backgroundColor: AppStyle.background,
         elevation: 0,
         foregroundColor: AppStyle.textPrimary,

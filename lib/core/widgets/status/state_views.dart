@@ -107,37 +107,37 @@ class EmptyState extends StatelessWidget {
 class EmptyStates {
   static const EmptyState noProducts = EmptyState(
     icon: Icons.inventory_2_outlined,
-    title: 'Belum Ada Produk',
+    title: "No Products Yet",
     message: 'Belum ada produk yang tersedia.',
   );
 
   static const EmptyState noOrders = EmptyState(
     icon: Icons.shopping_bag_outlined,
-    title: 'Belum Ada Pesanan',
-    message: 'Pesananmu akan muncul di sini setelah kamu melakukan pemesanan.',
+    title: "No Orders Yet",
+    message: 'Your orders will appear here after you place an order.',
   );
 
   static const EmptyState noNotifications = EmptyState(
     icon: Icons.notifications_none_rounded,
-    title: 'Belum Ada Notifikasi',
+    title: "No Notifications Yet",
     message: 'Kamu sudah tidak ada notifikasi baru.',
   );
 
   static const EmptyState noSearchResults = EmptyState(
     icon: Icons.search_off_outlined,
-    title: 'Tidak Ada Hasil',
+    title: "No Results",
     message: 'Coba ubah kata kunci atau filter pencarianmu.',
   );
 
   static const EmptyState noBusinessProfiles = EmptyState(
     icon: Icons.business_outlined,
-    title: 'Belum Ada Profil Bisnis',
+    title: "No Business Profile Yet",
     message: 'Belum ada profil bisnis supplier yang tersedia.',
   );
 
   static const EmptyState noConnection = EmptyState(
     icon: Icons.wifi_off_outlined,
-    title: 'Tidak Ada Koneksi Internet',
+    title: "No Internet Connection",
     message: 'Periksa koneksi internetmu lalu coba lagi.',
   );
 
@@ -171,9 +171,9 @@ class ErrorState extends StatelessWidget {
 
   const ErrorState({
     super.key,
-    this.title = 'Terjadi Kesalahan',
+    this.title = "An Error Occurred",
     this.message,
-    this.actionLabel = 'Coba Lagi',
+    this.actionLabel = "Try Again",
     this.onAction,
     this.icon = Icons.error_outline,
     this.iconSize = 64,
@@ -230,23 +230,23 @@ class ErrorState extends StatelessWidget {
 /// Predefined error states for common scenarios
 class ErrorStates {
   static const ErrorState generic = ErrorState(
-    title: 'Terjadi Kesalahan',
-    message: 'Terjadi kesalahan tak terduga. Silakan coba lagi.',
+    title: "An Error Occurred",
+    message: 'An unexpected error occurred. Please try again.',
   );
 
   static const ErrorState network = ErrorState(
-    title: 'Koneksi Bermasalah',
+    title: "Connection Issue",
     message: 'Tidak dapat terhubung ke server. Periksa koneksi internetmu.',
   );
 
   static const ErrorState unauthorized = ErrorState(
-    title: 'Sesi Berakhir',
-    message: 'Silakan masuk kembali untuk melanjutkan.',
-    actionLabel: 'Masuk',
+    title: "Session Expired",
+    message: 'Please sign in again to continue.',
+    actionLabel: "In",
   );
 
   static const ErrorState notFound = ErrorState(
-    title: 'Tidak Ditemukan',
+    title: "Not Found",
     message: 'Halaman atau data yang diminta tidak ditemukan.',
   );
 

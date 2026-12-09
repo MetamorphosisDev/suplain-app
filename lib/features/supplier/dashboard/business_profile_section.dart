@@ -73,7 +73,7 @@ class _BusinessProfileSectionState extends State<BusinessProfileSection> {
       return const SizedBox.shrink();
     }
 
-    final name = business['business_name'] ?? 'Nama Bisnis';
+    final name = business['business_name'] ?? "Business Name";
     final logo = business['business_logo_url'];
 
     return ConstrainedBox(

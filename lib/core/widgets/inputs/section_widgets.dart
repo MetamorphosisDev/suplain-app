@@ -273,7 +273,7 @@ class AppChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final allLabel = 'All';
+    final allLabel = "All";
     final allValue = '';
 
     final chips = [

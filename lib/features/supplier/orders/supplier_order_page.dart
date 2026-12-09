@@ -128,7 +128,7 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
     if (buyer is Map && isPresent(buyer['name'])) {
       return buyer['name'].toString();
     }
-    return 'Owner';
+    return "Owner";
   }
 
   Widget _buildOrderCard(dynamic order) {
@@ -268,22 +268,22 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
           String label;
           switch (status) {
             case 'all':
-              label = 'Semua';
+              label = "All";
               break;
             case 'pending':
-              label = 'Menunggu';
+              label = "Pending";
               break;
             case 'confirmed':
-              label = 'Dikonfirmasi';
+              label = "Confirmed";
               break;
             case 'rejected':
-              label = 'Ditolak';
+              label = "Rejected";
               break;
             case 'completed':
-              label = 'Selesai';
+              label = "Completed";
               break;
             case 'cancelled':
-              label = 'Dibatalkan';
+              label = "Cancelled";
               break;
             default:
               label = status;
@@ -334,13 +334,13 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Belum ada pesanan masuk',
+              "No incoming orders yet",
               style: AppStyle.title.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'Pesanan dari owner akan muncul di sini.',
+              "Orders from owners will appear here.",
               style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
               textAlign: TextAlign.center,
             ),

@@ -87,7 +87,7 @@ class _RoleBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        isOwner ? 'Owner' : 'Supplier',
+        isOwner ? "Owner" : "Supplier",
         style: AppStyle.caption.copyWith(
           fontWeight: FontWeight.w600,
           color: isOwner ? AppStyle.primary : AppStyle.accent,

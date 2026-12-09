@@ -38,7 +38,7 @@ class BottomActionBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Subtotal', style: AppStyle.caption),
+                Text("Subtotal", style: AppStyle.caption),
                 const SizedBox(height: 2),
                 Text(
                   subtotalLabel,
@@ -60,7 +60,7 @@ class BottomActionBar extends StatelessWidget {
           const SizedBox(width: 16),
           AppButtonBuilder(
             button: AppButton(
-              label: isInStock ? 'Pesan Sekarang' : 'Stok Habis',
+              label: isInStock ? 'Order Now' : "Out of Stock",
               onPressed: canOrder ? onOrder : null,
               variant: AppButtonVariant.primary,
               size: AppButtonSize.md,

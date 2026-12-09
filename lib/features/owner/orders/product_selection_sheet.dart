@@ -57,7 +57,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Gagal memuat produk supplier.';
+        _errorMessage = 'Failed to load supplier products.';
       });
     }
   }
@@ -170,7 +170,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Pilih Produk', style: AppStyle.title),
+              Text('Select Product', style: AppStyle.title),
               IconButton(
                 icon: const Icon(Icons.close, size: 20),
                 color: AppStyle.textSecondary,
@@ -210,7 +210,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                   child: TextField(
                     onChanged: (v) => setState(() => _search = v),
                     decoration: InputDecoration(
-                      hintText: 'Cari produk…',
+                      hintText: 'Search products…',
                       hintStyle: AppStyle.caption.copyWith(
                         color: AppStyle.textSecondary,
                       ),
@@ -242,7 +242,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  _categoryChip('Semua', null),
+                  _categoryChip("All", null),
                   ..._categories.map((c) {
                     if (c is! Map) return const SizedBox.shrink();
                     final id = c['id']?.toString() ?? '';
@@ -323,7 +323,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                   backgroundColor: AppStyle.primary,
                   elevation: 0,
                 ),
-                child: const Text('Coba Lagi'),
+                child: const Text("Try Again"),
               ),
             ],
           ),
@@ -375,7 +375,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
 
   Widget _buildProductDetail() {
     final product = _selectedProduct as Map;
-    final name = (product['name'] ?? 'Produk').toString();
+    final name = (product['name'] ?? "Products").toString();
     final category = _getCategoryName(product['category_id']);
     final price = parseNum(product['price']);
     final stock = parseNum(product['stock']);
@@ -467,7 +467,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                   children: [
                     Expanded(
                       child: _detailTile(
-                        'Stok',
+                        "Stock",
                         NumberFormat.formatStock(stock),
                         stock <= 0,
                       ),
@@ -502,7 +502,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Subtotal', style: AppStyle.caption),
+                        Text("Subtotal", style: AppStyle.caption),
                         const SizedBox(height: 2),
                         Text(
                           NumberFormat.rupiahFormat(subtotal),
@@ -557,7 +557,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'Maksimal stok: ${NumberFormat.formatStock(stock)} $unit'
+                      'Max stock: ${NumberFormat.formatStock(stock)} $unit'
                           .trim(),
                       style: AppStyle.caption.copyWith(
                         color: AppStyle.accent,
@@ -583,7 +583,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                 elevation: 0,
               ),
               child: const Text(
-                'Tambah ke Pesanan',
+                'Add to Order',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
               ),
             ),
@@ -663,7 +663,7 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = (product['name'] ?? 'Produk').toString();
+    final name = (product['name'] ?? "Products").toString();
     final price = parseNum(product['price']);
     final stock = parseNum(product['stock']);
     final minOrder = parseNum(product['minimum_order_quantity']);
@@ -758,8 +758,8 @@ class _ProductCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     isAvailable
-                        ? 'Stok ${NumberFormat.formatStock(stock)}${unit.isNotEmpty ? ' $unit' : ''}'
-                        : 'Stok habis',
+                        ? 'Stock ${NumberFormat.formatStock(stock)}${unit.isNotEmpty ? ' $unit' : ''}'
+                        : 'Out of stock',
                     style: AppStyle.caption.copyWith(
                       color: isAvailable
                           ? AppStyle.textSecondary

@@ -45,7 +45,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
       } else if (response is Map) {
         data = response;
       }
-      if (data is! Map) throw Exception('Data pembayaran tidak valid.');
+      if (data is! Map) throw Exception('Invalid payment data.');
 
       final redirectUrl = data['redirect_url']?.toString() ?? '';
       if (redirectUrl.isEmpty || Uri.tryParse(redirectUrl)?.hasScheme != true) {
@@ -101,10 +101,10 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Ringkasan Pesanan', style: AppStyle.titleLg),
+                      Text('Order Summary', style: AppStyle.titleLg),
                       const SizedBox(height: AppStyle.itemGap),
                       Text(
-                        'Nomor Pesanan',
+                        'Order Number',
                         style: AppStyle.captionMd.copyWith(
                           color: AppStyle.textSecondary,
                         ),
@@ -145,7 +145,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                       const SizedBox(width: AppStyle.space3),
                       Expanded(
                         child: Text(
-                          'Pilih metode pembayaran langsung di halaman aman Midtrans. Suplain tidak meminta Anda memilih metode pembayaran di halaman terpisah.',
+                          'Select payment method directly on the secure Midtrans page. Suplain does not ask you to select payment method on a separate page.',
                           style: AppStyle.bodyMd.copyWith(
                             color: AppStyle.textPrimary,
                           ),

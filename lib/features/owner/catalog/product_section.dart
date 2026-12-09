@@ -93,7 +93,7 @@ class _ProductSectionState extends State<ProductSection> {
     } catch (_) {
       if (!mounted) return;
 
-      errorMessage = 'Gagal memuat produk.';
+      errorMessage = 'Failed to load products.';
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -196,7 +196,7 @@ class _ProductSectionState extends State<ProductSection> {
         icon: searching
             ? Icons.search_off_outlined
             : Icons.inventory_2_outlined,
-        title: searching ? 'Tidak Ada Hasil Pencarian' : 'Belum Ada Produk',
+        title: searching ? 'Tidak Ada Hasil Pencarian' : "No Products Yet",
         message: searching
             ? 'Coba ubah kata kunci pencarianmu.'
             : 'Belum ada produk yang tersedia.',

@@ -104,7 +104,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 32),
 
                   AppTextField(
-                    label: 'Email',
+                    label: "Email",
                     hintText: 'Enter your email',
                     controller: emailController,
                     prefixIcon: const Icon(Icons.email_outlined),

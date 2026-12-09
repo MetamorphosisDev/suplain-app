@@ -145,13 +145,13 @@ class _DashboardShellState extends State<DashboardShell> {
     if (isSupplier) {
       switch (selectedIndex) {
         case 0:
-          return 'Produk Saya';
+          return "My Products";
 
         case 1:
-          return 'Pesanan Masuk';
+          return "Incoming Orders";
 
         case 4:
-          return 'Profil';
+          return "Profile";
 
         default:
           return null;
@@ -160,10 +160,10 @@ class _DashboardShellState extends State<DashboardShell> {
 
     switch (selectedIndex) {
       case 1:
-        return 'Pesanan';
+        return "Orders";
 
       case 4:
-        return 'Profil';
+        return "Profile";
 
       default:
         return null;
@@ -202,7 +202,7 @@ class _DashboardShellState extends State<DashboardShell> {
                   ),
                   const SizedBox(height: AppStyle.space2),
                   Text(
-                    'Silakan masuk kembali untuk melanjutkan.',
+                    'Please sign in again to continue.',
                     style: AppStyle.bodyMd.copyWith(
                       color: AppStyle.textSecondary,
                     ),

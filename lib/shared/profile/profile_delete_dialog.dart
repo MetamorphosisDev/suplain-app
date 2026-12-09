@@ -42,7 +42,7 @@ class ProfileDeleteDialog extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Hapus Akun',
+              "Delete Account",
               style: AppStyle.title.copyWith(color: AppStyle.error),
             ),
           ),
@@ -53,7 +53,7 @@ class ProfileDeleteDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Yakin ingin menghapus akun Anda secara permanen?',
+            "Are you sure you want to permanently delete your account?",
             style: AppStyle.body,
           ),
           const SizedBox(height: 12),
@@ -75,7 +75,7 @@ class ProfileDeleteDialog extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Akun yang akan dihapus:',
+                  "Account to be deleted:",
                   style: AppStyle.caption.copyWith(fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 4),
@@ -96,7 +96,7 @@ class ProfileDeleteDialog extends StatelessWidget {
       ),
       actions: [
         ProfileActionButton(
-          label: 'Batal',
+          label: "Cancel",
           onPressed: isLoading ? null : onCancel,
           isPrimary: false,
         ),
@@ -104,7 +104,7 @@ class ProfileDeleteDialog extends StatelessWidget {
         Expanded(
           child: AppButtonBuilder(
             button: AppButton(
-              label: 'Hapus Permanen',
+              label: "Delete Permanently",
               onPressed: isLoading ? null : onConfirm,
               variant: AppButtonVariant.destructive,
               size: AppButtonSize.md,
@@ -119,11 +119,11 @@ class ProfileDeleteDialog extends StatelessWidget {
 
   List<Widget> _buildConsequenceList() {
     final items = [
-      'Akun pengguna dan profil Anda',
-      'Semua profil bisnis terkait (untuk supplier)',
-      'Informasi bisnis dan produk',
-      'Riwayat pesanan',
-      'Notifikasi',
+      "Your user account and profile",
+      "All related business profiles (for supplier)",
+      "Business information and products",
+      'Order History',
+      "Notifications",
     ];
 
     return items

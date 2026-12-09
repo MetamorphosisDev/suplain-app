@@ -175,7 +175,7 @@ class _SupplierBusinessProfilePageState
               ),
               const SizedBox(height: 8),
               Text(
-                'Lengkapi profil usaha agar pelanggan dapat mengenal bisnis Anda.',
+                'Complete your business profile so customers can get to know your business.',
                 style: TextStyle(
                   color: AppStyle.textSecondary,
                   fontSize: 13,
@@ -187,29 +187,29 @@ class _SupplierBusinessProfilePageState
               _sectionTitle('Business Identity'),
               _field(
                 label: 'Business Name',
-                hint: 'Masukkan nama usaha Anda',
+                hint: 'Enter your business name',
                 controller: _businessNameController,
-                validator: (v) => _requiredValidator(v, 'Nama usaha'),
+                validator: (v) => _requiredValidator(v, 'Business name'),
               ),
               _field(
-                label: 'Deskripsi Usaha',
-                hint: 'Jelaskan usaha Anda',
+                label: 'Business Description',
+                hint: 'Describe your business',
                 controller: _descriptionController,
                 maxLines: 3,
-                validator: (v) => _requiredValidator(v, 'Deskripsi usaha'),
+                validator: (v) => _requiredValidator(v, 'Business description'),
               ),
               _field(
-                label: 'Kategori Usaha',
-                hint: 'Contoh: Bahan Pokok',
+                label: 'Business Category',
+                hint: 'e.g., Staple Goods',
                 controller: _categoryController,
-                validator: (v) => _requiredValidator(v, 'Kategori usaha'),
+                validator: (v) => _requiredValidator(v, 'Business category'),
               ),
 
               const SizedBox(height: 12),
               _sectionTitle('Kontak Usaha'),
               _field(
                 label: 'Email Usaha',
-                hint: 'usaha@example.com (Opsional)',
+                hint: 'business@example.com (Optional)',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) {
@@ -218,44 +218,44 @@ class _SupplierBusinessProfilePageState
                   if (email.isEmpty) return null;
 
                   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-                    return 'Format email tidak valid.';
+                    return 'Invalid email format.';
                   }
 
                   return null;
                 },
               ),
               _field(
-                label: 'Telepon Usaha',
-                hint: 'Masukkan nomor telepon usaha',
+                label: 'Business Phone',
+                hint: 'Enter business phone number',
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                validator: (v) => _requiredValidator(v, 'Nomor telepon'),
+                validator: (v) => _requiredValidator(v, 'Phone number'),
               ),
 
               const SizedBox(height: 12),
               _sectionTitle('Lokasi Usaha'),
               _field(
-                label: 'Alamat Lengkap',
-                hint: 'Nama jalan, nomor gedung, dll.',
+                label: 'Full Address',
+                hint: 'Street name, building number, etc.',
                 controller: _addressController,
                 maxLines: 3,
-                validator: (v) => _requiredValidator(v, 'Alamat usaha'),
+                validator: (v) => _requiredValidator(v, 'Business address'),
               ),
               _field(
-                label: 'Kelurahan',
-                hint: 'Masukkan nama kelurahan',
+                label: "Village",
+                hint: 'Enter village name',
                 controller: _villageController,
-                validator: (v) => _requiredValidator(v, 'Kelurahan'),
+                validator: (v) => _requiredValidator(v, "Village"),
               ),
               _field(
-                label: 'Kecamatan',
-                hint: 'Masukkan nama kecamatan',
+                label: "District",
+                hint: 'Enter district name',
                 controller: _districtController,
-                validator: (v) => _requiredValidator(v, 'Kecamatan'),
+                validator: (v) => _requiredValidator(v, "District"),
               ),
 
               const SizedBox(height: 12),
-              _sectionTitle('Berkala Usaha'),
+              _sectionTitle('Business Established'),
               _dateField(),
 
               const SizedBox(height: 32),
@@ -334,13 +334,13 @@ class _SupplierBusinessProfilePageState
           onTap: _selectEstablishedDate,
           borderRadius: BorderRadius.circular(12),
           child: InputDecorator(
-            decoration: _inputDecoration('Pilih tanggal berdirinya usaha'),
+            decoration: _inputDecoration('Select business establishment date'),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     _establishedDate == null
-                        ? 'Pilih tanggal berdirinya usaha'
+                        ? 'Select business establishment date'
                         : DateFormat('dd MMMM yyyy').format(_establishedDate!),
                     style: TextStyle(
                       color: _establishedDate == null
@@ -422,7 +422,7 @@ class _SupplierBusinessProfilePageState
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Lanjutkan',
+                    "Continue",
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   SizedBox(width: 8),

@@ -206,7 +206,7 @@ class _PaymentProcessingPageState extends State<PaymentProcessingPage> {
               ? ErrorState(
                   title: 'Gagal Memuat Halaman Pembayaran',
                   message: _errorMessage!,
-                  actionLabel: 'Coba Lagi',
+                  actionLabel: "Try Again",
                   onAction: _loadPaymentPage,
                 )
               : Stack(

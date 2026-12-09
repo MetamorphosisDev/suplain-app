@@ -70,7 +70,7 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
 
               CustomToast.show(
                 context,
-                message: 'Logout successful.',
+                message: "Logout successful.",
                 icon: Icons.check_circle,
                 color: AppStyle.success,
               );
@@ -78,7 +78,7 @@ class Appbar extends StatelessWidget implements PreferredSizeWidget {
               context.go(AppRoutes.welcome);
             },
             icon: const Icon(Icons.logout_rounded),
-            tooltip: 'Logout',
+            tooltip: "Logout",
           ),
         if (logout) const SizedBox(width: 12),
       ],

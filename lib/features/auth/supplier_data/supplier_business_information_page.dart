@@ -86,7 +86,7 @@ class _SupplierBusinessInformationPageState
 
       CustomToast.show(
         context,
-        message: 'Informasi usaha berhasil disimpan.',
+        message: 'Business information saved successfully.',
         icon: Icons.check_circle,
         color: AppStyle.success,
       );
@@ -145,7 +145,7 @@ class _SupplierBusinessInformationPageState
               ),
               const SizedBox(height: 8),
               Text(
-                'Ceritakan lebih lanjut tentang usaha dan aktivitas bisnis Anda.',
+                'Tell us more about your business and business activities.',
                 style: TextStyle(
                   color: AppStyle.textSecondary,
                   fontSize: 13,
@@ -193,7 +193,7 @@ class _SupplierBusinessInformationPageState
                 controller: _employeeController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                validator: (v) => _numberValidator(v, 'Jumlah karyawan'),
+                validator: (v) => _numberValidator(v, 'Number of employees'),
               ),
 
               const SizedBox(height: 12),

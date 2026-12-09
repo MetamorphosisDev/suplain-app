@@ -53,7 +53,7 @@ class ProfileDeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppButtonBuilder(
       button: AppButton(
-        label: 'Hapus Akun',
+        label: "Delete Account",
         icon: Icons.delete_outline,
         onPressed: isLoading ? null : onPressed,
         variant: AppButtonVariant.destructiveOutline,

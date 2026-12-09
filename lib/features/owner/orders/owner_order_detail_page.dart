@@ -130,7 +130,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       }
 
       if (order == null) {
-        throw Exception('Pesanan tidak ditemukan.');
+        throw Exception('Order not found.');
       }
 
       try {
@@ -266,7 +266,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Edit Catatan Pesanan'),
+        title: const Text('Edit Order Notes'),
         content: TextField(
           controller: notesController,
           decoration: const InputDecoration(
@@ -278,12 +278,12 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: const Text("Cancel"),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary),
-            child: const Text('Simpan'),
+            child: const Text("Save"),
           ),
         ],
       ),
@@ -320,8 +320,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       } else {
         throw Exception(
           response is Map
-              ? response['message'] ?? 'Gagal memperbarui catatan'
-              : 'Gagal memperbarui catatan',
+              ? response['message'] ?? 'Failed to update notes'
+              : 'Failed to update notes',
         );
       }
     } catch (e) {
@@ -347,17 +347,17 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Batalkan Pesanan'),
-        content: const Text('Apakah Anda yakin ingin membatalkan pesanan ini?'),
+        title: const Text('Cancel Order'),
+        content: const Text('Are you sure you want to cancel this order?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: const Text("Cancel"),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.error),
-            child: const Text('Batalkan Pesanan'),
+            child: const Text('Cancel Order'),
           ),
         ],
       ),
@@ -375,7 +375,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       if (response is Map && response['success'] == true) {
         CustomToast.show(
           context,
-          message: 'Pesanan berhasil dibatalkan',
+          message: 'Order cancelled successfully',
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
@@ -385,8 +385,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       } else {
         throw Exception(
           response is Map
-              ? response['message'] ?? 'Gagal membatalkan pesanan'
-              : 'Gagal membatalkan pesanan',
+              ? response['message'] ?? 'Failed to cancel order'
+              : 'Failed to cancel order',
         );
       }
     } catch (e) {
@@ -472,8 +472,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       } else {
         throw Exception(
           response is Map
-              ? response['message'] ?? 'Gagal menambahkan item'
-              : 'Gagal menambahkan item',
+              ? response['message'] ?? 'Failed to add item'
+              : 'Failed to add item',
         );
       }
     } catch (e) {
@@ -507,25 +507,25 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Ubah Jumlah Item'),
+        title: const Text('Change Item Quantity'),
         content: TextField(
           controller: qtyController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
             hintText: 'Contoh: 10 atau 10.500',
-            labelText: 'Jumlah Baru',
+            labelText: 'New Quantity',
             border: OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: const Text("Cancel"),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.primary),
-            child: const Text('Simpan'),
+            child: const Text("Save"),
           ),
         ],
       ),
@@ -545,7 +545,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       CustomToast.show(
         context,
-        message: 'Jumlah harus berupa angka positif',
+        message: 'Quantity must be a positive number',
         icon: Icons.error_outline,
         color: AppStyle.error,
       );
@@ -571,7 +571,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       if (response is Map && response['success'] == true) {
         CustomToast.show(
           context,
-          message: 'Jumlah item diperbarui',
+          message: 'Item quantity updated',
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
@@ -580,8 +580,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       } else {
         throw Exception(
           response is Map
-              ? response['message'] ?? 'Gagal memperbarui item'
-              : 'Gagal memperbarui item',
+              ? response['message'] ?? 'Failed to update item'
+              : 'Failed to update item',
         );
       }
     } catch (e) {
@@ -619,12 +619,12 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: const Text("Cancel"),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppStyle.error),
-            child: const Text('Hapus'),
+            child: const Text("Delete"),
           ),
         ],
       ),
@@ -651,8 +651,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       } else {
         throw Exception(
           response is Map
-              ? response['message'] ?? 'Gagal menghapus item'
-              : 'Gagal menghapus item',
+              ? response['message'] ?? 'Failed to delete item'
+              : 'Failed to delete item',
         );
       }
     } catch (e) {
@@ -689,7 +689,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         backgroundColor: AppStyle.background,
         appBar: Appbar(
           showBack: true,
-          title: 'Detail Pesanan',
+          title: 'Order Details',
           fallbackLocation: '/orders',
           onBack: () => context.go('/orders'),
         ),
@@ -714,7 +714,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: ErrorState(
-                title: 'Gagal memuat detail pesanan',
+                title: 'Failed to load order details',
                 message: errorMessage,
                 onAction: _refreshAll,
               ),
@@ -739,9 +739,9 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                   padding: EdgeInsets.all(24),
                   child: EmptyState(
                     icon: Icons.receipt_long_outlined,
-                    title: 'Pesanan Tidak Ditemukan',
+                    title: 'Order Not Found',
                     message:
-                        'Pesanan yang Anda cari tidak ada atau telah dihapus.',
+                        'The order you are looking for does not exist or has been deleted.',
                   ),
                 ),
               )
@@ -804,7 +804,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Nomor Pesanan',
+                        'Order Number',
                         style: AppStyle.caption.copyWith(
                           color: AppStyle.textSecondary,
                         ),
@@ -887,7 +887,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Total Pesanan',
+                          'Order Total',
                           style: AppStyle.caption.copyWith(
                             color: AppStyle.textSecondary,
                           ),
@@ -924,7 +924,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
     final businessName = isPresent(profile['business_name'])
         ? profile['business_name'].toString()
-        : 'Supplier';
+        : "Supplier";
 
     final ownerName = isPresent(profile['name'])
         ? profile['name'].toString()
@@ -1112,7 +1112,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
               children: [
                 Expanded(
                   child: Text(
-                    'Item Pesanan',
+                    'Order Items',
                     style: AppStyle.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1432,9 +1432,9 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Ringkasan Pesanan', style: AppStyle.title),
+            Text('Order Summary', style: AppStyle.title),
             const SizedBox(height: 16),
-            _summaryRow('Subtotal', NumberFormat.rupiahFormat(subtotal)),
+            _summaryRow("Subtotal", NumberFormat.rupiahFormat(subtotal)),
             const Divider(height: 24, color: AppStyle.border),
             _summaryRow(
               'Total',
@@ -1560,7 +1560,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
             ),
             const SizedBox(height: 14),
             _paymentInfoRow('Metode', method.isNotEmpty ? method : '-'),
-            _paymentInfoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
+            _paymentInfoRow("Quantity", NumberFormat.rupiahFormat(amount)),
             if (date != null &&
                 date.toString().isNotEmpty &&
                 date.toString() != 'null')
@@ -1604,20 +1604,20 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   String _getPaymentStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'paid':
-        return 'Lunas';
+        return "Paid";
 
       case 'pending':
-        return 'Menunggu Pembayaran';
+        return "Awaiting Payment";
 
       case 'waiting_verification':
-        return 'Menunggu Verifikasi';
+        return 'Awaiting Verification';
 
       case 'failed':
       case 'rejected':
-        return 'Gagal';
+        return "Failed";
 
       case 'expired':
-        return 'Kadaluarsa';
+        return "Expired";
 
       default:
         return status ?? '-';
@@ -1681,7 +1681,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
           children: [
             Row(
               children: [
-                Text('Catatan Pesanan', style: AppStyle.title),
+                Text('Order Notes', style: AppStyle.title),
                 const Spacer(),
                 if (isEditable)
                   GestureDetector(
@@ -1734,7 +1734,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Riwayat Status', style: AppStyle.title),
+            Text('Status History', style: AppStyle.title),
             const SizedBox(height: 16),
             Column(
               children: statusHistories.asMap().entries.map((entry) {
@@ -1931,7 +1931,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         const SizedBox(width: 10),
         _buildActionButton(
           icon: Icons.cancel_outlined,
-          label: 'Batal',
+          label: "Cancel",
           onPressed: _cancelOrder,
           isDestructive: true,
         ),

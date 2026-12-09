@@ -35,7 +35,7 @@ class ProductOrderSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Jumlah', style: AppStyle.title),
+        Text("Quantity", style: AppStyle.title),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
@@ -53,7 +53,7 @@ class ProductOrderSection extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Subtotal', style: AppStyle.caption),
+                      Text("Subtotal", style: AppStyle.caption),
                       const SizedBox(height: 2),
                       Text(
                         subtotalLabel,
@@ -144,7 +144,7 @@ class ProductOrderSection extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Stok habis — produk ini tidak dapat dipesan saat ini.',
+              'Out of stock — this product cannot be ordered at this time.',
               style: AppStyle.caption.copyWith(
                 color: AppStyle.statusOutOfStock,
                 fontWeight: FontWeight.w600,

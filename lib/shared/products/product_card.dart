@@ -45,7 +45,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = (product['name'] ?? 'Produk tanpa nama').toString();
+    final name = (product['name'] ?? "Unnamed Product").toString();
     final price = product['price'] ?? 0;
     final stock = parseNum(product['stock']);
     final image = product['image_url'];
@@ -137,8 +137,8 @@ class ProductCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           outOfStock
-                              ? 'Stok habis'
-                              : 'Stok: ${NumberFormat.formatStock(stock)}'
+                              ? 'Out of Stock'
+                              : 'Stock: ${NumberFormat.formatStock(stock)}'
                                     '${unit.isNotEmpty ? ' $unit' : ''}',
                           style: AppStyle.captionMd.copyWith(
                             color: outOfStock

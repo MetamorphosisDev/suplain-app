@@ -150,7 +150,7 @@ class _RegisterPageState extends State<RegisterPage> {
               const SizedBox(height: 20),
 
               AppTextField(
-                label: 'Email',
+                label: "Email",
                 hintText: 'Enter your email',
                 controller: emailController,
                 prefixIcon: const Icon(Icons.email_outlined),
@@ -179,7 +179,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 radiusStyle: true,
                 initialLabelIndex: selectedRoleIndex,
                 totalSwitches: 2,
-                labels: const ['Business Owner', 'Supplier'],
+                labels: const ['Business Owner', "Supplier"],
                 activeBgColors: [
                   [AppStyle.primary],
                   [AppStyle.primary],

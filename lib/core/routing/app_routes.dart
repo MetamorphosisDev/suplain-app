@@ -344,7 +344,7 @@ class _InvalidSessionPage extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.all(AppStyle.space6),
             child: Text(
-              'Sesi tidak valid. Silakan masuk kembali.',
+              'Invalid session. Please sign in again.',
               textAlign: TextAlign.center,
               style: AppStyle.bodyMd,
             ),

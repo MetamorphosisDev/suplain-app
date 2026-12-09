@@ -170,7 +170,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
     final code = _product['code']?.toString();
 
     if (code == null || code.isEmpty) {
-      _showErrorToast('Kode produk tidak ditemukan');
+      _showErrorToast('Product code not found');
       return;
     }
 
@@ -209,20 +209,20 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Hapus Produk'),
         content: Text(
-          'Yakin ingin menghapus "${_product['name'] ?? 'produk ini'}"? '
+          'Are you sure you want to delete "${_product['name'] ?? 'this product'}"? '
           'Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           AppButtonBuilder(
             button: AppButtonBuilder.text(
-              label: 'Batal',
+              label: "Cancel",
               onPressed: () => Navigator.pop(context, false),
               size: AppButtonSize.sm,
             ),
           ),
           AppButtonBuilder(
             button: AppButtonBuilder.destructive(
-              label: 'Hapus',
+              label: "Delete",
               onPressed: () => Navigator.pop(context, true),
               size: AppButtonSize.sm,
               width: 80,
@@ -280,11 +280,11 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
     final isAvailable = _parseAvailability(_product['is_available']);
 
     final infoRows = <(String, String)>[
-      if (category.isNotEmpty) ('Kategori', category),
-      if (unit.isNotEmpty) ('Satuan', unit),
+      if (category.isNotEmpty) ('Category', category),
+      if (unit.isNotEmpty) ('Unit', unit),
       ('Min. Order', minOrderLabel),
-      ('Stok Tersedia', stockLabel),
-      ('Status', isAvailable ? 'Tersedia' : 'Tidak Tersedia'),
+      ("Available Stock", stockLabel),
+      ('Status', isAvailable ? "Available" : "Unavailable"),
     ];
 
     return Scaffold(
@@ -320,7 +320,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
                     Expanded(
                       child: AppButtonBuilder(
                         button: AppButton(
-                          label: 'Edit Produk',
+                          label: "Edit Product",
                           icon: Icons.edit_outlined,
                           onPressed: _navigateToEdit,
                           variant: AppButtonVariant.outline,
@@ -333,7 +333,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
                     Expanded(
                       child: AppButtonBuilder(
                         button: AppButton(
-                          label: isAvailable ? 'Nonaktifkan' : 'Aktifkan',
+                          label: isAvailable ? "Deactivate" : "Activate",
                           icon: isAvailable
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
@@ -350,7 +350,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
                     Expanded(
                       child: AppButtonBuilder(
                         button: AppButton(
-                          label: 'Hapus',
+                          label: "Delete",
                           icon: Icons.delete_outlined,
                           onPressed: _deleteProduct,
                           variant: AppButtonVariant.destructive,
