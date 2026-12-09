@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Suplain Design System Tokens
-/// Modern, minimalist, premium, consistent, professional visual direction
-/// Zero layout overflow tolerance | Real product images | Accurate payment status
+/// Suplain design system tokens.
 class AppStyle {
-  // ===========================================================================
   // COLOR PALETTE
-  // ===========================================================================
 
   /// Primary brand color - Deep teal (#075E54)
   /// Used for primary actions, active states, brand elements
@@ -16,18 +12,15 @@ class AppStyle {
   /// Primary hover/pressed state
   static const Color primaryHover = Color(0xFF054D45);
 
-  /// Primary pressed state
   static const Color primaryPressed = Color(0xFF033D36);
 
   /// Secondary brand color - Medium teal (#0F8B78)
-  /// Used for secondary actions, accents, highlights
   static const Color secondary = Color(0xFF0F8B78);
 
   /// Secondary hover/pressed state
   static const Color secondaryHover = Color(0xFF0C7363);
 
   /// Mint accent - Light mint (#DDF3EC)
-  /// Used for backgrounds, badges, subtle highlights
   static const Color mint = Color(0xFFDDF3EC);
 
   /// Mint stronger variant for borders
@@ -40,16 +33,13 @@ class AppStyle {
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Accent/warning - Amber (#F2B544)
-  /// Used for warnings, pending states, secondary CTAs
   static const Color accent = Color(0xFFF2B544);
 
-  /// Accent hover
   static const Color accentHover = Color(0xFFE0A33D);
 
   /// Error/Destructive - Red (#CB4D4D)
   static const Color error = Color(0xFFCB4D4D);
 
-  /// Error hover
   static const Color errorHover = Color(0xFFB33D3D);
 
   /// Success - Green derived from primary
@@ -76,12 +66,9 @@ class AppStyle {
   /// Overlay scrim for modals, bottom sheets
   static const Color overlay = Color(0xCC000000);
 
-  /// Shadow color
   static const Color shadow = Color(0x1A000000);
 
-  // ===========================================================================
   // SEMANTIC STATUS COLORS (replaces hardcoded colors in status badges)
-  // ===========================================================================
 
   static const Color statusPending = Color(0xFFF2B544); // accent
   static const Color statusConfirmed = Color(0xFF075E54); // primary
@@ -104,9 +91,7 @@ class AppStyle {
   static const Color statusLowStockBg = Color(0x1AFFF2B5); // accent 10%
   static const Color statusOutOfStockBg = Color(0x1ACB4D4D); // error 10%
 
-  // ===========================================================================
   // SPACING SYSTEM (8pt base grid)
-  // ===========================================================================
 
   static const double space0 = 0;
   static const double space1 = 4; // 0.5x
@@ -127,9 +112,7 @@ class AppStyle {
   static const double itemGap = space3; // 12
   static const double cardPadding = space4; // 16
 
-  // ===========================================================================
   // BORDER RADIUS SYSTEM
-  // ===========================================================================
 
   static const double radiusNone = 0;
   static const double radiusXs = 4;
@@ -148,9 +131,7 @@ class AppStyle {
   static const double radiusSheet = radiusXl; // 20
   static const double radiusAvatar = radiusFull;
 
-  // ===========================================================================
   // SHADOW SYSTEM
-  // ===========================================================================
 
   /// Subtle shadow for cards at rest
   static List<BoxShadow> get shadowSm => [
@@ -210,12 +191,8 @@ class AppStyle {
     ),
   ];
 
-  // ===========================================================================
-  // TYPOGRAPHY SYSTEM
-  // Fonts: Plus Jakarta Sans (headings), Inter (body)
-  // ===========================================================================
+  // TYPOGRAPHY SYSTEM (Plus Jakarta Sans headings, Inter body)
 
-  // --- Display / Hero ---
   static final TextStyle displayLarge = GoogleFonts.plusJakartaSans(
     fontSize: 32,
     fontWeight: FontWeight.w800,
@@ -240,7 +217,6 @@ class AppStyle {
     letterSpacing: -0.3,
   );
 
-  // --- Headings ---
   static final TextStyle headingLg = GoogleFonts.plusJakartaSans(
     fontSize: 22,
     fontWeight: FontWeight.w700,
@@ -272,7 +248,6 @@ class AppStyle {
     height: 1.4,
   );
 
-  // --- Title (section headers) ---
   static final TextStyle titleLg = GoogleFonts.plusJakartaSans(
     fontSize: 16,
     fontWeight: FontWeight.w600,
@@ -294,7 +269,6 @@ class AppStyle {
     height: 1.4,
   );
 
-  // --- Body ---
   static final TextStyle bodyLg = GoogleFonts.inter(
     fontSize: 16,
     fontWeight: FontWeight.w400,
@@ -323,7 +297,6 @@ class AppStyle {
     height: 1.5,
   );
 
-  // --- Body Emphasis (medium weight) ---
   static final TextStyle bodyLgEmphasis = GoogleFonts.inter(
     fontSize: 16,
     fontWeight: FontWeight.w500,
@@ -345,7 +318,6 @@ class AppStyle {
     height: 1.5,
   );
 
-  // --- Caption / Label ---
   static final TextStyle captionLg = GoogleFonts.inter(
     fontSize: 12,
     fontWeight: FontWeight.w500,
@@ -367,7 +339,6 @@ class AppStyle {
     height: 1.4,
   );
 
-  // --- Overline / Badge ---
   static final TextStyle overline = GoogleFonts.inter(
     fontSize: 10,
     fontWeight: FontWeight.w600,
@@ -376,7 +347,6 @@ class AppStyle {
     letterSpacing: 0.5,
   );
 
-  // --- Button Labels ---
   static final TextStyle buttonLg = GoogleFonts.plusJakartaSans(
     fontSize: 16,
     fontWeight: FontWeight.w600,
@@ -398,18 +368,14 @@ class AppStyle {
     height: 1.3,
   );
 
-  // ===========================================================================
   // SEMANTIC TYPOGRAPHY ALIASES (for backward compatibility & clarity)
-  // ===========================================================================
 
   static final TextStyle heading = headingLg;
   static final TextStyle title = headingSm;
   static final TextStyle body = bodyMd;
   static final TextStyle caption = captionMd;
 
-  // ===========================================================================
   // COMPONENT SIZING
-  // ===========================================================================
 
   /// Standard button heights
   static const double buttonHeightLg = 56;
@@ -442,21 +408,15 @@ class AppStyle {
   static const double inputHeightMd = 48;
   static const double inputHeightSm = 40;
 
-  /// Bottom nav bar height
   static const double bottomNavHeight = 72;
 
-  /// App bar height
   static const double appBarHeight = 56;
 
-  // ===========================================================================
   // SEMANTIC ALIASES (for backward compatibility)
-  // ===========================================================================
 
   static const Color white = surface;
 
-  // ===========================================================================
   // ANIMATION DURATIONS
-  // ===========================================================================
 
   static const Duration durationFast = Duration(milliseconds: 150);
   static const Duration durationNormal = Duration(milliseconds: 250);
@@ -467,11 +427,8 @@ class AppStyle {
   static const Curve curveEmphasized = Curves.easeOutCubic;
   static const Curve curveDecelerate = Curves.decelerate;
 
-  // ===========================================================================
   // HELPER METHODS
-  // ===========================================================================
 
-  /// Get status color by status string
   static Color getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'pending':
@@ -497,7 +454,6 @@ class AppStyle {
     }
   }
 
-  /// Get status background color by status string
   static Color getStatusBgColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'pending':
