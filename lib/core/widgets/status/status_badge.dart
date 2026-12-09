@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_style.dart';
 
-/// Unified status badge component.
-/// Replaces all custom badge implementations across the app.
+/// Unified status badge; replaces custom badge implementations across the app.
 class StatusBadge extends StatelessWidget {
   final String status;
   final String? label;
@@ -36,10 +35,7 @@ class StatusBadge extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: AppStyle.space1),
           Text(

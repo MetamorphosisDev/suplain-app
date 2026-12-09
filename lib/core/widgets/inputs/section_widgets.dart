@@ -70,7 +70,6 @@ class AppSectionHeader extends StatelessWidget {
   }
 }
 
-/// Simple horizontal divider
 class AppDivider extends StatelessWidget {
   final double height;
   final Color color;
@@ -364,7 +363,6 @@ class AppProgressIndicator extends StatelessWidget {
   }
 }
 
-/// Statistic display card
 class AppStatCard extends StatelessWidget {
   final String label;
   final String value;
@@ -445,7 +443,6 @@ class AppStatCard extends StatelessWidget {
   }
 }
 
-/// Tag/Label chip
 class AppTag extends StatelessWidget {
   final String label;
   final Color? color;

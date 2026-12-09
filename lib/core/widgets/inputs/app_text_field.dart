@@ -310,7 +310,6 @@ class _AppTextFieldState extends State<AppTextField> {
   }
 }
 
-/// Specialized text field for search input.
 class AppSearchField extends StatelessWidget {
   final TextEditingController? controller;
   final String? hintText;

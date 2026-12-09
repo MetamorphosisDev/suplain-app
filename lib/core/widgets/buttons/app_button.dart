@@ -4,8 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../theme/app_style.dart';
 
 /// Unified button system with consistent sizing, spacing, and styling.
-/// All buttons share the same visual language: Plus Jakarta Sans font,
-/// consistent border radius, and predictable height.
 class AppButton {
   final String label;
   final VoidCallback? onPressed;
@@ -65,9 +63,7 @@ enum AppButtonVariant {
 
 enum AppButtonSize { xs, sm, md, lg }
 
-/// Build a button from an [AppButton] config.
-/// This keeps the builder API clean while the [AppButton] object is the
-/// single source of truth for the button spec.
+/// Builds a button from an [AppButton] config, the single source of truth for the button spec.
 class AppButtonBuilder extends StatelessWidget {
   final AppButton button;
 
@@ -187,7 +183,6 @@ class AppButtonBuilder extends StatelessWidget {
     final fgColor = _getForegroundColor(b, size);
     final iconSize = size.iconSize;
 
-
     final Widget childWidget;
 
     if (b.child != null) {
@@ -235,7 +230,6 @@ class AppButtonBuilder extends StatelessWidget {
         },
       );
     }
-
 
     final Widget buttonWidget = switch (b.variant) {
       AppButtonVariant.primary ||

@@ -4,8 +4,6 @@ import '../../theme/app_style.dart';
 import '../buttons/app_button.dart';
 
 /// Unified empty state view
-
-/// Unified empty state view
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;

@@ -4,7 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../theme/app_style.dart';
 
 /// Unified avatar component for user images, business logos, and placeholders.
-/// Consistent sizing, fallback handling, and styling across the app.
 class AppAvatar extends StatelessWidget {
   final String? imageUrl;
   final String? initials;

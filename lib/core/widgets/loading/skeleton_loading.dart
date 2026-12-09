@@ -30,12 +30,7 @@ class SkeletonLoading extends StatelessWidget {
   }
 }
 
-/// A full-page shimmer that mimics a dashboard / list layout.
-///
-/// Use this to replace a bare `CircularProgressIndicator` while the initial
-/// screen data is still loading. It renders a realistic skeleton (a heading
-/// bar, a hero card, and a list of rows) wrapped in a shimmer sweep, so the
-/// user perceives the real layout instead of a generic spinner.
+/// Full-page shimmer mimicking a dashboard layout; use instead of a bare spinner while initial data loads.
 class FullPageShimmer extends StatelessWidget {
   const FullPageShimmer({super.key});
 

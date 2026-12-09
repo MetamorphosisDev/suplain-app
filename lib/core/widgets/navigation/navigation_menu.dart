@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_style.dart';
 
-/// Minimalist bottom navigation with 5 items, Home centered.
-/// Replaces CurvedNavigationBar with a custom lightweight bar.
+/// Minimalist 5-item bottom nav with Home centered; replaces CurvedNavigationBar.
 class NavigationMenu extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
@@ -11,10 +10,22 @@ class NavigationMenu extends StatelessWidget {
   const NavigationMenu({super.key, required this.index, required this.onTap});
 
   static const List<_NavItemDef> _items = [
-    _NavItemDef('Produk', Icons.inventory_2_outlined, Icons.inventory_2_rounded),
-    _NavItemDef('Pesanan', Icons.shopping_bag_outlined, Icons.shopping_bag_rounded),
+    _NavItemDef(
+      'Produk',
+      Icons.inventory_2_outlined,
+      Icons.inventory_2_rounded,
+    ),
+    _NavItemDef(
+      'Pesanan',
+      Icons.shopping_bag_outlined,
+      Icons.shopping_bag_rounded,
+    ),
     _NavItemDef('Beranda', Icons.home_outlined, Icons.home_rounded),
-    _NavItemDef('Info', Icons.notifications_none_outlined, Icons.notifications_none_rounded),
+    _NavItemDef(
+      'Info',
+      Icons.notifications_none_outlined,
+      Icons.notifications_none_rounded,
+    ),
     _NavItemDef('Akun', Icons.person_outline_rounded, Icons.person_rounded),
   ];
 
@@ -33,9 +44,7 @@ class NavigationMenu extends StatelessWidget {
           child: Row(
             children: [
               for (int i = 0; i < _items.length; i++) ...[
-                Expanded(
-                  child: _buildItem(_items[i], i == safeIndex, i),
-                ),
+                Expanded(child: _buildItem(_items[i], i == safeIndex, i)),
                 if (i < _items.length - 1) const SizedBox(width: 4),
               ],
             ],
@@ -71,7 +80,11 @@ class NavigationMenu extends StatelessWidget {
                 scale: isSelected ? 1.0 : 0.92,
                 duration: AppStyle.durationFast,
                 curve: AppStyle.curveStandard,
-                child: Icon(icon, size: size, color: isSelected ? AppStyle.primary : AppStyle.textTertiary),
+                child: Icon(
+                  icon,
+                  size: size,
+                  color: isSelected ? AppStyle.primary : AppStyle.textTertiary,
+                ),
               ),
             ),
           ),
