@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:suplain_application/features/owner/orders/pages/owner_order_detail_page.dart';
+import 'package:suplain_application/features/owner/orders/owner_order_detail_page.dart';
 
 void main() {
   testWidgets(

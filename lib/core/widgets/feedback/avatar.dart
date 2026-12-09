@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 /// Unified avatar component for user images, business logos, and placeholders.
 class AppAvatar extends StatelessWidget {

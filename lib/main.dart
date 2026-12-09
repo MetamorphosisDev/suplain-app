@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'core/routing/app_routes.dart';
-import 'core/utils/connection_handler.dart';
-import 'api/client/api_client.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
+import 'package:suplain_application/core/utils/connection_handler.dart';
+import 'package:suplain_application/api/client/api_client.dart';
 import 'app.dart';
 
 Future<void> main() async {

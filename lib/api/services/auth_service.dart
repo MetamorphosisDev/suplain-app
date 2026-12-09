@@ -1,5 +1,5 @@
-import '../../../core/utils/token_storage.dart';
-import '../client/api_client.dart';
+import 'package:suplain_application/core/utils/token_storage.dart';
+import 'package:suplain_application/api/client/api_client.dart';
 
 class AuthService {
   static Future<dynamic> login(Map<String, dynamic> data) async {

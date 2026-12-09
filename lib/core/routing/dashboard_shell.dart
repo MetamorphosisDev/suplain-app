@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../theme/app_style.dart';
-import '../widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 
 import 'package:suplain_application/api/services/role_service.dart';
 
-import '../widgets/navigation/app_bar.dart';
-import '../widgets/navigation/navigation_menu.dart';
-import 'app_routes.dart';
+import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
+import 'package:suplain_application/core/widgets/navigation/navigation_menu.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
 
-import '../../features/owner/dashboard/components/owner_home_content.dart';
-import '../../features/supplier/dashboard/components/supplier_home_dashboard.dart';
-import '../../features/owner/catalog/pages/owner_catalog_page.dart';
-import '../../features/supplier/products/pages/supplier_products_page.dart';
-import '../../shared/notifications/pages/notifications_page.dart';
-import '../../features/owner/profile/pages/owner_profile_page.dart';
-import '../../features/supplier/profile/pages/supplier_profile_page.dart';
-import '../../features/owner/orders/pages/owner_order_page.dart';
-import '../../features/supplier/orders/pages/supplier_order_page.dart';
+import 'package:suplain_application/features/owner/dashboard/owner_home_content.dart';
+import 'package:suplain_application/features/supplier/dashboard/supplier_home_dashboard.dart';
+import 'package:suplain_application/features/owner/catalog/owner_catalog_page.dart';
+import 'package:suplain_application/features/supplier/products/supplier_products_page.dart';
+import 'package:suplain_application/shared/notifications/notifications_page.dart';
+import 'package:suplain_application/features/owner/profile/owner_profile_page.dart';
+import 'package:suplain_application/features/supplier/profile/supplier_profile_page.dart';
+import 'package:suplain_application/features/owner/orders/owner_order_page.dart';
+import 'package:suplain_application/features/supplier/orders/supplier_order_page.dart';
 
 class DashboardShell extends StatefulWidget {
   final int initialIndex;

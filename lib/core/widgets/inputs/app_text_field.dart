@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 class AppTextField extends StatefulWidget {
   final String? label;

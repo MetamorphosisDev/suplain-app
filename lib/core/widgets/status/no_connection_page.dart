@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 import 'package:suplain_application/api/client/api_client.dart';
 

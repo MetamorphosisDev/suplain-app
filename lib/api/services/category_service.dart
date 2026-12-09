@@ -1,4 +1,4 @@
-import '../client/api_client.dart';
+import 'package:suplain_application/api/client/api_client.dart';
 
 class CategoriesService {
   static Future<dynamic> getAllCategories() async {

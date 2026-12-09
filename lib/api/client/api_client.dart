@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
-import '../../../core/utils/token_storage.dart';
-import '../../../core/utils/connection_handler.dart';
+import 'package:suplain_application/core/utils/token_storage.dart';
+import 'package:suplain_application/core/utils/connection_handler.dart';
 import 'api_cache.dart';
 
 class APIClient {

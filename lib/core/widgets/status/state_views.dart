@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_style.dart';
-import '../buttons/app_button.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 
 /// Unified empty state view
 class EmptyState extends StatelessWidget {

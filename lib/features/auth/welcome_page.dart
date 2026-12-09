@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lottie/lottie.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
+
+class WelcomeScreenPage extends StatelessWidget {
+  const WelcomeScreenPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppStyle.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    const TextSpan(text: 'Your '),
+                    TextSpan(
+                      text: 'Business',
+                      style: TextStyle(
+                        color: AppStyle.secondary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const TextSpan(text: ' Supplies,'),
+                    const TextSpan(text: '\nMade for '),
+                    TextSpan(
+                      text: 'Easier.',
+                      style: TextStyle(
+                        color: AppStyle.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: AppStyle.textPrimary,
+                  height: 1.5,
+                  letterSpacing: -0.5,
+                ),
+              ),
+
+              Expanded(
+                flex: 5,
+                child: ClipRect(
+                  child: Transform.scale(
+                    scale: 1.3,
+                    child: Lottie.asset(
+                      'assets/animations/truck.json',
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+
+              Column(
+                children: [
+                  Text(
+                    'Welcome to',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 25,
+                      fontWeight: FontWeight.w500,
+                      color: AppStyle.textPrimary.withValues(alpha: 0.75),
+                      letterSpacing: -0.8,
+                      height: 1.3,
+                    ),
+                  ),
+                  Text(
+                    'Suplain.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 76,
+                      fontWeight: FontWeight.w800,
+                      color: AppStyle.textPrimary,
+                      letterSpacing: -1.8,
+                      height: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  'Get your business supplies easily, quickly, and conveniently.',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppStyle.textPrimary.withValues(alpha: 0.7),
+                    height: 1.7,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+
+              const SizedBox(height: 28),
+
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: () => context.push(AppRoutes.login),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppStyle.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    'Sign In',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: OutlinedButton(
+                  onPressed: () => context.push(AppRoutes.register),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppStyle.accent,
+                    foregroundColor: AppStyle.textPrimary,
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    'Create Account',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Text(
+                '© 2026 Suplain. All rights reserved.',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  color: AppStyle.textPrimary.withValues(alpha: 0.4),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

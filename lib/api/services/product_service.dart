@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../client/api_client.dart';
+import 'package:suplain_application/api/client/api_client.dart';
 
 class ProductService {
   static Future<dynamic> getAllProducts() async {

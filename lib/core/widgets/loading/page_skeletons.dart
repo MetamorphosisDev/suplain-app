@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 import 'skeleton_loading.dart';
 
 /// Page-level skeleton templates for consistent loading states

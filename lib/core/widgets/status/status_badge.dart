@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 /// Unified status badge; replaces custom badge implementations across the app.
 class StatusBadge extends StatelessWidget {

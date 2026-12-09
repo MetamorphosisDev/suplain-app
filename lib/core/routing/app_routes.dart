@@ -1,28 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../widgets/status/no_connection_page.dart';
-import 'dashboard_shell.dart';
-import '../../features/auth/supplier_data/supplier_business_information_page.dart';
-import '../../features/auth/supplier_data/supplier_business_profile_page.dart';
-import '../../features/auth/pages/welcome_page.dart';
-import '../../features/auth/pages/login_page.dart';
-import '../../features/auth/pages/register_page.dart';
-import '../../features/supplier/products/pages/supplier_create_product_page.dart';
-import '../../features/supplier/products/pages/supplier_edit_product_page.dart';
-import '../../features/supplier/inventory/pages/supplier_inventory_page.dart';
-import '../../features/owner/orders/pages/owner_order_detail_page.dart';
-import '../../features/supplier/orders/pages/supplier_order_detail_page.dart';
-import '../../features/owner/payments/pages/payment_method_page.dart';
-import '../../features/owner/payments/pages/payment_processing_page.dart';
-import '../../features/owner/payments/pages/payment_status_page.dart';
-import '../../features/owner/payments/pages/payment_history_page.dart';
-import '../../features/owner/payments/pages/refund_request_page.dart';
-import '../../features/owner/payments/pages/refund_history_page.dart';
-import '../../features/supplier/products/pages/supplier_product_detail_page.dart';
-import '../../api/services/role_service.dart';
-import '../theme/app_style.dart';
-import '../widgets/loading/skeleton_loading.dart';
+import 'package:suplain_application/core/widgets/status/no_connection_page.dart';
+import 'package:suplain_application/core/routing/dashboard_shell.dart';
+
+import 'package:suplain_application/features/auth/supplier_data/supplier_business_information_page.dart';
+import 'package:suplain_application/features/auth/supplier_data/supplier_business_profile_page.dart';
+import 'package:suplain_application/features/auth/welcome_page.dart';
+import 'package:suplain_application/features/auth/login_page.dart';
+import 'package:suplain_application/features/auth/register_page.dart';
+
+import 'package:suplain_application/features/supplier/products/supplier_create_product_page.dart';
+import 'package:suplain_application/features/supplier/products/supplier_edit_product_page.dart';
+import 'package:suplain_application/features/supplier/products/supplier_product_detail_page.dart';
+import 'package:suplain_application/features/supplier/inventory/supplier_inventory_page.dart';
+import 'package:suplain_application/features/supplier/orders/supplier_order_detail_page.dart';
+
+import 'package:suplain_application/features/owner/catalog/owner_product_detail_page.dart';
+import 'package:suplain_application/features/owner/orders/owner_order_detail_page.dart';
+import 'package:suplain_application/features/owner/payments/payment_method_page.dart';
+import 'package:suplain_application/features/owner/payments/payment_processing_page.dart';
+import 'package:suplain_application/features/owner/payments/payment_status_page.dart';
+import 'package:suplain_application/features/owner/payments/payment_history_page.dart';
+import 'package:suplain_application/features/owner/payments/refund_request_page.dart';
+import 'package:suplain_application/features/owner/payments/refund_history_page.dart';
+
+import 'package:suplain_application/api/services/role_service.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -41,7 +46,9 @@ class AppRoutes {
   static const String notifications = '/notifications';
   static const String profile = '/profile';
   static const String noConnection = '/no-connection';
+
   static const String supplierBusinessProfile = '/supplier/business-profile';
+
   static const String supplierBusinessInformation =
       '/supplier/business-information';
 
@@ -97,13 +104,16 @@ GoRouter buildAppRouter({required String initialLocation}) {
         name: 'products',
         builder: (context, state) => const DashboardShell(initialIndex: 0),
       ),
+
+      // Role-aware product detail
       GoRoute(
-        name: 'productDetail',
         path: AppRoutes.productDetail,
+        name: 'productDetail',
         builder: (context, state) {
-          return SupplierProductDetailPage(product: state.extra);
+          return _RoleAwareProductDetailPage(product: state.extra);
         },
       ),
+
       GoRoute(
         path: AppRoutes.createProduct,
         name: 'createProduct',
@@ -125,12 +135,18 @@ GoRouter buildAppRouter({required String initialLocation}) {
         name: 'orders',
         builder: (context, state) => const DashboardShell(initialIndex: 1),
       ),
+
+      // Role-aware order detail
       GoRoute(
         path: AppRoutes.orderDetail,
         name: 'orderDetail',
-        builder: (context, state) =>
-            _RoleAwareOrderDetailPage(orderId: state.pathParameters['id']!),
+        builder: (context, state) {
+          return _RoleAwareOrderDetailPage(
+            orderId: state.pathParameters['id']!,
+          );
+        },
       ),
+
       GoRoute(
         path: AppRoutes.notifications,
         name: 'notifications',
@@ -146,7 +162,8 @@ GoRouter buildAppRouter({required String initialLocation}) {
         name: 'profile',
         builder: (context, state) => const DashboardShell(initialIndex: 4),
       ),
-      // Payment routes (owner only)
+
+      // Payment routes
       GoRoute(
         path: AppRoutes.paymentMethod,
         name: 'paymentMethod',
@@ -154,6 +171,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
           final extra = state.extra as Map<String, dynamic>?;
           final orderId = state.pathParameters['orderId']!;
           final orderAmount = (extra?['orderAmount'] as num?)?.toInt() ?? 0;
+
           return PaymentMethodPage(orderId: orderId, orderAmount: orderAmount);
         },
       ),
@@ -165,6 +183,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
           final orderId = state.pathParameters['orderId']!;
           final orderAmount = (extra?['orderAmount'] as num?)?.toInt() ?? 0;
           final redirectUrl = extra?['redirectUrl'] as String? ?? '';
+
           return PaymentProcessingPage(
             orderId: orderId,
             orderAmount: orderAmount,
@@ -182,6 +201,7 @@ GoRouter buildAppRouter({required String initialLocation}) {
           final paymentStatus = extra?['paymentStatus'] as String? ?? 'pending';
           final paymentData =
               extra?['paymentData'] as Map<String, dynamic>? ?? {};
+
           return PaymentStatusPage(
             orderId: orderId,
             orderAmount: orderAmount,
@@ -195,12 +215,14 @@ GoRouter buildAppRouter({required String initialLocation}) {
         name: 'paymentHistory',
         builder: (context, state) => const PaymentHistoryPage(),
       ),
-      // Refund routes (owner only)
+
+      // Refund routes
       GoRoute(
         path: AppRoutes.refundRequest,
         name: 'refundRequest',
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
+
           return RefundRequestPage(
             paymentId: extra?['paymentId'] as String? ?? '',
             maxAmount: (extra?['maxAmount'] as num?)?.toInt() ?? 0,
@@ -215,6 +237,53 @@ GoRouter buildAppRouter({required String initialLocation}) {
       ),
     ],
   );
+}
+
+class _RoleAwareProductDetailPage extends StatefulWidget {
+  final dynamic product;
+
+  const _RoleAwareProductDetailPage({required this.product});
+
+  @override
+  State<_RoleAwareProductDetailPage> createState() =>
+      _RoleAwareProductDetailPageState();
+}
+
+class _RoleAwareProductDetailPageState
+    extends State<_RoleAwareProductDetailPage> {
+  late final Future<String?> _roleFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _roleFuture = RoleService.getCurrentUserRole();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: _roleFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            backgroundColor: AppStyle.background,
+            body: FullPageShimmer(),
+          );
+        }
+
+        switch (snapshot.data) {
+          case 'owner':
+            return OwnerProductDetailPage(product: widget.product);
+
+          case 'supplier':
+            return SupplierProductDetailPage(product: widget.product);
+
+          default:
+            return _InvalidSessionPage();
+        }
+      },
+    );
+  }
 }
 
 class _RoleAwareOrderDetailPage extends StatefulWidget {
@@ -251,26 +320,37 @@ class _RoleAwareOrderDetailPageState extends State<_RoleAwareOrderDetailPage> {
         switch (snapshot.data) {
           case 'owner':
             return OwnerOrderDetailPage(orderId: widget.orderId);
+
           case 'supplier':
             return SupplierOrderDetailPage(orderId: widget.orderId);
+
           default:
-            return Scaffold(
-              backgroundColor: AppStyle.background,
-              body: SafeArea(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppStyle.space6),
-                    child: Text(
-                      'Sesi tidak valid. Silakan masuk kembali.',
-                      textAlign: TextAlign.center,
-                      style: AppStyle.bodyMd,
-                    ),
-                  ),
-                ),
-              ),
-            );
+            return _InvalidSessionPage();
         }
       },
+    );
+  }
+}
+
+class _InvalidSessionPage extends StatelessWidget {
+  const _InvalidSessionPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppStyle.background,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(AppStyle.space6),
+            child: Text(
+              'Sesi tidak valid. Silakan masuk kembali.',
+              textAlign: TextAlign.center,
+              style: AppStyle.bodyMd,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

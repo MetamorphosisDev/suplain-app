@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../theme/app_style.dart';
-import '../../../api/client/api_cache.dart';
-import '../../../api/services/auth_service.dart';
-import '../../routing/app_routes.dart';
-import '../feedback/toast_notification.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
+import 'package:suplain_application/api/client/api_cache.dart';
+import 'package:suplain_application/api/services/auth_service.dart';
+import 'package:suplain_application/core/routing/app_routes.dart';
+import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
 
 class Appbar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;

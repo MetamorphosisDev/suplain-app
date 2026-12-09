@@ -1,6 +1,6 @@
 import 'package:jwt_decoder/jwt_decoder.dart';
 
-import '../../../core/utils/token_storage.dart';
+import 'package:suplain_application/core/utils/token_storage.dart';
 
 class RoleService {
   static Future<Map<String, dynamic>?> getUserData() async {

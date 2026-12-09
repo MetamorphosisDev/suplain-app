@@ -1,5 +1,5 @@
-import '../client/api_client.dart';
-import '../../core/utils/api_helpers.dart';
+import 'package:suplain_application/api/client/api_client.dart';
+import 'package:suplain_application/core/utils/api_helpers.dart';
 
 class PaymentService {
   static Future<dynamic> createPayment({required String orderId}) async {

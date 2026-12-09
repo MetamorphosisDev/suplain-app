@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_style.dart';
+import 'package:suplain_application/core/theme/app_style.dart';
 
 /// Minimalist 5-item bottom nav with Home centered; replaces CurvedNavigationBar.
 class NavigationMenu extends StatelessWidget {
