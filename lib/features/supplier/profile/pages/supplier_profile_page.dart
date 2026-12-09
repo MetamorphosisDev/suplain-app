@@ -96,10 +96,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     super.dispose();
   }
 
-  // ============================================================
-  // LOAD PROFILE
-  // ============================================================
-
   Future<void> _loadProfile() async {
     setState(() {
       isLoading = true;
@@ -190,10 +186,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         data['bank_account_holder']?.toString() ?? '';
   }
 
-  // ============================================================
-  // UPDATE PERSONAL PROFILE
-  // ============================================================
-
   Future<void> _saveProfile(Map<String, dynamic> data) async {
     setState(() => isSaving = true);
 
@@ -268,10 +260,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     }
   }
 
-  // ============================================================
-  // DELETE ACCOUNT
-  // ============================================================
-
   Future<void> _deleteProfile() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -344,10 +332,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     }
   }
 
-  // ============================================================
-  // BUSINESS LOGO
-  // ============================================================
-
   Future<void> _pickBusinessLogo() async {
     final XFile? image = await _picker.pickImage(
       source: ImageSource.gallery,
@@ -410,10 +394,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       color: AppStyle.success,
     );
   }
-
-  // ============================================================
-  // UPDATE BUSINESS PROFILE
-  // ============================================================
 
   Future<void> _saveBusinessProfile() async {
     final businessId = businessProfile?['id']?.toString();
@@ -555,18 +535,10 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     }
   }
 
-  // ============================================================
-  // REFRESH
-  // ============================================================
-
   Future<void> _onRefresh() async {
     await _loadProfile();
     await _loadBusinessProfile();
   }
-
-  // ============================================================
-  // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -597,10 +569,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     return _buildProfileView();
   }
 
-  // ============================================================
-  // PROFILE TOGGLE
-  // ============================================================
-
   Widget _buildProfileToggle() {
     return ToggleSwitch(
       minWidth: double.infinity,
@@ -626,10 +594,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       },
     );
   }
-
-  // ============================================================
-  // PROFILE VIEW
-  // ============================================================
 
   Widget _buildProfileView() {
     return SingleChildScrollView(
@@ -661,10 +625,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       ),
     );
   }
-
-  // ============================================================
-  // PERSONAL PROFILE TAB
-  // ============================================================
 
   Widget _buildPersonalProfile() {
     return Column(
@@ -774,10 +734,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       ],
     );
   }
-
-  // ============================================================
-  // BUSINESS PROFILE TAB
-  // ============================================================
 
   Widget _buildBusinessProfile() {
     if (isLoadingBusiness) {
@@ -939,10 +895,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     );
   }
 
-  // ============================================================
-  // BUSINESS LOGO PREVIEW
-  // ============================================================
-
   Widget _buildBusinessLogoPreview() {
     final logoUrl = businessProfile?['business_logo_url'];
 
@@ -995,10 +947,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     );
   }
 
-  // ============================================================
-  // EDIT BUTTON
-  // ============================================================
-
   Widget _buildEditButton({
     required String label,
     required VoidCallback onPressed,
@@ -1027,10 +975,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     );
   }
 
-  // ============================================================
-  // PERSONAL PROFILE EDIT FORM
-  // ============================================================
-
   Widget _buildEditForm() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
@@ -1052,10 +996,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       ),
     );
   }
-
-  // ============================================================
-  // BUSINESS PROFILE EDIT FORM
-  // ============================================================
 
   Widget _buildBusinessEditForm() {
     return Scaffold(
@@ -1263,10 +1203,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
       ),
     );
   }
-
-  // ============================================================
-  // DATE FORMAT
-  // ============================================================
 
   String _formatDate(String dateStr) {
     try {

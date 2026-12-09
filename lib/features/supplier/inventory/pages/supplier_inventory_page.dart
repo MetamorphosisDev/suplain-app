@@ -44,10 +44,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     super.dispose();
   }
 
-  // ============================================================
-  // DATA
-  // ============================================================
-
   Future<void> _loadInitialData() async {
     if (!mounted) return;
 
@@ -144,10 +140,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
         .toList();
   }
 
-  // ============================================================
-  // STOCK STATISTICS
-  // ============================================================
-
   double _getTotalStock() {
     return myProducts.fold<double>(
       0,
@@ -173,10 +165,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       return product['is_available'] == true;
     }).length;
   }
-
-  // ============================================================
-  // UPDATE STOCK DIALOG
-  // ============================================================
 
   void _showUpdateStockDialog(dynamic product) {
     final code = product['code']?.toString();
@@ -370,10 +358,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     }
   }
 
-  // ============================================================
-  // MOVEMENT HELPERS
-  // ============================================================
-
   String _getMovementTypeLabel(dynamic type) {
     switch (type?.toString()) {
       case 'in':
@@ -415,10 +399,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       return dateStr.toString();
     }
   }
-
-  // ============================================================
-  // STAT CARDS
-  // ============================================================
 
   Widget _buildStatCards() {
     return LayoutBuilder(
@@ -526,10 +506,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       ),
     );
   }
-
-  // ============================================================
-  // PRODUCT STOCK LIST
-  // ============================================================
 
   Widget _buildProductStockList() {
     if (myProducts.isEmpty) {
@@ -752,10 +728,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     );
   }
 
-  // ============================================================
-  // STOCK MOVEMENTS
-  // ============================================================
-
   Widget _buildStockMovementsSection() {
     final movements = _getFilteredMovements();
 
@@ -972,10 +944,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
     );
   }
 
-  // ============================================================
-  // SKELETONS
-  // ============================================================
-
   Widget _buildMovementSkeleton() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1112,10 +1080,6 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
       ),
     );
   }
-
-  // ============================================================
-  // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {

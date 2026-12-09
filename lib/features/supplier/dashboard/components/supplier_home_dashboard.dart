@@ -49,10 +49,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     _loadInitialData();
   }
 
-  // ============================================================
-  // LOAD DATA
-  // ============================================================
-
   Future<void> _loadInitialData() async {
     if (!mounted) return;
 
@@ -158,7 +154,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
         orders = [];
       }
 
-      // Urutkan pesanan terbaru.
       orders.sort((a, b) {
         final dateA = _parseOrderDate(a);
         final dateB = _parseOrderDate(b);
@@ -216,10 +211,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       _orderQuantities = {};
     }
   }
-
-  // ============================================================
-  // ORDER HELPERS
-  // ============================================================
 
   DateTime? _parseOrderDate(dynamic order) {
     if (order is! Map) return null;
@@ -348,10 +339,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     return 'Owner';
   }
 
-  // ============================================================
-  // DASHBOARD STATISTICS
-  // ============================================================
-
   int _getPendingOrdersCount() {
     return orders.where((order) {
       return _resolveOrderStatus(order) == 'pending';
@@ -382,10 +369,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       return stock > 0 && stock <= effectiveMoq * 2;
     }).length;
   }
-
-  // ============================================================
-  // GREETING SECTION
-  // ============================================================
 
   Widget _buildGreetingSection() {
     final hour = DateTime.now().hour;
@@ -502,10 +485,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
-  // ============================================================
-  // QUICK ACTIONS
-  // ============================================================
-
   Widget _buildQuickActions() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -597,10 +576,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
-  // ============================================================
-  // RECENT INCOMING ORDERS
-  // ============================================================
-
   Widget _buildIncomingOrdersSection() {
     final displayOrders = orders.take(4).toList();
 
@@ -684,10 +659,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
-  // ============================================================
-  // ORDER CARD
-  // ============================================================
-
   Widget _buildOrderCard(dynamic order) {
     final orderNumber = _resolveOrderNumber(order);
     final status = _resolveOrderStatus(order);
@@ -708,7 +679,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ORDER HEADER
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppStyle.space4,
@@ -755,7 +725,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
 
           const Divider(height: 1, color: AppStyle.divider),
 
-          // ORDER INFORMATION
           Padding(
             padding: const EdgeInsets.all(AppStyle.space4),
             child: Column(
@@ -805,10 +774,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
-  // ============================================================
-  // BUYER INFORMATION
-  // ============================================================
-
   Widget _buildBuyerInformation(dynamic order) {
     return Row(
       children: [
@@ -855,10 +820,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     );
   }
 
-  // ============================================================
-  // ORDER META
-  // ============================================================
-
   Widget _buildOrderMeta(IconData icon, String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -893,10 +854,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       ],
     );
   }
-
-  // ============================================================
-  // ORDER TOTAL AND DETAIL BUTTON
-  // ============================================================
 
   Widget _buildOrderTotal(dynamic totalPrice, dynamic order) {
     return Row(
@@ -958,10 +915,6 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       ],
     );
   }
-
-  // ============================================================
-  // MAIN BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {

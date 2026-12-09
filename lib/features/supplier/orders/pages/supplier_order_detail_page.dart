@@ -48,10 +48,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     _loadInitialData();
   }
 
-  // ============================================================
-  // INITIAL DATA
-  // ============================================================
-
   Future<void> _loadInitialData() async {
     await _loadUserRole();
     await _loadOrderDetail();
@@ -80,7 +76,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     });
 
     try {
-      // 1. Load order
       final orderResponse = await OrderService.getOrderById(widget.orderId);
 
       if (!mounted) return;
@@ -103,7 +98,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
 
       order = loadedOrder;
 
-      // 2. Load order items
       try {
         final response = await OrderService.getOrderItems(widget.orderId);
 
@@ -115,7 +109,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         orderItems = [];
       }
 
-      // 3. Load status histories
       try {
         final response = await OrderService.getOrderStatusHistories(
           widget.orderId,
@@ -129,12 +122,10 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         statusHistories = [];
       }
 
-      // 4. Load supplier products
       await _loadSupplierProducts();
 
       if (!mounted) return;
 
-      // 5. Load payment
       await _loadPayment();
 
       if (!mounted) return;
@@ -233,10 +224,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // HELPERS
-  // ============================================================
-
   String _getStatusLabel(String? status) {
     return getOrderStatusLabel(status);
   }
@@ -260,10 +247,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       (order?['status'] ?? '').toString().toLowerCase() == 'confirmed';
 
   bool get _isSupplier => RoleService.isSupplier(currentUserRole);
-
-  // ============================================================
-  // UPDATE ORDER STATUS
-  // ============================================================
 
   Future<void> _updateOrderStatus(String newStatus) async {
     String confirmMessage;
@@ -379,14 +362,9 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // BUILD
-  // ============================================================
-
   @override
   Widget build(BuildContext context) {
-    // Status pada header adalah status PESANAN.
-    // Jangan mengambil status pembayaran di sini.
+    // Status header adalah status pesanan, bukan status pembayaran.
     final status = (order?['status'] ?? 'pending').toString().toLowerCase();
 
     final statusLabel = _getStatusLabel(status);
@@ -484,10 +462,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       ),
     );
   }
-
-  // ============================================================
-  // ORDER HEADER
-  // ============================================================
 
   Widget _buildOrderHeaderCard(String statusLabel, Color statusColor) {
     final orderData = order ?? {};
@@ -612,10 +586,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       ),
     );
   }
-
-  // ============================================================
-  // ORDER ITEMS
-  // ============================================================
 
   Widget _buildOrderItemsCard() {
     final totalQuantity = orderItems.fold<double>(
@@ -899,10 +869,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     );
   }
 
-  // ============================================================
-  // ORDER SUMMARY
-  // ============================================================
-
   Widget _buildOrderSummaryCard() {
     final subtotal = orderItems.fold<double>(0, (sum, item) {
       if (item is! Map) return sum;
@@ -979,10 +945,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       ],
     );
   }
-
-  // ============================================================
-  // PAYMENT
-  // ============================================================
 
   Widget _buildPaymentCard() {
     final paymentData = payment;
@@ -1162,10 +1124,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     }
   }
 
-  // ============================================================
-  // NOTES
-  // ============================================================
-
   Widget _buildNotesSection() {
     final notes = order?['notes']?.toString() ?? '';
 
@@ -1198,10 +1156,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       ),
     );
   }
-
-  // ============================================================
-  // STATUS HISTORY
-  // ============================================================
 
   Widget _buildStatusHistoryCard() {
     return Card(
@@ -1347,12 +1301,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
     );
   }
 
-  // ============================================================
-  // BOTTOM ACTIONS
-  // ============================================================
-
   Widget _buildBottomActions() {
-    // Jangan tampilkan tombol sebelum data order siap.
     if (isLoading || errorMessage != null || order == null) {
       return const SizedBox.shrink();
     }
@@ -1463,10 +1412,6 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       ),
     );
   }
-
-  // ============================================================
-  // SKELETON
-  // ============================================================
 
   Widget _buildSkeleton() {
     return ListView(
