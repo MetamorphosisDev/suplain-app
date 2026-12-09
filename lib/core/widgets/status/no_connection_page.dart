@@ -4,6 +4,7 @@ import 'package:lottie/lottie.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../theme/app_style.dart';
+
 import 'package:suplain_application/api/client/api_client.dart';
 
 class NoConnectionPage extends StatefulWidget {

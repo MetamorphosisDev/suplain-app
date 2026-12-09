@@ -105,13 +105,29 @@ class DashboardSkeleton extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppStyle.space3),
-        SkeletonLoading(height: AppStyle.captionMd.fontSize! + 2, width: double.infinity, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.captionMd.fontSize! + 2,
+          width: double.infinity,
+          borderRadius: AppStyle.radiusSm,
+        ),
         const SizedBox(height: AppStyle.space2),
-        SkeletonLoading(height: AppStyle.bodyMd.fontSize! + 2, width: 100, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.bodyMd.fontSize! + 2,
+          width: 100,
+          borderRadius: AppStyle.radiusSm,
+        ),
         const SizedBox(height: AppStyle.space2),
-        SkeletonLoading(height: AppStyle.bodyMd.fontSize! + 2, width: 80, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.bodyMd.fontSize! + 2,
+          width: 80,
+          borderRadius: AppStyle.radiusSm,
+        ),
         const SizedBox(height: AppStyle.space1),
-        SkeletonLoading(height: AppStyle.captionMd.fontSize! + 2, width: 90, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.captionMd.fontSize! + 2,
+          width: 90,
+          borderRadius: AppStyle.radiusSm,
+        ),
       ],
     );
   }
@@ -193,13 +209,29 @@ class ProductListSkeleton extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppStyle.space3),
-        SkeletonLoading(height: AppStyle.captionMd.fontSize! + 2, width: double.infinity, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.captionMd.fontSize! + 2,
+          width: double.infinity,
+          borderRadius: AppStyle.radiusSm,
+        ),
         const SizedBox(height: AppStyle.space2),
-        SkeletonLoading(height: AppStyle.bodyMd.fontSize! + 2, width: 100, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.bodyMd.fontSize! + 2,
+          width: 100,
+          borderRadius: AppStyle.radiusSm,
+        ),
         const SizedBox(height: AppStyle.space2),
-        SkeletonLoading(height: AppStyle.bodyMd.fontSize! + 2, width: 80, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.bodyMd.fontSize! + 2,
+          width: 80,
+          borderRadius: AppStyle.radiusSm,
+        ),
         const SizedBox(height: AppStyle.space1),
-        SkeletonLoading(height: AppStyle.captionMd.fontSize! + 2, width: 90, borderRadius: AppStyle.radiusSm),
+        SkeletonLoading(
+          height: AppStyle.captionMd.fontSize! + 2,
+          width: 90,
+          borderRadius: AppStyle.radiusSm,
+        ),
       ],
     );
   }
@@ -242,11 +274,23 @@ class DetailPageSkeleton extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SkeletonLoading(height: AppStyle.headingSm.fontSize! + 4, width: 180, borderRadius: AppStyle.radiusSm),
+                    SkeletonLoading(
+                      height: AppStyle.headingSm.fontSize! + 4,
+                      width: 180,
+                      borderRadius: AppStyle.radiusSm,
+                    ),
                     const SizedBox(height: AppStyle.space1),
-                    SkeletonLoading(height: AppStyle.captionMd.fontSize! + 2, width: 100, borderRadius: AppStyle.radiusSm),
+                    SkeletonLoading(
+                      height: AppStyle.captionMd.fontSize! + 2,
+                      width: 100,
+                      borderRadius: AppStyle.radiusSm,
+                    ),
                     const SizedBox(height: AppStyle.space3),
-                    SkeletonLoading(height: AppStyle.bodyLg.fontSize! + 4, width: 120, borderRadius: AppStyle.radiusSm),
+                    SkeletonLoading(
+                      height: AppStyle.bodyLg.fontSize! + 4,
+                      width: 120,
+                      borderRadius: AppStyle.radiusSm,
+                    ),
                   ],
                 ),
               ),
@@ -259,21 +303,39 @@ class DetailPageSkeleton extends StatelessWidget {
           ),
           if (hasDescription) ...[
             const SizedBox(height: AppStyle.sectionGap),
-            SkeletonLoading(width: 100, height: AppStyle.titleMd.fontSize! + 4, borderRadius: AppStyle.radiusSm),
+            SkeletonLoading(
+              width: 100,
+              height: AppStyle.titleMd.fontSize! + 4,
+              borderRadius: AppStyle.radiusSm,
+            ),
             const SizedBox(height: AppStyle.itemGap),
-            SkeletonLoading(height: 60, width: double.infinity, borderRadius: AppStyle.radiusSm),
+            SkeletonLoading(
+              height: 60,
+              width: double.infinity,
+              borderRadius: AppStyle.radiusSm,
+            ),
           ],
           const SizedBox(height: AppStyle.sectionGap),
-          SkeletonLoading(width: 100, height: AppStyle.titleMd.fontSize! + 4, borderRadius: AppStyle.radiusSm),
+          SkeletonLoading(
+            width: 100,
+            height: AppStyle.titleMd.fontSize! + 4,
+            borderRadius: AppStyle.radiusSm,
+          ),
           const SizedBox(height: AppStyle.itemGap),
           // Info rows
           Column(
             children: List.generate(infoRowCount, (index) {
               return Padding(
-                padding: EdgeInsets.only(bottom: index < infoRowCount - 1 ? AppStyle.space3 : 0),
+                padding: EdgeInsets.only(
+                  bottom: index < infoRowCount - 1 ? AppStyle.space3 : 0,
+                ),
                 child: Row(
                   children: [
-                    SkeletonLoading(width: 100, height: AppStyle.bodyMd.fontSize! + 2, borderRadius: AppStyle.radiusSm),
+                    SkeletonLoading(
+                      width: 100,
+                      height: AppStyle.bodyMd.fontSize! + 2,
+                      borderRadius: AppStyle.radiusSm,
+                    ),
                     const SizedBox(width: AppStyle.space3),
                     Expanded(
                       child: SkeletonLoading(
@@ -291,11 +353,29 @@ class DetailPageSkeleton extends StatelessWidget {
           // Action buttons
           Row(
             children: [
-              Expanded(child: SkeletonLoading(height: AppStyle.buttonHeightMd, width: double.infinity, borderRadius: AppStyle.radiusButton)),
+              Expanded(
+                child: SkeletonLoading(
+                  height: AppStyle.buttonHeightMd,
+                  width: double.infinity,
+                  borderRadius: AppStyle.radiusButton,
+                ),
+              ),
               const SizedBox(width: AppStyle.itemGap),
-              Expanded(child: SkeletonLoading(height: AppStyle.buttonHeightMd, width: double.infinity, borderRadius: AppStyle.radiusButton)),
+              Expanded(
+                child: SkeletonLoading(
+                  height: AppStyle.buttonHeightMd,
+                  width: double.infinity,
+                  borderRadius: AppStyle.radiusButton,
+                ),
+              ),
               const SizedBox(width: AppStyle.itemGap),
-              Expanded(child: SkeletonLoading(height: AppStyle.buttonHeightMd, width: double.infinity, borderRadius: AppStyle.radiusButton)),
+              Expanded(
+                child: SkeletonLoading(
+                  height: AppStyle.buttonHeightMd,
+                  width: double.infinity,
+                  borderRadius: AppStyle.radiusButton,
+                ),
+              ),
             ],
           ),
         ],
@@ -338,7 +418,11 @@ class FormPageSkeleton extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (index > 0) const SizedBox(height: AppStyle.itemGap),
-                  SkeletonLoading(width: 100, height: AppStyle.captionMd.fontSize! + 2, borderRadius: AppStyle.radiusSm),
+                  SkeletonLoading(
+                    width: 100,
+                    height: AppStyle.captionMd.fontSize! + 2,
+                    borderRadius: AppStyle.radiusSm,
+                  ),
                   const SizedBox(height: AppStyle.space1),
                   SkeletonLoading(
                     height: AppStyle.inputHeightMd,
@@ -353,9 +437,21 @@ class FormPageSkeleton extends StatelessWidget {
           // Submit buttons
           Row(
             children: [
-              Expanded(child: SkeletonLoading(height: AppStyle.buttonHeightMd, width: double.infinity, borderRadius: AppStyle.radiusButton)),
+              Expanded(
+                child: SkeletonLoading(
+                  height: AppStyle.buttonHeightMd,
+                  width: double.infinity,
+                  borderRadius: AppStyle.radiusButton,
+                ),
+              ),
               const SizedBox(width: AppStyle.itemGap),
-              Expanded(child: SkeletonLoading(height: AppStyle.buttonHeightMd, width: double.infinity, borderRadius: AppStyle.radiusButton)),
+              Expanded(
+                child: SkeletonLoading(
+                  height: AppStyle.buttonHeightMd,
+                  width: double.infinity,
+                  borderRadius: AppStyle.radiusButton,
+                ),
+              ),
             ],
           ),
         ],
@@ -368,10 +464,7 @@ class FormPageSkeleton extends StatelessWidget {
 class OrderListSkeleton extends StatelessWidget {
   final int itemCount;
 
-  const OrderListSkeleton({
-    super.key,
-    this.itemCount = 4,
-  });
+  const OrderListSkeleton({super.key, this.itemCount = 4});
 
   @override
   Widget build(BuildContext context) {
@@ -379,7 +472,8 @@ class OrderListSkeleton extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppStyle.pagePadding),
       itemCount: itemCount,
-      separatorBuilder: (context, index) => const SizedBox(height: AppStyle.itemGap),
+      separatorBuilder: (context, index) =>
+          const SizedBox(height: AppStyle.itemGap),
       itemBuilder: (context, index) => _buildOrderCardSkeleton(),
     );
   }
@@ -409,17 +503,33 @@ class ProfileSkeleton extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SkeletonLoading(width: 88, height: 88, borderRadius: AppStyle.radiusFull),
+              SkeletonLoading(
+                width: 88,
+                height: 88,
+                borderRadius: AppStyle.radiusFull,
+              ),
               const SizedBox(width: AppStyle.space4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SkeletonLoading(width: 160, height: AppStyle.headingSm.fontSize! + 4, borderRadius: AppStyle.radiusSm),
+                    SkeletonLoading(
+                      width: 160,
+                      height: AppStyle.headingSm.fontSize! + 4,
+                      borderRadius: AppStyle.radiusSm,
+                    ),
                     const SizedBox(height: AppStyle.space1),
-                    SkeletonLoading(width: 180, height: AppStyle.bodyMd.fontSize! + 2, borderRadius: AppStyle.radiusSm),
+                    SkeletonLoading(
+                      width: 180,
+                      height: AppStyle.bodyMd.fontSize! + 2,
+                      borderRadius: AppStyle.radiusSm,
+                    ),
                     const SizedBox(height: AppStyle.space2),
-                    SkeletonLoading(width: 120, height: AppStyle.captionMd.fontSize! + 2, borderRadius: AppStyle.radiusFull),
+                    SkeletonLoading(
+                      width: 120,
+                      height: AppStyle.captionMd.fontSize! + 2,
+                      borderRadius: AppStyle.radiusFull,
+                    ),
                   ],
                 ),
               ),
@@ -427,29 +537,51 @@ class ProfileSkeleton extends StatelessWidget {
           ),
           const SizedBox(height: AppStyle.sectionGap),
           // Toggle tabs
-          SkeletonLoading(height: 46, width: double.infinity, borderRadius: AppStyle.radiusMd),
+          SkeletonLoading(
+            height: 46,
+            width: double.infinity,
+            borderRadius: AppStyle.radiusMd,
+          ),
           const SizedBox(height: AppStyle.sectionGap),
           // Profile sections
           ...List.generate(2, (sectionIndex) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SkeletonLoading(width: 160, height: AppStyle.titleMd.fontSize! + 4, borderRadius: AppStyle.radiusSm),
+                SkeletonLoading(
+                  width: 160,
+                  height: AppStyle.titleMd.fontSize! + 4,
+                  borderRadius: AppStyle.radiusSm,
+                ),
                 const SizedBox(height: AppStyle.itemGap),
                 ...List.generate(4, (rowIndex) {
                   return Padding(
-                    padding: EdgeInsets.only(bottom: rowIndex < 3 ? AppStyle.space3 : 0),
+                    padding: EdgeInsets.only(
+                      bottom: rowIndex < 3 ? AppStyle.space3 : 0,
+                    ),
                     child: Row(
                       children: [
-                        SkeletonLoading(width: 40, height: 40, borderRadius: AppStyle.radiusFull),
+                        SkeletonLoading(
+                          width: 40,
+                          height: 40,
+                          borderRadius: AppStyle.radiusFull,
+                        ),
                         const SizedBox(width: AppStyle.space3),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SkeletonLoading(width: 100, height: AppStyle.captionMd.fontSize! + 2, borderRadius: AppStyle.radiusSm),
+                              SkeletonLoading(
+                                width: 100,
+                                height: AppStyle.captionMd.fontSize! + 2,
+                                borderRadius: AppStyle.radiusSm,
+                              ),
                               const SizedBox(height: AppStyle.space1),
-                              SkeletonLoading(width: 180, height: AppStyle.bodyMd.fontSize! + 2, borderRadius: AppStyle.radiusSm),
+                              SkeletonLoading(
+                                width: 180,
+                                height: AppStyle.bodyMd.fontSize! + 2,
+                                borderRadius: AppStyle.radiusSm,
+                              ),
                             ],
                           ),
                         ),
@@ -457,16 +589,25 @@ class ProfileSkeleton extends StatelessWidget {
                     ),
                   );
                 }),
-                if (sectionIndex == 0) const SizedBox(height: AppStyle.sectionGap),
+                if (sectionIndex == 0)
+                  const SizedBox(height: AppStyle.sectionGap),
               ],
             );
           }),
           const SizedBox(height: AppStyle.sectionGap),
           // Edit button
-          SkeletonLoading(height: AppStyle.buttonHeightMd, width: double.infinity, borderRadius: AppStyle.radiusButton),
+          SkeletonLoading(
+            height: AppStyle.buttonHeightMd,
+            width: double.infinity,
+            borderRadius: AppStyle.radiusButton,
+          ),
           const SizedBox(height: AppStyle.itemGap),
           // Delete button
-          SkeletonLoading(height: AppStyle.buttonHeightMd, width: double.infinity, borderRadius: AppStyle.radiusButton),
+          SkeletonLoading(
+            height: AppStyle.buttonHeightMd,
+            width: double.infinity,
+            borderRadius: AppStyle.radiusButton,
+          ),
         ],
       ),
     );

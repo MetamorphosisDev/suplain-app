@@ -130,7 +130,8 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
   @override
   Widget build(BuildContext context) {
     final isPaid = _paymentStatus.toLowerCase() == 'paid';
-    final isTerminal = isPaid ||
+    final isTerminal =
+        isPaid ||
         _paymentStatus.toLowerCase() == 'rejected' ||
         _paymentStatus.toLowerCase() == 'expired';
 
@@ -140,40 +141,43 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
         if (!didPop) _goToOrderDetail();
       },
       child: Scaffold(
-      backgroundColor: AppStyle.background,
-      appBar: AppBar(
-        toolbarHeight: 56,
         backgroundColor: AppStyle.background,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        titleSpacing: 24,
-        leading: IconButton(
-          tooltip: 'Kembali ke pesanan',
-          onPressed: _goToOrderDetail,
-          icon: const Icon(Icons.arrow_back),
+        appBar: AppBar(
+          toolbarHeight: 56,
+          backgroundColor: AppStyle.background,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          titleSpacing: 24,
+          leading: IconButton(
+            tooltip: 'Kembali ke pesanan',
+            onPressed: _goToOrderDetail,
+            icon: const Icon(Icons.arrow_back),
+          ),
+          title: Text('Status Pembayaran', style: AppStyle.title),
         ),
-        title: Text('Status Pembayaran', style: AppStyle.title),
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AppStyle.primary,
-          onRefresh: _refreshStatus,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppStyle.pagePadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildStatusCard(isPaid),
-                const SizedBox(height: AppStyle.sectionGap),
-                _buildPaymentInfoCard(),
-                const SizedBox(height: AppStyle.sectionGap),
-                if (isTerminal) _buildTerminalActions(isPaid) else _buildPendingActions(),
-              ],
+        body: SafeArea(
+          child: RefreshIndicator(
+            color: AppStyle.primary,
+            onRefresh: _refreshStatus,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppStyle.pagePadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildStatusCard(isPaid),
+                  const SizedBox(height: AppStyle.sectionGap),
+                  _buildPaymentInfoCard(),
+                  const SizedBox(height: AppStyle.sectionGap),
+                  if (isTerminal)
+                    _buildTerminalActions(isPaid)
+                  else
+                    _buildPendingActions(),
+                ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -215,8 +219,8 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
             isPaid
                 ? 'Pembayaran Anda telah dikonfirmasi. Terima kasih telah berbelanja.'
                 : _paymentStatus.toLowerCase() == 'pending'
-                    ? 'Pembayaran Anda sedang diproses. Silakan periksa kembali nanti.'
-                    : 'Pembayaran tidak dapat diselesaikan. Silakan coba lagi atau hubungi dukungan.',
+                ? 'Pembayaran Anda sedang diproses. Silakan periksa kembali nanti.'
+                : 'Pembayaran tidak dapat diselesaikan. Silakan coba lagi atau hubungi dukungan.',
             style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary),
             textAlign: TextAlign.center,
           ),
@@ -235,7 +239,9 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
     final paidAt = _paymentData['updated_at']?.toString() ?? '';
 
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyle.radiusCard)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+      ),
       elevation: 0,
       color: AppStyle.surface,
       child: Padding(
@@ -248,9 +254,12 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
             _infoRow('Nomor Pesanan', widget.orderId),
             _infoRow('Jumlah', NumberFormat.rupiahFormat(amount)),
             _infoRow('Metode', method),
-            if (transactionId.isNotEmpty) _infoRow('ID Transaksi', transactionId),
-            if (midtransOrderId.isNotEmpty) _infoRow('ID Midtrans', midtransOrderId),
-            if (paidAt.isNotEmpty) _infoRow('Waktu', formatDateTimeIndonesian(paidAt)),
+            if (transactionId.isNotEmpty)
+              _infoRow('ID Transaksi', transactionId),
+            if (midtransOrderId.isNotEmpty)
+              _infoRow('ID Midtrans', midtransOrderId),
+            if (paidAt.isNotEmpty)
+              _infoRow('Waktu', formatDateTimeIndonesian(paidAt)),
           ],
         ),
       ),

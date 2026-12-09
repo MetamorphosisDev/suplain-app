@@ -36,17 +36,11 @@ class AppDropdown<T> extends StatelessWidget {
       isExpanded: true,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: AppStyle.bodySm.copyWith(
-          color: AppStyle.textSecondary,
-        ),
+        labelStyle: AppStyle.bodySm.copyWith(color: AppStyle.textSecondary),
         hintText: hintText,
-        hintStyle: AppStyle.bodySm.copyWith(
-          color: AppStyle.textTertiary,
-        ),
+        hintStyle: AppStyle.bodySm.copyWith(color: AppStyle.textTertiary),
         helperText: helperText,
-        helperStyle: AppStyle.captionSm.copyWith(
-          color: AppStyle.textTertiary,
-        ),
+        helperStyle: AppStyle.captionSm.copyWith(color: AppStyle.textTertiary),
         prefixIcon: prefixIcon != null
             ? Icon(
                 prefixIcon,
@@ -56,7 +50,8 @@ class AppDropdown<T> extends StatelessWidget {
             : null,
         filled: true,
         fillColor: AppStyle.surface,
-        contentPadding: contentPadding ??
+        contentPadding:
+            contentPadding ??
             const EdgeInsets.symmetric(
               horizontal: AppStyle.space4,
               vertical: AppStyle.space3,
@@ -75,7 +70,10 @@ class AppDropdown<T> extends StatelessWidget {
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppStyle.radiusInput),
-          borderSide: BorderSide(color: AppStyle.border.withAlpha(100), width: 1),
+          borderSide: BorderSide(
+            color: AppStyle.border.withAlpha(100),
+            width: 1,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppStyle.radiusInput),
@@ -121,47 +119,49 @@ class AppDropdownItem<T> {
 
 extension AppDropdownItemExtension<T> on List<AppDropdownItem<T>> {
   List<DropdownMenuItem<T>> toMenuItems() {
-    return map((item) => DropdownMenuItem<T>(
-      value: item.value,
-      child: Row(
-        children: [
-          if (item.leadingIcon != null) ...[
-            Icon(
-              item.leadingIcon!,
-              size: AppStyle.iconSm,
-              color: AppStyle.textSecondary,
-            ),
-            const SizedBox(width: AppStyle.space2),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.label,
-                  style: AppStyle.bodyMd.copyWith(
-                    color: AppStyle.textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (item.subtitle != null) ...[
-                  const SizedBox(height: 2),
+    return map(
+      (item) => DropdownMenuItem<T>(
+        value: item.value,
+        child: Row(
+          children: [
+            if (item.leadingIcon != null) ...[
+              Icon(
+                item.leadingIcon!,
+                size: AppStyle.iconSm,
+                color: AppStyle.textSecondary,
+              ),
+              const SizedBox(width: AppStyle.space2),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    item.subtitle!,
-                    style: AppStyle.captionSm.copyWith(
-                      color: AppStyle.textTertiary,
+                    item.label,
+                    style: AppStyle.bodyMd.copyWith(
+                      color: AppStyle.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (item.subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      item.subtitle!,
+                      style: AppStyle.captionSm.copyWith(
+                        color: AppStyle.textTertiary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    )).toList();
+    ).toList();
   }
 }

@@ -162,7 +162,9 @@ class ProductHeader extends StatelessWidget {
                   label: 'Stok',
                   value: stockLabel,
                   valueColor: isInStock ? null : AppStyle.statusOutOfStock,
-                  iconColor: isInStock ? AppStyle.primary : AppStyle.statusOutOfStock,
+                  iconColor: isInStock
+                      ? AppStyle.primary
+                      : AppStyle.statusOutOfStock,
                 ),
               ),
               const SizedBox(width: 10),
