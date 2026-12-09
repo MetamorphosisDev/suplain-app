@@ -25,13 +25,11 @@ class ProductCardSkeleton extends StatelessWidget {
             borderRadius: AppStyle.radiusCard,
           ),
 
-          // Content skeleton
           Padding(
             padding: const EdgeInsets.all(AppStyle.space3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Category
                 SkeletonLoading(
                   height: AppStyle.captionMd.fontSize! + 2,
                   width: 80,
@@ -39,7 +37,6 @@ class ProductCardSkeleton extends StatelessWidget {
                 ),
                 const SizedBox(height: AppStyle.space1),
 
-                // Name (2 lines)
                 SkeletonLoading(
                   height: AppStyle.bodyMd.fontSize! + 2,
                   width: double.infinity,
@@ -53,7 +50,6 @@ class ProductCardSkeleton extends StatelessWidget {
                 ),
                 const SizedBox(height: AppStyle.space2),
 
-                // Price
                 SkeletonLoading(
                   height: AppStyle.bodyMd.fontSize! + 4,
                   width: 90,
@@ -61,7 +57,6 @@ class ProductCardSkeleton extends StatelessWidget {
                 ),
                 const SizedBox(height: AppStyle.space1),
 
-                // Stock row
                 Row(
                   children: [
                     Expanded(
@@ -72,7 +67,6 @@ class ProductCardSkeleton extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppStyle.space2),
-                    // Action menu placeholder
                     SkeletonLoading(
                       height: AppStyle.iconMd,
                       width: AppStyle.iconMd,

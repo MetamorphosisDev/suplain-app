@@ -4,7 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
+
 import '../components/notification_item.dart';
+
 import 'package:suplain_application/core/widgets/status/state_views.dart';
 
 import 'package:suplain_application/api/services/notification_service.dart';
@@ -59,7 +61,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
       if (!mounted) return;
 
       final list = parseListResponse(response);
-      // Merge local read state
       for (final n in list) {
         final id = n['id']?.toString();
         if (id != null && _readIds.contains(id)) {
