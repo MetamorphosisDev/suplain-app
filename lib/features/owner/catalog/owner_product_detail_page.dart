@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
 import 'package:suplain_application/core/widgets/feedback/toast_notification.dart';
+import 'package:suplain_application/core/widgets/loading/skeleton_loading.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
 
@@ -32,7 +34,9 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
   List<dynamic> categories = [];
   List<dynamic> productUnits = [];
 
-  String supplierName = '';
+  Map<String, dynamic>? _supplierProfile;
+  bool _isLoadingSupplier = true;
+
   String? currentUserRole;
   bool _isLoadingRole = true;
   bool _isCreatingOrder = false;
@@ -63,48 +67,59 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
   bool get _isOwner => RoleService.isOwner(currentUserRole);
   bool get _canShowOrderButton => _isOwner && _canOrder && !_isLoadingRole;
 
+  // Exact supplier name from the product's supplier_id
+  String get supplierName => _supplierProfile?['business_name']?.toString() ?? '';
+
   Future<void> loadLookups() async {
     try {
       final categoryResponse = await CategoriesService.getAllCategories();
 
       final unitResponse = await ProductunitsService.getAllProductUnits();
 
-      final businessResponse = await ApiBusiness.getBusinessProfileInHome();
-
       if (!mounted) return;
 
       setState(() {
         categories = parseListResponse(categoryResponse);
         productUnits = parseListResponse(unitResponse);
-        supplierName = _getBusinessName(businessResponse);
       });
     } catch (error) {
       // Ignore lookup failure.
     }
+
+    await _loadSupplierProfile();
   }
 
-  String _getBusinessName(dynamic response) {
-    if (response is Map) {
-      if (response['business_name'] != null) {
-        return response['business_name'].toString();
-      }
+  // Looks up the store profile of the exact supplier owning this product
+  // (products.supplier_id = business_profiles.user_id).
+  Future<void> _loadSupplierProfile() async {
+    final supplierId = _product['supplier_id']?.toString() ?? '';
 
-      final data = response['data'];
-
-      if (data is Map) {
-        return data['business_name']?.toString() ?? '';
-      }
-
-      if (data is List && data.isNotEmpty) {
-        return data.first['business_name']?.toString() ?? '';
-      }
+    if (supplierId.isEmpty) {
+      if (mounted) setState(() => _isLoadingSupplier = false);
+      return;
     }
 
-    if (response is List && response.isNotEmpty) {
-      return response.first['business_name']?.toString() ?? '';
-    }
+    try {
+      final response = await ApiBusiness.getBusinessProfileBySupplierId(supplierId);
+      final list = parseListResponse(response);
 
-    return '';
+      if (!mounted) return;
+
+      setState(() {
+        _supplierProfile =
+            list.isNotEmpty && list.first is Map
+                ? Map<String, dynamic>.from(list.first as Map)
+                : null;
+        _isLoadingSupplier = false;
+      });
+    } catch (error) {
+      // Supplier profile failure must not affect ordering.
+      if (!mounted) return;
+      setState(() {
+        _supplierProfile = null;
+        _isLoadingSupplier = false;
+      });
+    }
   }
 
   double _parseDouble(dynamic value, {double fallback = 0}) {
@@ -146,6 +161,161 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
     }
 
     return '';
+  }
+
+  Widget _buildStoreSection() {
+    final supplierId = _product['supplier_id']?.toString() ?? '';
+
+    if (supplierId.isEmpty) return const SizedBox.shrink();
+
+    if (_isLoadingSupplier) {
+      return const SkeletonLoading(
+        height: 96,
+        width: double.infinity,
+        borderRadius: AppStyle.radiusCard,
+      );
+    }
+
+    if (_supplierProfile == null) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppStyle.surface,
+          borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+          border: Border.all(color: AppStyle.border),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.storefront_outlined, color: AppStyle.textTertiary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Store information is unavailable.',
+                style: AppStyle.bodyMd,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final profile = _supplierProfile!;
+    final category = profile['business_category']?.toString() ?? '';
+    final district = profile['district']?.toString() ?? '';
+    final city = profile['city']?.toString() ?? '';
+    final location = [district, city].where((v) => v.isNotEmpty).join(', ');
+
+    return GestureDetector(
+      onTap: () => context.pushNamed(
+        'supplierStore',
+        pathParameters: {'supplierId': supplierId},
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppStyle.surface,
+          borderRadius: BorderRadius.circular(AppStyle.radiusCard),
+          border: Border.all(color: AppStyle.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Supplier Store',
+              style: AppStyle.caption.copyWith(
+                color: AppStyle.textSecondary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _buildStoreLogo(profile['business_logo_url']?.toString()),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        supplierName,
+                        style: AppStyle.bodyMd.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (category.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          category,
+                          style: AppStyle.captionSm.copyWith(
+                            color: AppStyle.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      if (location.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          location,
+                          style: AppStyle.captionSm.copyWith(
+                            color: AppStyle.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'View Store',
+                  style: AppStyle.captionSm.copyWith(
+                    color: AppStyle.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: AppStyle.primary,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStoreLogo(String? url) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppStyle.radiusSm),
+      child: Container(
+        width: 48,
+        height: 48,
+        color: AppStyle.mint.withAlpha(30),
+        child: url != null && url.isNotEmpty
+            ? CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (context, url) =>
+                    const SkeletonLoading(height: 48, width: 48),
+                errorWidget: (context, url, error) => const Icon(
+                  Icons.storefront_outlined,
+                  color: AppStyle.textSecondary,
+                ),
+              )
+            : const Icon(
+                Icons.storefront_outlined,
+                color: AppStyle.textSecondary,
+              ),
+      ),
+    );
   }
 
   void _changeQuantity(double delta) {
@@ -359,6 +529,8 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
                   stockLabel: stockLabel,
                   minOrderLabel: minOrderLabel,
                 ),
+                const SizedBox(height: 20),
+                _buildStoreSection(),
                 if (description.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   ProductDescription(text: description),

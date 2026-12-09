@@ -23,6 +23,12 @@ class ApiBusiness {
     return APIClient.get('/business-profile/$id');
   }
 
+  static Future<dynamic> getBusinessProfileBySupplierId(
+    String supplierId,
+  ) async {
+    return APIClient.get('/business-profile/supplier/$supplierId');
+  }
+
   static Future<dynamic> createBusinessProfile(
     Map<String, dynamic> data,
   ) async {

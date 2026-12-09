@@ -18,6 +18,7 @@ import 'package:suplain_application/features/supplier/orders/supplier_order_deta
 
 import 'package:suplain_application/features/owner/catalog/owner_product_detail_page.dart';
 import 'package:suplain_application/features/owner/orders/owner_order_detail_page.dart';
+import 'package:suplain_application/features/owner/store/pages/supplier_store_page.dart';
 import 'package:suplain_application/features/owner/payments/payment_method_page.dart';
 import 'package:suplain_application/features/owner/payments/payment_processing_page.dart';
 import 'package:suplain_application/features/owner/payments/payment_status_page.dart';
@@ -61,6 +62,9 @@ class AppRoutes {
   // Refund routes
   static const String refundRequest = '/refund/request';
   static const String refundHistory = '/refund/history';
+
+  // Supplier store page (owner)
+  static const String supplierStore = '/owner/store/:supplierId';
 }
 
 GoRouter buildAppRouter({required String initialLocation}) {
@@ -234,6 +238,17 @@ GoRouter buildAppRouter({required String initialLocation}) {
         path: AppRoutes.refundHistory,
         name: 'refundHistory',
         builder: (context, state) => const RefundHistoryPage(),
+      ),
+
+      // Supplier store page (owner)
+      GoRoute(
+        path: AppRoutes.supplierStore,
+        name: 'supplierStore',
+        builder: (context, state) {
+          return SupplierStorePage(
+            supplierId: state.pathParameters['supplierId'] ?? '',
+          );
+        },
       ),
     ],
   );

@@ -6,7 +6,6 @@ class ProductInformation extends StatelessWidget {
   final List<(String, String)> rows;
 
   const ProductInformation({super.key, required this.rows});
-
   @override
   Widget build(BuildContext context) {
     return Column(
