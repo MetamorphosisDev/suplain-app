@@ -198,8 +198,8 @@ class _ProductSectionState extends State<ProductSection> {
             : Icons.inventory_2_outlined,
         title: searching ? 'Tidak Ada Hasil Pencarian' : "No Products Yet",
         message: searching
-            ? 'Coba ubah kata kunci pencarianmu.'
-            : 'Belum ada produk yang tersedia.',
+            ? 'Try changing your search term.'
+            : 'No products are available yet.',
       );
     }
 

@@ -127,7 +127,7 @@ class _OwnerOrderPageState extends State<OwnerOrderPage> {
   }
 
   String _formatDate(dynamic dateValue) {
-    return formatDateIndonesian(dateValue);
+    return formatDateDisplay(dateValue);
   }
 
   List<dynamic> _filteredOrders() {

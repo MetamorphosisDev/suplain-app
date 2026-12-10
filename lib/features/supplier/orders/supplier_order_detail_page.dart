@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:printing/printing.dart';
+import 'package:suplain_application/core/utils/order_receipt_pdf.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
 import 'package:suplain_application/core/widgets/navigation/app_bar.dart';
@@ -233,11 +235,11 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
   }
 
   String _formatDate(dynamic value) {
-    return formatDateTimeIndonesian(value);
+    return formatDateTimeDisplay(value);
   }
 
   String _formatDateShort(dynamic value) {
-    return formatDateIndonesian(value);
+    return formatDateDisplay(value);
   }
 
   bool get _isPending =>
@@ -247,6 +249,77 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
       (order?['status'] ?? '').toString().toLowerCase() == 'confirmed';
 
   bool get _isSupplier => RoleService.isSupplier(currentUserRole);
+
+  String _getPaymentStatus() {
+    return (payment?['payment_status'] ?? payment?['status'] ?? 'pending')
+        .toString()
+        .toLowerCase();
+  }
+
+  bool get _canGenerateReceipt => _isSupplier && _getPaymentStatus() == 'paid';
+
+  Future<void> _downloadOrderReceipt() async {
+    if (!_canGenerateReceipt || order == null || isProcessing) return;
+
+    setState(() {
+      isProcessing = true;
+    });
+
+    try {
+      final receiptOrder = <String, dynamic>{
+        ...order!,
+        'order_number':
+            order!['order_number'] ?? order!['id'] ?? widget.orderId,
+        'order_date': order!['ordered_at'] ?? order!['created_at'],
+        'total_amount': order!['total_price'],
+        'order_status': order!['status'],
+        'payment_status': _getPaymentStatus(),
+      };
+
+      final receiptItems = orderItems
+          .where((item) => item is Map)
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
+
+      final receiptPayment = payment == null
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(payment!);
+
+      final pdfBytes = await OrderReceiptPdf.generate(
+        order: receiptOrder,
+        orderItems: receiptItems,
+        supplier: <String, dynamic>{},
+        payment: receiptPayment,
+      );
+
+      if (!mounted) return;
+
+      final orderNumber = order!['order_number']?.toString() ?? widget.orderId;
+
+      await Printing.layoutPdf(
+        name: 'Suplain_Receipt_$orderNumber',
+        onLayout: (_) async => pdfBytes,
+      );
+    } catch (e, stackTrace) {
+      debugPrint('GENERATE SUPPLIER RECEIPT ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      CustomToast.show(
+        context,
+        message: 'Failed to generate receipt: ${friendlyErrorMessage(e)}',
+        icon: Icons.error_outline,
+        color: AppStyle.error,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isProcessing = false;
+        });
+      }
+    }
+  }
 
   Future<void> _updateOrderStatus(String newStatus) async {
     String confirmMessage;
@@ -262,7 +335,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         buttonText = "Reject";
         break;
       case 'completed':
-        confirmMessage = 'Tandai pesanan sebagai selesai?';
+        confirmMessage = 'Mark this order as completed?';
         buttonText = "Completed";
         break;
       default:
@@ -339,7 +412,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         color: AppStyle.success,
       );
 
-      // Sudah memuat order, produk, dan payment sekaligus.
+      // The order, products, and payment have already been loaded together.
       await _loadOrderDetail();
     } catch (e, stackTrace) {
       debugPrint('ORDER UPDATE ERROR: $e');
@@ -364,7 +437,75 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Status header adalah status pesanan, bukan status pembayaran.
+    Future<void> _downloadOrderReceipt() async {
+      if (!_canGenerateReceipt || order == null || isProcessing) return;
+
+      setState(() {
+        isProcessing = true;
+      });
+
+      try {
+        final receiptOrder = <String, dynamic>{
+          ...order!,
+          'order_number':
+              order!['order_number'] ?? order!['id'] ?? widget.orderId,
+          'order_date': order!['ordered_at'] ?? order!['created_at'],
+          'total_amount': order!['total_price'],
+          'order_status': order!['status'],
+          'payment_status': _getPaymentStatus(),
+        };
+
+        final receiptPayment = payment == null
+            ? <String, dynamic>{}
+            : Map<String, dynamic>.from(payment!);
+
+        final receiptItems = orderItems
+            .where((item) => item is Map)
+            .map((item) => Map<String, dynamic>.from(item as Map))
+            .toList();
+
+        final receiptSupplier = <String, dynamic>{
+          'business_name': order!['supplier_business_name'] ?? '-',
+        };
+
+        final pdfBytes = await OrderReceiptPdf.generate(
+          order: receiptOrder,
+          orderItems: receiptItems,
+          supplier: receiptSupplier,
+          payment: receiptPayment,
+        );
+
+        if (!mounted) return;
+
+        final orderNumber =
+            order!['order_number']?.toString() ?? widget.orderId;
+
+        await Printing.layoutPdf(
+          name: 'Suplain_Receipt_$orderNumber',
+          onLayout: (_) async => pdfBytes,
+        );
+      } catch (e, stackTrace) {
+        debugPrint('GENERATE SUPPLIER RECEIPT ERROR: $e');
+        debugPrintStack(stackTrace: stackTrace);
+
+        if (!mounted) return;
+
+        CustomToast.show(
+          context,
+          message: 'Failed to generate receipt: ${friendlyErrorMessage(e)}',
+          icon: Icons.error_outline,
+          color: AppStyle.error,
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            isProcessing = false;
+          });
+        }
+      }
+    }
+
+    // The header displays the order status, not the payment status.
     final status = (order?['status'] ?? 'pending').toString().toLowerCase();
 
     final statusLabel = _getStatusLabel(status);
@@ -635,7 +776,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Tidak ada item dalam pesanan ini',
+                      'There are no items in this order.',
                       style: AppStyle.body.copyWith(
                         color: AppStyle.textSecondary,
                       ),
@@ -1010,7 +1151,7 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Pembayaran',
+                        'Payment',
                         style: AppStyle.caption.copyWith(
                           color: AppStyle.textSecondary,
                         ),
@@ -1029,13 +1170,13 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
               ],
             ),
             const SizedBox(height: 14),
-            _paymentInfoRow('Metode', methodDisplay),
+            _paymentInfoRow('Method', methodDisplay),
             _paymentInfoRow("Quantity", NumberFormat.rupiahFormat(amount)),
             if (date != null &&
                 date.toString().isNotEmpty &&
                 date.toString() != 'null')
-              _paymentInfoRow('Tanggal', _formatDate(date)),
-            if (ref.isNotEmpty) _paymentInfoRow('Referensi', ref),
+              _paymentInfoRow('Date', _formatDate(date)),
+            if (ref.isNotEmpty) _paymentInfoRow('Reference', ref),
           ],
         ),
       ),
@@ -1359,7 +1500,16 @@ class _SupplierOrderDetailPageState extends State<SupplierOrderDetailPage> {
         );
       }
     }
-
+    if (_canGenerateReceipt) {
+      actions.add(
+        _buildActionButton(
+          icon: Icons.download_outlined,
+          label: 'Receipt PDF',
+          onPressed: _downloadOrderReceipt,
+          isPrimary: true,
+        ),
+      );
+    }
     if (actions.isEmpty) {
       return const SizedBox.shrink();
     }

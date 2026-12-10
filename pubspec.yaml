@@ -52,6 +52,8 @@ dependencies:
   shared_preferences: ^2.5.2
   webview_flutter: ^4.10.0
   intl: ^0.20.3
+  pdf: ^3.13.1
+  printing: ^5.15.1
 
 dev_dependencies:
   flutter_test:

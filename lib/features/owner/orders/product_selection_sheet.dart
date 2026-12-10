@@ -347,8 +347,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
               const SizedBox(height: 10),
               Text(
                 _search.isNotEmpty
-                    ? 'Tidak ada hasil untuk "$_search"'
-                    : 'Belum ada produk tersedia',
+                    ? 'No results for "$_search"'
+                    : 'No products are available yet',
                 style: AppStyle.body.copyWith(color: AppStyle.textSecondary),
                 textAlign: TextAlign.center,
               ),
@@ -403,7 +403,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Kembali ke daftar',
+                'Back to List',
                 style: AppStyle.caption.copyWith(color: AppStyle.textSecondary),
               ),
             ],

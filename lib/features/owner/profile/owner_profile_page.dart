@@ -8,7 +8,6 @@ import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 
 import 'package:suplain_application/api/services/profile_service.dart';
 import 'package:suplain_application/api/services/auth_service.dart';
-import 'package:suplain_application/api/services/business_service.dart';
 import 'package:suplain_application/core/routing/app_routes.dart';
 import 'package:suplain_application/api/client/api_client.dart';
 
@@ -35,7 +34,6 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
   bool isDeleting = false;
 
   String? errorMessage;
-  String? businessName;
 
   Map<String, dynamic>? profile;
 
@@ -43,7 +41,6 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
   void initState() {
     super.initState();
     _loadProfile();
-    _loadBusinessName();
   }
 
   Future<void> _loadProfile() async {
@@ -80,28 +77,6 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
     }
   }
 
-  Future<void> _loadBusinessName() async {
-    try {
-      final response = await ApiBusiness.getBusinessProfileInHome();
-
-      if (!mounted) return;
-
-      if (response is Map &&
-          response['success'] == true &&
-          response['data'] != null) {
-        final data = response['data'];
-
-        if (data is Map && data['business_name'] != null) {
-          setState(() {
-            businessName = data['business_name'] as String;
-          });
-        }
-      }
-    } catch (_) {
-      // Business profile may not exist for all users.
-    }
-  }
-
   Future<void> _saveProfile(Map<String, dynamic> data) async {
     setState(() => isSaving = true);
 
@@ -132,10 +107,12 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
 
       final errorMsg = friendlyErrorMessage(e);
 
-      if (errorMsg.contains('400') || errorMsg.contains('Validasi gagal')) {
+      if (errorMsg.contains('400') ||
+          errorMsg.toLowerCase().contains('validation')) {
         _handleValidationError(errorMsg);
       } else if (errorMsg.contains('401') ||
-          errorMsg.contains('Unauthorized')) {
+          errorMsg.contains('Unauthorized') ||
+          errorMsg.toLowerCase().contains('session has expired')) {
         _handleUnauthorized();
       } else {
         CustomToast.show(
@@ -223,14 +200,16 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
 
       final errorMsg = friendlyErrorMessage(e);
 
-      if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
+      if (errorMsg.contains('401') ||
+          errorMsg.contains('Unauthorized') ||
+          errorMsg.toLowerCase().contains('session has expired')) {
         _handleUnauthorized();
       } else if (errorMsg.contains('orders') ||
           errorMsg.contains('products') ||
           errorMsg.contains('RESTRICT')) {
         CustomToast.show(
           context,
-          message: 'Tidak dapat menghapus: ada pesanan atau produk aktif',
+          message: 'Unable to delete the account while active orders or products exist.',
           icon: Icons.warning,
           color: AppStyle.accent,
         );
@@ -251,7 +230,6 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
 
   Future<void> _onRefresh() async {
     await _loadProfile();
-    await _loadBusinessName();
   }
 
   @override
@@ -290,7 +268,6 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
             name: profile?['name'] ?? 'Unknown',
             email: profile?['email'] ?? 'Unknown',
             role: profile?['role'] ?? 'owner',
-            businessName: businessName,
           ),
 
           const SizedBox(height: 24),
@@ -331,14 +308,6 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
                 label: 'Phone No.',
                 value: profile?['phone'],
               ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.cake_outlined,
-                label: 'Tgl. Lahir',
-                value: profile?['birth_date'] != null
-                    ? _formatDate(profile!['birth_date'])
-                    : null,
-              ),
             ],
           ),
 
@@ -376,48 +345,10 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
                 label: "Province",
                 value: profile?['province'],
               ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.markunread_mailbox_outlined,
-                label: "Postal Code",
-                value: profile?['postal_code'],
-              ),
             ],
           ),
 
           const SizedBox(height: 24),
-
-          ProfileSection(
-            title: 'Account Information',
-            children: [
-              ProfileInfoTile(
-                icon: Icons.badge_outlined,
-                label: 'Role',
-                value: profile?['role'] != null
-                    ? (profile!['role'] == 'owner' ? "Owner" : "Supplier")
-                    : null,
-                emptyText: "Unknown",
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.toggle_on_outlined,
-                label: 'Account Status',
-                value: profile?['is_active'] == true ? 'Active' : 'Inactive',
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.calendar_today_outlined,
-                label: 'Bergabung',
-                value: _formatDateTime(profile?['created_at']),
-              ),
-              const ProfileSectionDivider(),
-              ProfileInfoTile(
-                icon: Icons.update_outlined,
-                label: 'Last Updated',
-                value: _formatDateTime(profile?['updated_at']),
-              ),
-            ],
-          ),
 
           const SizedBox(height: 32),
 
@@ -446,13 +377,9 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
         initialName: profile?['name'] ?? '',
         initialEmail: profile?['email'] ?? '',
         initialPhone: profile?['phone'],
-        initialBirthDate: profile?['birth_date'],
         initialAddress: profile?['address'],
         initialVillage: profile?['village'],
         initialDistrict: profile?['district'],
-        initialCity: profile?['city'],
-        initialProvince: profile?['province'],
-        initialPostalCode: profile?['postal_code'],
         onCancel: () => setState(() => isEditing = false),
         onSave: _saveProfile,
         isLoading: isSaving,

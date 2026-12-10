@@ -65,7 +65,7 @@ class ProductOrderSection extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    '${_formatQty(quantity)}${_unitSuffix(unit)} dipilih',
+                    '${_formatQty(quantity)}${_unitSuffix(unit)} selected',
                     style: AppStyle.caption.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -116,7 +116,7 @@ class ProductOrderSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tersedia: ${_formatQty(stock)}${_unitSuffix(unit)}',
+                  'Available: ${_formatQty(stock)}${_unitSuffix(unit)}',
                   style: AppStyle.caption.copyWith(
                     color: AppStyle.textSecondary,
                   ),

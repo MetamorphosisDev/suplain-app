@@ -44,7 +44,7 @@ class NumberFormat {
   /// Formats stock/quantity values (alias for formatDecimal for backward compatibility).
   static String formatStock(dynamic value) => formatDecimal(value);
 
-  /// Formats a number as Indonesian Rupiah (`Rp` prefix, `.` thousands, no decimals).
+  /// Formats a number as Indonesian rupiah currency (`Rp` prefix, `.` thousands, no decimals).
   static String rupiahFormat(dynamic value) {
     final number = double.tryParse(value?.toString() ?? '');
 

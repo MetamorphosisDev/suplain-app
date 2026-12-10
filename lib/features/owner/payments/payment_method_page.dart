@@ -32,7 +32,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
     try {
       final orderId = parseInt(widget.orderId);
-      if (orderId <= 0) throw Exception('ID pesanan tidak valid.');
+      if (orderId <= 0) throw Exception('Invalid order ID.');
 
       final response = await PaymentService.createPayment(
         orderId: widget.orderId,
@@ -49,7 +49,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
       final redirectUrl = data['redirect_url']?.toString() ?? '';
       if (redirectUrl.isEmpty || Uri.tryParse(redirectUrl)?.hasScheme != true) {
-        throw Exception('URL pembayaran Midtrans tidak tersedia.');
+        throw Exception('Midtrans payment URL is unavailable.');
       }
 
       context.push(
@@ -80,7 +80,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
         backgroundColor: AppStyle.background,
         appBar: Appbar(
           showBack: true,
-          title: 'Pembayaran',
+          title: 'Payment',
           showLogo: false,
           fallbackLocation: '/orders/${widget.orderId}',
           onBack: () => context.go('/orders/${widget.orderId}'),
@@ -113,7 +113,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                       Text(widget.orderId, style: AppStyle.bodyMdEmphasis),
                       const SizedBox(height: AppStyle.space3),
                       Text(
-                        'Total Pembayaran',
+                        'Total Payment',
                         style: AppStyle.captionMd.copyWith(
                           color: AppStyle.textSecondary,
                         ),

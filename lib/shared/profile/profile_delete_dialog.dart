@@ -58,7 +58,7 @@ class ProfileDeleteDialog extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Tindakan ini akan menghapus:',
+            'This action will delete:',
             style: AppStyle.body.copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
@@ -86,7 +86,7 @@ class ProfileDeleteDialog extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Tindakan ini tidak dapat dibatalkan.',
+            'This action cannot be undone.',
             style: AppStyle.caption.copyWith(
               color: AppStyle.error,
               fontWeight: FontWeight.w500,

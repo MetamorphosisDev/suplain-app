@@ -7,7 +7,6 @@ import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 
 import './owner_carousel_bar.dart';
 import 'package:suplain_application/features/owner/catalog/product_section.dart';
-import 'package:suplain_application/features/supplier/dashboard/business_profile_section.dart';
 
 class OwnerHomeContent extends StatelessWidget {
   final VoidCallback? onViewAll;
@@ -25,10 +24,10 @@ class OwnerHomeContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Halo!', style: AppStyle.headingMd),
+          Text('Welcome back', style: AppStyle.headingMd),
           const SizedBox(height: AppStyle.space1),
           Text(
-            'Temukan bahan baku dan kelola kebutuhan bisnismu lebih mudah.',
+            'Find the raw materials your business needs, all in one place.',
             style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -61,16 +60,11 @@ class OwnerHomeContent extends StatelessWidget {
           ),
           const SizedBox(height: AppStyle.sectionGap),
 
-          Text('Business', style: AppStyle.titleLg),
-          const SizedBox(height: AppStyle.itemGap),
-          const BusinessProfileSection(),
-          const SizedBox(height: AppStyle.sectionGap),
-
           Divider(color: AppStyle.divider, thickness: 1),
           const SizedBox(height: AppStyle.space3),
           Center(
             child: Text(
-              '© 2026 Suplain. Hak cipta dilindungi.',
+              '© 2026 Suplain. All rights reserved.',
               style: AppStyle.bodyXs.copyWith(color: AppStyle.textTertiary),
             ),
           ),

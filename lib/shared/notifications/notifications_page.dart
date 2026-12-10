@@ -132,7 +132,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 icon: Icons.notifications_none_outlined,
                 title: 'No notifications yet',
                 message:
-                    'Notifikasi akan muncul di sini saat ada aktivitas baru.',
+                    'Notifications will appear here when there is new activity.',
                 actionLabel: "Reload",
                 onAction: loadNotifications,
               )

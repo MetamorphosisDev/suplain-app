@@ -180,7 +180,7 @@ class _AppTextFieldState extends State<AppTextField> {
     );
 
     final inputDecoration = InputDecoration(
-      // Label hanya ditampilkan di luar TextFormField.
+      // The label is displayed outside the TextFormField.
       labelText: null,
       floatingLabelBehavior: FloatingLabelBehavior.never,
 

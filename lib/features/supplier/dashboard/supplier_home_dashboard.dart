@@ -85,27 +85,16 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
 
   Future<void> _loadBusinessInfo() async {
     try {
-      final response = await ApiBusiness.getBusinessProfileInHome();
+      final response = await ApiBusiness.getMyBusinessProfile();
 
       if (!mounted) return;
 
       String? newBusinessName;
-
       if (response is Map &&
           response['success'] == true &&
-          response['data'] is List &&
-          (response['data'] as List).isNotEmpty) {
-        final data = response['data'][0];
-
-        if (data is Map) {
-          newBusinessName = data['business_name']?.toString();
-        }
-      } else if (response is Map && response['data'] is Map) {
-        final data = response['data'];
-
-        newBusinessName = data['business_name']?.toString();
+          response['data'] is Map) {
+        newBusinessName = response['data']['business_name']?.toString();
       }
-
       if (newBusinessName != null && newBusinessName.trim().isEmpty) {
         newBusinessName = null;
       }
@@ -165,7 +154,7 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
         return dateB.compareTo(dateA);
       });
 
-      // Ambil detail item hanya untuk 4 pesanan terbaru.
+      // Load item details only for the four most recent orders.
       final recentOrders = orders.take(4).toList();
 
       final quantityResults = await Future.wait(
@@ -235,9 +224,8 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
     final orderId = _getOrderId(order);
 
     if (orderId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ID pesanan tidak ditemukan.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Order ID not found.')));
       return;
     }
 
@@ -383,74 +371,70 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       greeting = "Good Evening";
     }
 
-    return AppCard(
-      padding: const EdgeInsets.all(AppStyle.space6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            greeting,
-            style: AppStyle.captionMd.copyWith(
-              color: AppStyle.textSecondary,
-              fontWeight: FontWeight.w500,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          greeting,
+          style: AppStyle.captionMd.copyWith(
+            color: AppStyle.textSecondary,
+            fontWeight: FontWeight.w500,
           ),
-          const SizedBox(height: AppStyle.space1),
-          Text(
-            businessName ?? "My Business",
-            style: AppStyle.headingSm.copyWith(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: AppStyle.space1),
+        Text(
+          businessName ?? "My Business",
+          style: AppStyle.headingSm.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
           ),
-          const SizedBox(height: AppStyle.space4),
-          Divider(height: 1, color: AppStyle.divider),
-          const SizedBox(height: AppStyle.space3),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 360;
-              final spacing = AppStyle.itemGap;
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: AppStyle.space4),
+        const SizedBox(height: AppStyle.space4),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isCompact = constraints.maxWidth < 360;
+            final spacing = AppStyle.itemGap;
 
-              final itemWidth = isCompact
-                  ? (constraints.maxWidth - spacing) / 2
-                  : (constraints.maxWidth - spacing * 2) / 3;
+            final itemWidth = isCompact
+                ? (constraints.maxWidth - spacing) / 2
+                : (constraints.maxWidth - spacing * 2) / 3;
 
-              return Wrap(
-                spacing: spacing,
-                runSpacing: spacing,
-                children: [
-                  SizedBox(
-                    width: itemWidth,
-                    child: _buildStatChip(
-                      Icons.inventory_2_outlined,
-                      _getActiveProductsCount().toString(),
-                      "Active Products",
-                    ),
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                SizedBox(
+                  width: itemWidth,
+                  child: _buildStatChip(
+                    Icons.inventory_2_outlined,
+                    _getActiveProductsCount().toString(),
+                    "Active Products",
                   ),
-                  SizedBox(
-                    width: itemWidth,
-                    child: _buildStatChip(
-                      Icons.shopping_bag_outlined,
-                      _getPendingOrdersCount().toString(),
-                      "Incoming Orders",
-                    ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: _buildStatChip(
+                    Icons.shopping_bag_outlined,
+                    _getPendingOrdersCount().toString(),
+                    "Incoming Orders",
                   ),
-                  SizedBox(
-                    width: itemWidth,
-                    child: _buildStatChip(
-                      Icons.warning_amber_rounded,
-                      _getLowStockProductsCount().toString(),
-                      "Low Stock",
-                    ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: _buildStatChip(
+                    Icons.warning_amber_rounded,
+                    _getLowStockProductsCount().toString(),
+                    "Low Stock",
                   ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -491,87 +475,106 @@ class _SupplierHomeDashboardState extends State<SupplierHomeDashboard> {
       children: [
         Text("Quick Actions", style: AppStyle.titleMd),
         const SizedBox(height: AppStyle.space3),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 600;
 
-            return GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: isWide ? 4 : 2,
-              mainAxisSpacing: AppStyle.itemGap,
-              crossAxisSpacing: AppStyle.itemGap,
-              childAspectRatio: isWide ? 1.4 : 1.5,
-              children: [
-                _buildActionCard(
-                  Icons.add_box_outlined,
-                  "Add Product",
-                  AppStyle.primary,
-                  () => widget.onNavigateToProducts?.call(),
-                ),
-                _buildActionCard(
-                  Icons.inventory_2_outlined,
-                  "Manage Products",
-                  AppStyle.secondary,
-                  () => widget.onNavigateToProducts?.call(),
-                ),
-                _buildActionCard(
-                  Icons.shopping_bag_outlined,
-                  "Incoming Orders",
-                  AppStyle.accent,
-                  () => widget.onNavigateToOrders?.call(),
-                ),
-                _buildActionCard(
-                  Icons.analytics_outlined,
-                  'Stock & Inventory',
-                  AppStyle.secondary,
-                  () => widget.onNavigateToInventory?.call(),
-                ),
-              ],
-            );
-          },
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.65,
+          children: [
+            _buildActionCard(
+              icon: Icons.add_box_outlined,
+              label: "Add Product",
+              description: "Add a new product",
+              color: AppStyle.primary,
+              onTap: () => widget.onNavigateToProducts?.call(),
+            ),
+            _buildActionCard(
+              icon: Icons.inventory_2_outlined,
+              label: "My Products",
+              description: "Manage your products",
+              color: AppStyle.secondary,
+              onTap: () => widget.onNavigateToProducts?.call(),
+            ),
+            _buildActionCard(
+              icon: Icons.shopping_bag_outlined,
+              label: "Orders",
+              description: "Manage incoming orders",
+              color: AppStyle.accent,
+              onTap: () => widget.onNavigateToOrders?.call(),
+            ),
+            _buildActionCard(
+              icon: Icons.warehouse_outlined,
+              label: "Inventory",
+              description: "Monitor product stock",
+              color: AppStyle.secondary,
+              onTap: () => widget.onNavigateToInventory?.call(),
+            ),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildActionCard(
-    IconData icon,
-    String label,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return AppCardOutlined(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: AppStyle.avatarSm,
-            height: AppStyle.avatarSm,
-            decoration: BoxDecoration(
-              color: color.withAlpha(26),
-              borderRadius: BorderRadius.circular(AppStyle.radiusSm),
+  Widget _buildActionCard({
+    required IconData icon,
+    required String label,
+    required String description,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppStyle.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppStyle.border.withAlpha(150),
+              width: 0.8,
             ),
-            child: Icon(icon, color: color, size: AppStyle.iconMd),
           ),
-          const SizedBox(width: AppStyle.space3),
-          Expanded(
-            child: Text(
-              label,
-              style: AppStyle.bodyMd.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppStyle.textPrimary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: color.withAlpha(20),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, color: color, size: 20),
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+              const Spacer(),
+              Text(
+                label,
+                style: AppStyle.bodyMd.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppStyle.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                description,
+                style: AppStyle.captionSm.copyWith(
+                  color: AppStyle.textSecondary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: AppStyle.textTertiary,
-            size: AppStyle.iconMd,
-          ),
-        ],
+        ),
       ),
     );
   }

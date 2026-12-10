@@ -142,7 +142,7 @@ class _OwnerCatalogPageState extends State<OwnerCatalogPage> {
             Text("Products", style: AppStyle.headingMd),
             const SizedBox(height: AppStyle.space1),
             Text(
-              'Temukan bahan baku yang dibutuhkan bisnismu.',
+              'Find the raw materials your business needs.',
               style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary),
             ),
             const SizedBox(height: AppStyle.space5),

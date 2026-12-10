@@ -57,9 +57,28 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
   Map<String, dynamic>? businessProfile;
 
   File? _businessLogoFile;
+  File? _businessCoverFile;
+  bool _removeLogo = false;
+  bool _removeCover = false;
+
+  final Map<String, TextEditingController> _businessFields = {
+    for (final field in [
+      'business_category',
+      'established_date',
+      'alternative_phone',
+      'socialmedia_url',
+      'website_url',
+      'village',
+      'district',
+      'postal_code',
+      'operating_days',
+      'opening_time',
+      'closing_time',
+    ])
+      field: TextEditingController(),
+  };
 
   final ImagePicker _picker = ImagePicker();
-
   final TextEditingController _businessNameController = TextEditingController();
   final TextEditingController _businessDescriptionController =
       TextEditingController();
@@ -131,6 +150,45 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     }
   }
 
+  Widget _fixedLocationField(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppStyle.bodySmEmphasis),
+          const SizedBox(height: 7),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppStyle.background,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppStyle.border),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    value,
+                    style: AppStyle.bodyMd.copyWith(
+                      color: AppStyle.textSecondary,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: AppStyle.textSecondary,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _loadBusinessProfile() async {
     setState(() => isLoadingBusiness = true);
 
@@ -178,6 +236,18 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     _businessAddressController.text =
         data['business_address']?.toString() ?? '';
 
+    for (final entry in _businessFields.entries) {
+      entry.value.text = data[entry.key]?.toString() ?? '';
+    }
+    _businessFields['established_date']!.text =
+        data['established_date']?.toString().split('T').first ?? '';
+    for (final key in ['opening_time', 'closing_time']) {
+      final value = data[key]?.toString() ?? '';
+      _businessFields[key]!.text = value.length >= 5
+          ? value.substring(0, 5)
+          : value;
+    }
+
     _bankNameController.text = data['bank_name']?.toString() ?? '';
 
     _bankAccountController.text = data['bank_account_number']?.toString() ?? '';
@@ -216,10 +286,12 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
       final errorMsg = friendlyErrorMessage(e);
 
-      if (errorMsg.contains('400') || errorMsg.contains('Validation failed')) {
+      if (errorMsg.contains('400') ||
+          errorMsg.toLowerCase().contains('validation')) {
         _handleValidationError(errorMsg);
       } else if (errorMsg.contains('401') ||
-          errorMsg.contains('Unauthorized')) {
+          errorMsg.contains('Unauthorized') ||
+          errorMsg.toLowerCase().contains('session has expired')) {
         _handleUnauthorized();
       } else {
         CustomToast.show(
@@ -306,14 +378,16 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
       final errorMsg = friendlyErrorMessage(e);
 
-      if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
+      if (errorMsg.contains('401') ||
+          errorMsg.contains('Unauthorized') ||
+          errorMsg.toLowerCase().contains('session has expired')) {
         _handleUnauthorized();
       } else if (errorMsg.contains('orders') ||
           errorMsg.contains('products') ||
           errorMsg.contains('RESTRICT')) {
         CustomToast.show(
           context,
-          message: 'Tidak dapat menghapus akun: masih memiliki pesanan atau produk aktif',
+          message: 'Unable to delete the account while active orders or products exist.',
           icon: Icons.warning,
           color: AppStyle.accent,
         );
@@ -360,7 +434,36 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     if (!mounted) return;
 
-    setState(() => _businessLogoFile = file);
+    setState(() {
+      _businessLogoFile = file;
+      _removeLogo = false;
+    });
+  }
+
+  Future<void> _pickBusinessCover() async {
+    final image = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1800,
+      maxHeight: 900,
+      imageQuality: 82,
+    );
+    if (image == null) return;
+    final file = File(image.path);
+    if (await file.length() > 5 * 1024 * 1024) {
+      if (!mounted) return;
+      CustomToast.show(
+        context,
+        message: 'Image size must be 5MB or less',
+        icon: Icons.warning,
+        color: AppStyle.accent,
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _businessCoverFile = file;
+      _removeCover = false;
+    });
   }
 
   Future<void> _removeBusinessLogo() async {
@@ -385,83 +488,166 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
 
     if (confirmed != true || !mounted) return;
 
-    setState(() => _businessLogoFile = null);
+    setState(() {
+      _businessLogoFile = null;
+      _removeLogo = true;
+    });
 
     CustomToast.show(
       context,
-      message: "Image selection cancelled",
+      message: "Business logo will be removed after saving",
       icon: Icons.check_circle,
       color: AppStyle.success,
     );
   }
 
+  String? _validateBusinessProfileInput() {
+    final name = _businessNameController.text.trim();
+    final description = _businessDescriptionController.text.trim();
+    final phone = _businessPhoneController.text.trim();
+    final email = _businessEmailController.text.trim();
+    final address = _businessAddressController.text.trim();
+
+    if (name.isEmpty) return 'Business name is required.';
+    if (name.length > 150) return 'Business name cannot exceed 150 characters.';
+    if (description.length > 2000)
+      return 'Business description cannot exceed 2,000 characters.';
+    if (phone.length > 20)
+      return 'Business phone number cannot exceed 20 characters.';
+    if (email.isNotEmpty &&
+        (email.length > 255 ||
+            !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email))) {
+      return 'Enter a valid business email address (maximum 255 characters).';
+    }
+    if (address.isEmpty) return 'Business address is required.';
+    if (address.length > 1000)
+      return 'Business address cannot exceed 1,000 characters.';
+
+    final limits = <String, int>{
+      'business_category': 100,
+      'alternative_phone': 20,
+      'socialmedia_url': 255,
+      'website_url': 255,
+      'village': 100,
+      'district': 100,
+      'city': 100,
+      'province': 100,
+      'postal_code': 10,
+      'operating_days': 100,
+    };
+    for (final entry in limits.entries) {
+      if (_businessFields[entry.key]!.text.trim().length > entry.value) {
+        final label = entry.key.replaceAll('_', ' ');
+        return '${label[0].toUpperCase()}${label.substring(1)} cannot exceed ${entry.value} characters.';
+      }
+    }
+
+    for (final key in ['socialmedia_url', 'website_url']) {
+      final value = _businessFields[key]!.text.trim();
+      if (value.isNotEmpty) {
+        final uri = Uri.tryParse(value);
+        if (uri == null ||
+            !uri.hasAuthority ||
+            !['http', 'https'].contains(uri.scheme)) {
+          return 'Enter a valid ${key == 'website_url' ? 'website' : 'social media'} URL.';
+        }
+      }
+    }
+
+    final establishedDate = _businessFields['established_date']!.text.trim();
+    if (establishedDate.isNotEmpty &&
+        !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(establishedDate)) {
+      return 'Use YYYY-MM-DD for the establishment date.';
+    }
+    if (establishedDate.isNotEmpty &&
+        DateTime.tryParse(establishedDate) == null) {
+      return 'Enter a valid establishment date.';
+    }
+
+    final timePattern = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+    for (final key in ['opening_time', 'closing_time']) {
+      final value = _businessFields[key]!.text.trim();
+      if (value.isNotEmpty && !timePattern.hasMatch(value)) {
+        return 'Use 24-hour time in HH:mm format for ${key == 'opening_time' ? 'opening time' : 'closing time'}.';
+      }
+    }
+
+    final bankFields = <String, int>{
+      'Bank name': 50,
+      'Account number': 50,
+      'Account holder': 150,
+    };
+    final bankValues = [
+      _bankNameController.text.trim(),
+      _bankAccountController.text.trim(),
+      _bankAccountNameController.text.trim(),
+    ];
+    var index = 0;
+    for (final entry in bankFields.entries) {
+      if (bankValues[index].length > entry.value) {
+        return '${entry.key} cannot exceed ${entry.value} characters.';
+      }
+      index++;
+    }
+
+    return null;
+  }
+
   Future<void> _saveBusinessProfile() async {
     final businessId = businessProfile?['id']?.toString();
+    if (businessId == null || businessId.isEmpty) return;
 
-    if (businessId == null || businessId.isEmpty) {
+    final validationMessage = _validateBusinessProfileInput();
+    if (validationMessage != null) {
       CustomToast.show(
         context,
-        message: 'ID profil bisnis tidak ditemukan. Muat ulang halaman.',
+        message: validationMessage,
         icon: Icons.warning,
         color: AppStyle.accent,
       );
       return;
     }
 
-    if (_businessNameController.text.trim().isEmpty) {
-      CustomToast.show(
-        context,
-        message: "Business name is required",
-        icon: Icons.warning,
-        color: AppStyle.accent,
-      );
-      return;
-    }
-
-    if (_businessAddressController.text.trim().isEmpty) {
-      CustomToast.show(
-        context,
-        message: "Business address is required",
-        icon: Icons.warning,
-        color: AppStyle.accent,
-      );
-      return;
+    String? value(String key) {
+      final text = _businessFields[key]!.text.trim();
+      return text.isEmpty ? null : text;
     }
 
     final data = <String, dynamic>{
       'business_name': _businessNameController.text.trim(),
+      'business_description': _businessDescriptionController.text.trim().isEmpty
+          ? null
+          : _businessDescriptionController.text.trim(),
+      'business_category': value('business_category'),
+      'established_date': value('established_date'),
+      'business_phone': _businessPhoneController.text.trim().isEmpty
+          ? null
+          : _businessPhoneController.text.trim(),
+      'business_email': _businessEmailController.text.trim().isEmpty
+          ? null
+          : _businessEmailController.text.trim(),
+      'alternative_phone': value('alternative_phone'),
+      'socialmedia_url': value('socialmedia_url'),
+      'website_url': value('website_url'),
       'business_address': _businessAddressController.text.trim(),
+      'village': value('village'),
+      'district': value('district'),
+      'city': value('city') ?? 'Depok',
+      'province': value('province') ?? 'Jawa Barat',
+      'postal_code': value('postal_code'),
+      'operating_days': value('operating_days'),
+      'opening_time': value('opening_time'),
+      'closing_time': value('closing_time'),
+      'bank_name': _bankNameController.text.trim().isEmpty
+          ? null
+          : _bankNameController.text.trim(),
+      'bank_account_number': _bankAccountController.text.trim().isEmpty
+          ? null
+          : _bankAccountController.text.trim(),
+      'bank_account_holder': _bankAccountNameController.text.trim().isEmpty
+          ? null
+          : _bankAccountNameController.text.trim(),
     };
-
-    final description = _businessDescriptionController.text.trim();
-    if (description.isNotEmpty) {
-      data['business_description'] = description;
-    }
-
-    final businessPhone = _businessPhoneController.text.trim();
-    if (businessPhone.isNotEmpty) {
-      data['business_phone'] = businessPhone;
-    }
-
-    final businessEmail = _businessEmailController.text.trim();
-    if (businessEmail.isNotEmpty) {
-      data['business_email'] = businessEmail;
-    }
-
-    final bankName = _bankNameController.text.trim();
-    if (bankName.isNotEmpty) {
-      data['bank_name'] = bankName;
-    }
-
-    final bankAccount = _bankAccountController.text.trim();
-    if (bankAccount.isNotEmpty) {
-      data['bank_account_number'] = bankAccount;
-    }
-
-    final bankAccountName = _bankAccountNameController.text.trim();
-    if (bankAccountName.isNotEmpty) {
-      data['bank_account_holder'] = bankAccountName;
-    }
 
     if (_businessLogoFile != null) {
       data['business_logo'] = await MultipartFile.fromFile(
@@ -469,34 +655,36 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         filename: _businessLogoFile!.path.split(Platform.pathSeparator).last,
       );
     }
+    if (_businessCoverFile != null) {
+      data['business_image'] = await MultipartFile.fromFile(
+        _businessCoverFile!.path,
+        filename: _businessCoverFile!.path.split(Platform.pathSeparator).last,
+      );
+    }
+    if (_removeLogo) data['remove_business_logo'] = 'true';
+    if (_removeCover) data['remove_business_image'] = 'true';
 
     setState(() => isSavingBusiness = true);
-
     try {
-      debugPrint('Business ID: $businessId');
-      debugPrint('Business update fields: ${data.keys.toList()}');
-
       final response = await ApiBusiness.updateBusinessProfile(
         businessId,
         data,
       );
-
       if (!mounted) return;
-
       if (response is Map && response['success'] == true) {
         await APIClient.clearCache();
         await _loadBusinessProfile();
-
         if (!mounted) return;
-
         setState(() {
           isEditingBusiness = false;
           _businessLogoFile = null;
+          _businessCoverFile = null;
+          _removeLogo = false;
+          _removeCover = false;
         });
-
         CustomToast.show(
           context,
-          message: "Business profile updated successfully",
+          message: 'Business profile updated successfully',
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
@@ -505,33 +693,23 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
           context,
           message: response is Map
               ? response['message']?.toString() ??
-                    "Failed to update business profile"
-              : "Invalid server response",
+                    'Unable to update business profile'
+              : 'Invalid server response',
           icon: Icons.error,
           color: AppStyle.error,
         );
       }
-    } catch (e) {
+    } catch (error) {
       if (!mounted) return;
-
-      final errorMsg = friendlyErrorMessage(e);
-
-      debugPrint('Update business profile error: $errorMsg');
-
-      if (errorMsg.contains('401') || errorMsg.contains('Unauthorized')) {
-        _handleUnauthorized();
-      } else {
-        CustomToast.show(
-          context,
-          message: 'Failed to update business profile: $errorMsg',
-          icon: Icons.error,
-          color: AppStyle.error,
-        );
-      }
+      CustomToast.show(
+        context,
+        message:
+            'Unable to update business profile: ${friendlyErrorMessage(error)}',
+        icon: Icons.error,
+        color: AppStyle.error,
+      );
     } finally {
-      if (mounted) {
-        setState(() => isSavingBusiness = false);
-      }
+      if (mounted) setState(() => isSavingBusiness = false);
     }
   }
 
@@ -650,14 +828,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               label: "Phone Number",
               value: profile?['phone'],
             ),
-            const ProfileSectionDivider(),
-            ProfileInfoTile(
-              icon: Icons.cake_outlined,
-              label: "Date of Birth",
-              value: profile?['birth_date'] != null
-                  ? _formatDate(profile!['birth_date'].toString())
-                  : null,
-            ),
           ],
         ),
 
@@ -674,7 +844,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
             const ProfileSectionDivider(),
             ProfileInfoTile(
               icon: Icons.location_city_outlined,
-              label: 'Kelurahan/Kecamatan',
+              label: 'Village / District',
               value: profile?['village'],
             ),
             const ProfileSectionDivider(),
@@ -694,12 +864,6 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               icon: Icons.landscape_outlined,
               label: "Province",
               value: profile?['province'],
-            ),
-            const ProfileSectionDivider(),
-            ProfileInfoTile(
-              icon: Icons.markunread_mailbox_outlined,
-              label: "Postal Code",
-              value: profile?['postal_code'],
             ),
           ],
         ),
@@ -812,6 +976,18 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (isPresent(businessProfile?['business_image_url']))
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.network(
+              businessProfile!['business_image_url'].toString(),
+              height: 150,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        const SizedBox(height: 16),
         _buildBusinessLogoPreview(),
 
         const SizedBox(height: 20),
@@ -847,6 +1023,84 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               icon: Icons.location_on_outlined,
               label: "Business Address",
               value: businessProfile?['business_address'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.category_outlined,
+              label: "Category",
+              value: businessProfile?['business_category'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.calendar_today_outlined,
+              label: "Established",
+              value: businessProfile?['established_date'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.phone_android_outlined,
+              label: "Alternative Phone",
+              value: businessProfile?['alternative_phone'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.public_outlined,
+              label: "Website",
+              value: businessProfile?['website_url'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.share_outlined,
+              label: "Social Media",
+              value: businessProfile?['socialmedia_url'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.location_city_outlined,
+              label: "Village",
+              value: businessProfile?['village'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.map_outlined,
+              label: "District",
+              value: businessProfile?['district'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.location_city_outlined,
+              label: "City",
+              value: businessProfile?['city'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.map_outlined,
+              label: "Province",
+              value: businessProfile?['province'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.markunread_mailbox_outlined,
+              label: "Postal Code",
+              value: businessProfile?['postal_code'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.calendar_month_outlined,
+              label: "Operating Days",
+              value: businessProfile?['operating_days'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.access_time_outlined,
+              label: "Opening Time",
+              value: businessProfile?['opening_time'],
+            ),
+            const ProfileSectionDivider(),
+            ProfileInfoTile(
+              icon: Icons.access_time_filled_outlined,
+              label: "Closing Time",
+              value: businessProfile?['closing_time'],
             ),
           ],
         ),
@@ -983,13 +1237,9 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
         initialName: profile?['name'] ?? '',
         initialEmail: profile?['email'] ?? '',
         initialPhone: profile?['phone'],
-        initialBirthDate: profile?['birth_date'],
         initialAddress: profile?['address'],
         initialVillage: profile?['village'],
         initialDistrict: profile?['district'],
-        initialCity: profile?['city'],
-        initialProvince: profile?['province'],
-        initialPostalCode: profile?['postal_code'],
         onCancel: () => setState(() => isEditing = false),
         onSave: _saveProfile,
         isLoading: isSaving,
@@ -1071,25 +1321,89 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                       ),
                     ],
                   ),
-                  if (_businessLogoFile != null) ...[
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: isSavingBusiness ? null : _removeBusinessLogo,
-                      icon: const Icon(Icons.delete_outline, size: 16),
-                      label: const Text('Cancel Logo Selection'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppStyle.error,
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        onPressed: isSavingBusiness ? null : _pickBusinessLogo,
+                        icon: const Icon(
+                          Icons.photo_library_outlined,
+                          size: 16,
+                        ),
+                        label: const Text('Change logo'),
                       ),
-                    ),
-                  ],
+                      TextButton.icon(
+                        onPressed: isSavingBusiness
+                            ? null
+                            : _removeBusinessLogo,
+                        icon: const Icon(Icons.delete_outline, size: 16),
+                        label: const Text('Remove logo'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppStyle.error,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
 
             const SizedBox(height: 24),
 
+            const SizedBox(height: 24),
+            AppSectionHeader(title: "Business Cover"),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: _businessCoverFile != null
+                  ? Image.file(
+                      _businessCoverFile!,
+                      height: 150,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    )
+                  : isPresent(businessProfile?['business_image_url'])
+                  ? Image.network(
+                      businessProfile!['business_image_url'].toString(),
+                      height: 150,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) =>
+                          Container(height: 150, color: AppStyle.mint),
+                    )
+                  : Container(
+                      height: 150,
+                      width: double.infinity,
+                      color: AppStyle.mint,
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.image_outlined,
+                        size: 36,
+                        color: AppStyle.primary,
+                      ),
+                    ),
+            ),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: isSavingBusiness ? null : _pickBusinessCover,
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: const Text('Choose cover'),
+                ),
+                TextButton(
+                  onPressed: isSavingBusiness
+                      ? null
+                      : () => setState(() {
+                          _businessCoverFile = null;
+                          _removeCover = true;
+                        }),
+                  child: const Text('Remove'),
+                ),
+              ],
+            ),
             AppSectionHeader(title: "Business Information"),
-
             const SizedBox(height: 16),
 
             AppTextField(
@@ -1121,7 +1435,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
             AppTextField(
               controller: _businessEmailController,
               label: "Business Email",
-              hintText: 'bisnis@email.com (opsional)',
+              hintText: 'business@email.com (optional)',
               keyboardType: TextInputType.emailAddress,
             ),
 
@@ -1133,9 +1447,88 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
               hintText: "Full business address",
               maxLines: 2,
             ),
-
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['business_category']!,
+              label: "Business Category",
+              hintText: "e.g. Food & Beverage",
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['established_date']!,
+              label: "Established Date",
+              hintText: "YYYY-MM-DD",
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['alternative_phone']!,
+              label: "Alternative Phone",
+              keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['socialmedia_url']!,
+              label: "Social Media URL",
+              hintText: "https://...",
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['website_url']!,
+              label: "Website URL",
+              hintText: "https://...",
+            ),
             const SizedBox(height: 24),
+            AppSectionHeader(title: "Business Location"),
+            const SizedBox(height: 16),
 
+            AppTextField(
+              controller: _businessFields['village']!,
+              label: "Village",
+            ),
+
+            const SizedBox(height: 16),
+
+            AppTextField(
+              controller: _businessFields['district']!,
+              label: "District",
+            ),
+
+            const SizedBox(height: 16),
+
+            _fixedLocationField("City", "Depok"),
+
+            const SizedBox(height: 16),
+
+            _fixedLocationField("Province", "Jawa Barat"),
+
+            const SizedBox(height: 16),
+
+            AppTextField(
+              controller: _businessFields['postal_code']!,
+              label: "Postal Code",
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 24),
+            AppSectionHeader(title: "Operating Hours"),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['operating_days']!,
+              label: "Operating Days",
+              hintText: "e.g. Monday - Saturday",
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['opening_time']!,
+              label: "Opening Time",
+              hintText: "HH:mm",
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              controller: _businessFields['closing_time']!,
+              label: "Closing Time",
+              hintText: "HH:mm",
+            ),
+            const SizedBox(height: 24),
             AppSectionHeader(title: "Bank Account Information"),
 
             const SizedBox(height: 16),
@@ -1143,7 +1536,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
             AppTextField(
               controller: _bankNameController,
               label: "Bank Name",
-              hintText: 'Misalnya: BCA, BRI, Mandiri',
+              hintText: 'e.g. BCA, BRI, Mandiri',
             ),
 
             const SizedBox(height: 16),
@@ -1177,6 +1570,7 @@ class _SupplierProfilePageState extends State<SupplierProfilePage> {
                               setState(() {
                                 isEditingBusiness = false;
                                 _businessLogoFile = null;
+                                _businessCoverFile = null;
                               });
                             },
                     ),

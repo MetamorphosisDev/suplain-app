@@ -51,7 +51,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         });
       } else {
         setState(() {
-          _errorMessage = 'Format data riwayat pembayaran tidak valid.';
+          _errorMessage = 'Invalid payment history response.';
           _isLoading = false;
         });
       }
@@ -147,7 +147,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                         if (createdAt.isNotEmpty) ...[
                           const SizedBox(height: AppStyle.space1),
                           Text(
-                            formatDateTimeIndonesian(createdAt),
+                            formatDateTimeDisplay(createdAt),
                             style: AppStyle.captionMd.copyWith(
                               color: AppStyle.textSecondary,
                             ),
@@ -167,7 +167,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Metode',
+                          'Method',
                           style: AppStyle.captionMd.copyWith(
                             color: AppStyle.textSecondary,
                           ),
@@ -253,21 +253,21 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Detail Pembayaran', style: AppStyle.titleLg),
+                  child: Text('Payment Details', style: AppStyle.titleLg),
                 ),
                 StatusBadge(status: status),
               ],
             ),
             const SizedBox(height: AppStyle.itemGap),
-            _detailRow('Nomor Pesanan', orderId),
-            _detailRow('Metode', method),
+            _detailRow('Order Number', orderId),
+            _detailRow('Method', method),
             _detailRow("Quantity", NumberFormat.rupiahFormat(amount)),
             if (transactionId.isNotEmpty)
               _detailRow('ID Transaksi', transactionId),
             if (midtransOrderId.isNotEmpty)
               _detailRow('ID Midtrans', midtransOrderId),
-            _detailRow('Dibuat', formatDateTimeIndonesian(createdAt)),
-            _detailRow('Diperbarui', formatDateTimeIndonesian(updatedAt)),
+            _detailRow('Created', formatDateTimeDisplay(createdAt)),
+            _detailRow('Updated', formatDateTimeDisplay(updatedAt)),
             const SizedBox(height: AppStyle.space4),
             if (isPaid) ...[
               SizedBox(

@@ -48,7 +48,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
         });
       } else {
         setState(() {
-          _errorMessage = 'Format data riwayat refund tidak valid.';
+          _errorMessage = 'Invalid refund history response.';
           _isLoading = false;
         });
       }
@@ -64,7 +64,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
   String _getStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'success':
-        return 'Berhasil';
+        return 'Successful';
       case 'pending':
         return 'Diproses';
       case 'failed':
@@ -106,7 +106,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
       backgroundColor: AppStyle.background,
       appBar: const Appbar(
         showBack: true,
-        title: 'Riwayat Refund',
+        title: 'Refund History',
         fallbackLocation: '/home',
         showLogo: false,
       ),
@@ -119,7 +119,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
               )
             : _errorMessage != null
             ? ErrorState(
-                title: 'Gagal Memuat',
+                title: 'Unable to Load',
                 message: _errorMessage!,
                 actionLabel: "Try Again",
                 onAction: _loadRefunds,
@@ -127,8 +127,8 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
             : _refunds.isEmpty
             ? const EmptyState(
                 icon: Icons.money_off_outlined,
-                title: 'Belum Ada Riwayat Refund',
-                message: 'Riwayat pengembalian dana Anda akan muncul di sini.',
+                title: 'No Refund History Yet',
+                message: 'Your refund history will appear here.',
               )
             : RefreshIndicator(
                 color: AppStyle.primary,
@@ -187,7 +187,7 @@ class _RefundHistoryPageState extends State<RefundHistoryPage> {
                       Text('Refund #$refundId', style: AppStyle.titleMd),
                       if (createdAt.isNotEmpty)
                         Text(
-                          formatDateTimeIndonesian(createdAt),
+                          formatDateTimeDisplay(createdAt),
                           style: AppStyle.captionMd.copyWith(
                             color: AppStyle.textSecondary,
                           ),

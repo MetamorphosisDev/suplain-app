@@ -64,7 +64,7 @@ class APIClient {
       }
     }
 
-    throw Exception(message ?? 'Request gagal');
+    throw Exception(message ?? 'Request failed');
   }
 
   // Global request and connection handling.
@@ -76,6 +76,30 @@ class APIClient {
 
       return _handleResponse(response);
     } on DioException catch (error) {
+      final responseBody = error.response?.data;
+      if (responseBody is Map) {
+        final fieldErrors = responseBody['error'];
+        if (fieldErrors is Map) {
+          final messages = fieldErrors.values
+              .whereType<List>()
+              .expand((value) => value)
+              .whereType<String>()
+              .toList();
+          if (messages.isNotEmpty) {
+            final statusCode = error.response?.statusCode;
+            final prefix = statusCode == null ? '' : 'status code $statusCode: ';
+            throw Exception('$prefix${messages.join('\n')}');
+          }
+        }
+
+        final message = responseBody['message'];
+        if (message is String && message.trim().isNotEmpty) {
+          final statusCode = error.response?.statusCode;
+          final prefix = statusCode == null ? '' : 'status code $statusCode: ';
+          throw Exception('$prefix$message');
+        }
+      }
+
       final isConnectionError =
           error.type == DioExceptionType.connectionError ||
           error.type == DioExceptionType.connectionTimeout ||

@@ -165,7 +165,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            newStatus ? 'Produk diaktifkan' : 'Produk dinonaktifkan',
+            newStatus ? 'Product enabled' : 'Product disabled',
           ),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
@@ -189,7 +189,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus Produk'),
+        title: const Text('Delete Product'),
         content: Text('Are you sure you want to delete "${product['name']}"?'),
         actions: [
           TextButton(
@@ -213,7 +213,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Produk berhasil dihapus'),
+          content: const Text('Product deleted successfully'),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -290,7 +290,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             children: [
               Expanded(
                 child: _buildStatItem(
-                  'Total Produk',
+                  'Total Products',
                   totalProducts.toString(),
                   Icons.inventory_2_outlined,
                 ),
@@ -455,7 +455,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
           const SizedBox(height: AppStyle.space4),
           Text(
             searchQuery.isNotEmpty || selectedCategory != 'all'
-                ? 'Produk Tidak Ditemukan'
+                ? 'Product Not Found'
                 : "No Products Yet",
             style: AppStyle.bodyLg.copyWith(fontWeight: FontWeight.w600),
             textAlign: TextAlign.center,
@@ -463,7 +463,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
           const SizedBox(height: AppStyle.space2),
           Text(
             searchQuery.isNotEmpty || selectedCategory != 'all'
-                ? 'Coba ubah pencarian atau filter kategori'
+                ? 'Try changing your search term or category filter.'
                 : 'Start by adding your first product',
             style: AppStyle.captionMd.copyWith(color: AppStyle.textSecondary),
             textAlign: TextAlign.center,
@@ -472,7 +472,7 @@ class _SupplierProductsPageState extends State<SupplierProductsPage> {
             const SizedBox(height: AppStyle.space4),
             AppButtonBuilder(
               button: AppButtonBuilder.primary(
-                label: 'Tambah Produk Pertama',
+                label: 'Add Your First Product',
                 icon: Icons.add_rounded,
                 onPressed: _navigateToAddProduct,
                 size: AppButtonSize.sm,

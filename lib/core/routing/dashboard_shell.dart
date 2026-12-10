@@ -196,7 +196,7 @@ class _DashboardShellState extends State<DashboardShell> {
                   ),
                   const SizedBox(height: AppStyle.space3),
                   Text(
-                    'Sesi tidak valid',
+                    'Invalid session',
                     style: AppStyle.headingSm,
                     textAlign: TextAlign.center,
                   ),
@@ -211,7 +211,7 @@ class _DashboardShellState extends State<DashboardShell> {
                   const SizedBox(height: AppStyle.space4),
                   TextButton(
                     onPressed: () => context.go(AppRoutes.welcome),
-                    child: const Text('Kembali ke halaman awal'),
+                    child: const Text('Back to welcome'),
                   ),
                 ],
               ),

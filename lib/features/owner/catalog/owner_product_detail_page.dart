@@ -386,9 +386,9 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
             TextField(
               controller: notesController,
               decoration: const InputDecoration(
-                hintText: 'Catatan pesanan (opsional)',
+                hintText: 'Order notes (optional)',
                 border: OutlineInputBorder(),
-                labelText: 'Catatan',
+                labelText: 'Notes',
               ),
               maxLines: 3,
             ),
@@ -421,7 +421,7 @@ class _OwnerProductDetailPageState extends State<OwnerProductDetailPage> {
       final productCode = _product['code']?.toString();
 
       if (supplierId == null || supplierId.isEmpty) {
-        throw Exception('Supplier ID tidak ditemukan untuk produk ini');
+        throw Exception('Supplier ID was not found for this product');
       }
 
       if (productCode == null || productCode.isEmpty) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:printing/printing.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:suplain_application/core/theme/app_style.dart';
@@ -10,7 +11,7 @@ import 'package:suplain_application/core/widgets/status/state_views.dart';
 import 'package:suplain_application/core/widgets/buttons/app_button.dart';
 import 'package:suplain_application/core/utils/formatter_number.dart';
 import 'package:suplain_application/core/utils/api_helpers.dart';
-
+import 'package:suplain_application/core/utils/order_receipt_pdf.dart';
 import 'package:suplain_application/api/services/order_service.dart';
 import 'package:suplain_application/api/services/business_service.dart';
 import 'package:suplain_application/api/services/product_service.dart';
@@ -73,7 +74,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       businessProfiles = parseListResponse(response);
       setState(() {});
     } catch (_) {
-      // Profile hanya digunakan untuk informasi supplier.
+      // The profile is only used to display supplier information.
     }
   }
 
@@ -104,7 +105,72 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
 
       setState(() => _productLookup = lookup);
     } catch (_) {
-      // Product lookup hanya digunakan untuk gambar produk.
+      // Product lookup is only used to retrieve product images.
+    }
+  }
+
+  Future<void> _downloadOrderReceipt() async {
+    if (!_isOwner || _getPaymentStatus() != 'paid') return;
+    if (order == null || isProcessing) return;
+
+    setState(() => isProcessing = true);
+
+    try {
+      final supplierProfile = _matchingProfile(
+        order!['supplier_id']?.toString(),
+      );
+
+      final receiptOrder = <String, dynamic>{
+        ...order!,
+        'order_number':
+            order!['order_number'] ?? order!['id'] ?? widget.orderId,
+        'order_date': order!['ordered_at'] ?? order!['created_at'],
+        'total_amount': order!['total_price'],
+        'payment_status': _getPaymentStatus(),
+        'order_status': order!['status'],
+      };
+
+      final receiptItems = orderItems
+          .where((item) => item is Map)
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
+
+      final receiptSupplier = supplierProfile == null
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(supplierProfile);
+
+      final receiptPayment = payment == null
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(payment!);
+
+      final pdfBytes = await OrderReceiptPdf.generate(
+        order: receiptOrder,
+        orderItems: receiptItems,
+        supplier: receiptSupplier,
+        payment: receiptPayment,
+      );
+
+      if (!mounted) return;
+
+      final orderNumber = order!['order_number']?.toString() ?? widget.orderId;
+
+      await Printing.layoutPdf(
+        name: 'Suplain_Receipt_$orderNumber',
+        onLayout: (_) async => pdfBytes,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      CustomToast.show(
+        context,
+        message: 'Failed to generate receipt: ${friendlyErrorMessage(e)}',
+        icon: Icons.error_outline,
+        color: AppStyle.error,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isProcessing = false);
+      }
     }
   }
 
@@ -170,7 +236,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
     }
   }
 
-  // Backend mengirim payment_status, bukan hanya status.
+  // The backend sends payment_status, not only status.
 
   Future<void> _loadPayment() async {
     if (order == null) return;
@@ -228,11 +294,11 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
   }
 
   String _formatDate(dynamic dateValue) {
-    return formatDateTimeIndonesian(dateValue);
+    return formatDateTimeDisplay(dateValue);
   }
 
   String _formatDateShort(dynamic dateValue) {
-    return formatDateIndonesian(dateValue);
+    return formatDateDisplay(dateValue);
   }
 
   bool get _isPending {
@@ -270,7 +336,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         content: TextField(
           controller: notesController,
           decoration: const InputDecoration(
-            hintText: 'Masukkan catatan pesanan',
+            hintText: 'Enter order notes',
             border: OutlineInputBorder(),
           ),
           maxLines: 3,
@@ -311,7 +377,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       if (response is Map && response['success'] == true) {
         CustomToast.show(
           context,
-          message: 'Catatan pesanan berhasil diperbarui',
+          message: 'Order notes updated successfully',
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
@@ -462,7 +528,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       if (response is Map && response['success'] == true) {
         CustomToast.show(
           context,
-          message: 'Item berhasil ditambahkan',
+          message: 'Item added successfully',
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
@@ -614,8 +680,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Hapus Item'),
-        content: Text('Hapus "$productName" dari pesanan?'),
+        title: const Text('Remove Item'),
+        content: Text('Remove "$productName" from this order?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -642,7 +708,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       if (response is Map && response['success'] == true) {
         CustomToast.show(
           context,
-          message: 'Item berhasil dihapus',
+          message: 'Item removed successfully',
           icon: Icons.check_circle,
           color: AppStyle.success,
         );
@@ -740,8 +806,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                   child: EmptyState(
                     icon: Icons.receipt_long_outlined,
                     title: 'Order Not Found',
-                    message:
-                        'The order you are looking for does not exist or has been deleted.',
+                    message: 'The order you are looking for does not exist or has been deleted.',
                   ),
                 ),
               )
@@ -1141,7 +1206,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Belum ada item dalam pesanan ini',
+                      'There are no items in this order.',
                       style: AppStyle.body.copyWith(
                         color: AppStyle.textSecondary,
                       ),
@@ -1540,7 +1605,7 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Pembayaran',
+                        'Payment',
                         style: AppStyle.caption.copyWith(
                           color: AppStyle.textSecondary,
                         ),
@@ -1559,13 +1624,13 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
               ],
             ),
             const SizedBox(height: 14),
-            _paymentInfoRow('Metode', method.isNotEmpty ? method : '-'),
+            _paymentInfoRow('Method', method.isNotEmpty ? method : '-'),
             _paymentInfoRow("Quantity", NumberFormat.rupiahFormat(amount)),
             if (date != null &&
                 date.toString().isNotEmpty &&
                 date.toString() != 'null')
-              _paymentInfoRow('Tanggal', _formatDate(date)),
-            if (ref.isNotEmpty) _paymentInfoRow('Referensi', ref),
+              _paymentInfoRow('Date', _formatDate(date)),
+            if (ref.isNotEmpty) _paymentInfoRow('Reference', ref),
           ],
         ),
       ),
@@ -1872,6 +1937,8 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         (order?['status'] ?? '').toString().toLowerCase() == 'confirmed';
 
     final paymentStatus = _getPaymentStatus();
+    final shouldShowReceipt =
+        isOwner && order != null && paymentStatus == 'paid';
 
     final shouldShowPay =
         isOwner &&
@@ -1919,13 +1986,13 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
       actions.addAll([
         _buildActionButton(
           icon: Icons.edit_outlined,
-          label: 'Catatan',
+          label: 'Notes',
           onPressed: _showEditNotesDialog,
         ),
         const SizedBox(width: 10),
         _buildActionButton(
           icon: Icons.add_shopping_cart_outlined,
-          label: 'Tambah',
+          label: 'Add',
           onPressed: _showAddItemSheet,
         ),
         const SizedBox(width: 10),
@@ -1937,7 +2004,16 @@ class _OwnerOrderDetailPageState extends State<OwnerOrderDetailPage> {
         ),
       ]);
     }
-
+    if (shouldShowReceipt) {
+      actions.add(
+        _buildActionButton(
+          icon: Icons.download_outlined,
+          label: 'Receipt PDF',
+          onPressed: _downloadOrderReceipt,
+          isPrimary: true,
+        ),
+      );
+    }
     if (actions.isEmpty) {
       return const SizedBox.shrink();
     }

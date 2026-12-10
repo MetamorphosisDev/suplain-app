@@ -60,6 +60,23 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
 
+    if (name.length > 150) {
+      CustomToast.show(context, message: 'Name cannot exceed 150 characters.', icon: Icons.warning, color: AppStyle.accent);
+      return;
+    }
+    if (email.length > 255 || !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+      CustomToast.show(context, message: 'Enter a valid email address.', icon: Icons.warning, color: AppStyle.accent);
+      return;
+    }
+    if (!RegExp(r'^[0-9]{10,15}$').hasMatch(phone)) {
+      CustomToast.show(context, message: 'Enter a valid phone number (10–15 digits).', icon: Icons.warning, color: AppStyle.accent);
+      return;
+    }
+    if (password.length < 8) {
+      CustomToast.show(context, message: 'Password must contain at least 8 characters.', icon: Icons.warning, color: AppStyle.accent);
+      return;
+    }
+
     if (password != confirmPassword) {
       CustomToast.show(
         context,
@@ -81,7 +98,7 @@ class _RegisterPageState extends State<RegisterPage> {
         'role': selectedRole,
       });
 
-      // Login otomatis agar token tersimpan.
+      // Sign in automatically to store the authentication token.
       await AuthService.login({'email': email, 'password': password});
 
       if (!mounted) return;

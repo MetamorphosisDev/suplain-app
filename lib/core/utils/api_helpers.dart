@@ -59,8 +59,8 @@ bool getBool(Map<dynamic, dynamic> map, String key, {bool fallback = false}) {
   return fallback;
 }
 
-/// Formats a date string to Indonesian format (dd/MM/yyyy).
-String formatDateIndonesian(dynamic dateValue) {
+/// Formats a date string to English-language numeric format (dd/MM/yyyy).
+String formatDateDisplay(dynamic dateValue) {
   if (dateValue == null) return '-';
   try {
     final date = DateTime.parse(dateValue.toString());
@@ -72,8 +72,8 @@ String formatDateIndonesian(dynamic dateValue) {
   }
 }
 
-/// Formats a date string to Indonesian format with time (dd/MM/yyyy HH:mm).
-String formatDateTimeIndonesian(dynamic dateValue) {
+/// Formats a date string to English-language numeric format with time (dd/MM/yyyy HH:mm).
+String formatDateTimeDisplay(dynamic dateValue) {
   if (dateValue == null) return '-';
   try {
     final date = DateTime.parse(dateValue.toString());
@@ -87,7 +87,7 @@ String formatDateTimeIndonesian(dynamic dateValue) {
   }
 }
 
-/// Order status labels in Indonesian.
+/// Order status display labels.
 const Map<String, String> orderStatusLabels = {
   'pending': "Awaiting Confirmation",
   'confirmed': "Confirmed",
@@ -104,7 +104,7 @@ const Map<String, int> orderStatusColorValues = {
   'cancelled': 0xFF64716C, // textSecondary
 };
 
-/// Returns the Indonesian label for an order status.
+/// Returns the display label for an order status.
 String getOrderStatusLabel(String? status) {
   return orderStatusLabels[status?.toLowerCase() ?? ''] ??
       (status ?? "Unknown");
@@ -114,7 +114,7 @@ int getOrderStatusColorValue(String? status) {
   return orderStatusColorValues[status?.toLowerCase() ?? ''] ?? 0xFF64716C;
 }
 
-/// Payment status labels in Indonesian.
+/// Payment status display labels.
 const Map<String, String> paymentStatusLabels = {
   'paid': "Paid",
   'pending': "Awaiting Payment",
@@ -122,12 +122,12 @@ const Map<String, String> paymentStatusLabels = {
   'expired': "Expired",
 };
 
-/// Returns the Indonesian label for a payment status.
+/// Returns the display label for a payment status.
 String getPaymentStatusLabel(String? status) {
   return paymentStatusLabels[status?.toLowerCase() ?? ''] ?? (status ?? '-');
 }
 
-/// Maps a caught exception to a short Indonesian error message; raw technical details are never shown to users.
+/// Maps a caught exception to a concise user-facing error message; raw technical details are never shown to users.
 String friendlyErrorMessage(Object? error) {
   if (error == null) return 'An error occurred. Please try again.';
 
@@ -159,7 +159,9 @@ String friendlyErrorMessage(Object? error) {
       payload.contains('DioException [connection error]');
   final isAuthExpired =
       payload.contains('status code 401') ||
-      payload.contains('status code 403');
+      payload.contains('status code 403') ||
+      payload.contains('Authentication token is missing') ||
+      payload.contains('Invalid or expired authentication token');
 
   if (isDioBadResponse || isAuthExpired) {
     if (isAuthExpired) {
@@ -181,7 +183,7 @@ String friendlyErrorMessage(Object? error) {
   ];
 
   final isCleanUserFacing =
-      payload.length <= 80 && !technicalMarkers.any(payload.contains);
+      payload.length <= 500 && !technicalMarkers.any(payload.contains);
 
   if (isCleanUserFacing) return payload;
 

@@ -46,21 +46,37 @@ class _SupplierBusinessInformationPageState
   }
 
   String? _requiredValidator(String? value, String label) {
-    if (value == null || value.trim().isEmpty) {
-      return '$label wajib diisi.';
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return '$label is required.';
+
+    final limits = <String, int>{
+      'Business story': 2000,
+      'Business field': 100,
+      'Main Products': 1000,
+      'Business goals': 1000,
+    };
+    final limit = limits[label];
+    if (limit != null && text.length > limit) {
+      return '$label cannot exceed $limit characters.';
     }
     return null;
   }
 
   String? _numberValidator(String? value, String label) {
     if (value == null || value.trim().isEmpty) {
-      return '$label wajib diisi.';
+      return '$label is required.';
     }
 
     final number = int.tryParse(value.trim());
 
     if (number == null || number < 0) {
-      return '$label harus berupa angka positif.';
+      return '$label must be a non-negative integer.';
+    }
+    if (number > 9007199254740991) {
+      return '$label exceeds the supported limit.';
+    }
+    if (label == 'Number of employees' && number > 1000000) {
+      return 'Number of employees cannot exceed 1,000,000.';
     }
 
     return null;
@@ -160,20 +176,20 @@ class _SupplierBusinessInformationPageState
                 hint: 'Tell us about your business journey',
                 controller: _storyController,
                 maxLines: 4,
-                validator: (v) => _requiredValidator(v, 'Cerita usaha'),
+                validator: (v) => _requiredValidator(v, 'Business story'),
               ),
               _field(
                 label: 'Business Field',
                 hint: 'Example: Food ingredient distribution',
                 controller: _fieldController,
-                validator: (v) => _requiredValidator(v, 'Bidang usaha'),
+                validator: (v) => _requiredValidator(v, 'Business field'),
               ),
               _field(
                 label: 'Main Products',
                 hint: 'Example: Flour, sugar, cooking oil',
                 controller: _productsController,
                 maxLines: 3,
-                validator: (v) => _requiredValidator(v, 'Produk utama'),
+                validator: (v) => _requiredValidator(v, 'Main Products'),
               ),
 
               const SizedBox(height: 12),
@@ -185,7 +201,7 @@ class _SupplierBusinessInformationPageState
                 controller: _revenueController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                validator: (v) => _numberValidator(v, 'Pendapatan rata-rata'),
+                validator: (v) => _numberValidator(v, 'Average monthly revenue'),
               ),
               _field(
                 label: 'Number of Employees',
@@ -203,7 +219,7 @@ class _SupplierBusinessInformationPageState
                 hint: 'What are your goals for this business?',
                 controller: _goalsController,
                 maxLines: 4,
-                validator: (v) => _requiredValidator(v, 'Tujuan usaha'),
+                validator: (v) => _requiredValidator(v, 'Business goals'),
               ),
 
               const SizedBox(height: 32),

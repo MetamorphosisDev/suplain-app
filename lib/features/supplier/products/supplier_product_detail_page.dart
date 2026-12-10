@@ -74,7 +74,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
 
       final unitResponse = await ProductunitsService.getAllProductUnits();
 
-      final businessResponse = await ApiBusiness.getBusinessProfileInHome();
+      final businessResponse = await ApiBusiness.getMyBusinessProfile();
 
       if (!mounted) return;
 
@@ -190,7 +190,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       });
 
       _showSuccessToast(
-        newAvailability ? 'Produk diaktifkan' : 'Produk dinonaktifkan',
+        newAvailability ? 'Product enabled' : 'Product disabled',
       );
     } catch (e) {
       if (!mounted) return;
@@ -207,10 +207,10 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Hapus Produk'),
+        title: const Text('Delete Product'),
         content: Text(
           'Are you sure you want to delete "${_product['name'] ?? 'this product'}"? '
-          'Tindakan ini tidak dapat dibatalkan.',
+          'This action cannot be undone.',
         ),
         actions: [
           AppButtonBuilder(
@@ -238,7 +238,7 @@ class _SupplierProductDetailPageState extends State<SupplierProductDetailPage> {
       await ProductService.deleteProduct(code);
       if (!mounted) return;
 
-      _showSuccessToast('Produk dihapus');
+      _showSuccessToast('Product deleted');
       if (mounted) {
         context.pop(true);
       }

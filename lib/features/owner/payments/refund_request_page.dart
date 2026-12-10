@@ -63,7 +63,7 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
       if (!mounted) return;
       CustomToast.show(
         context,
-        message: 'Permintaan pengembalian dana berhasil dikirim.',
+        message: 'Refund request submitted successfully.',
         icon: Icons.check_circle_outline,
         color: AppStyle.success,
       );
@@ -87,7 +87,7 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
       backgroundColor: AppStyle.background,
       appBar: const Appbar(
         showBack: true,
-        title: 'Minta Pengembalian Dana',
+        title: 'Request a Refund',
         showLogo: false,
       ),
       body: SafeArea(
@@ -100,7 +100,7 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
               children: [
                 _buildInfoCard(),
                 const SizedBox(height: AppStyle.sectionGap),
-                Text('Detail Refund', style: AppStyle.titleLg),
+                Text('Refund Details', style: AppStyle.titleLg),
                 const SizedBox(height: AppStyle.itemGap),
                 _buildAmountField(),
                 const SizedBox(height: AppStyle.itemGap),
@@ -129,14 +129,14 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Informasi Pembayaran', style: AppStyle.titleMd),
+          Text('Payment Information', style: AppStyle.titleMd),
           const SizedBox(height: AppStyle.itemGap),
-          _infoRow('Nomor Pesanan', widget.orderId),
+          _infoRow('Order Number', widget.orderId),
           _infoRow(
-            'Maksimal Refund',
+            'Maximum Refund',
             NumberFormat.rupiahFormat(widget.maxAmount),
           ),
-          _infoRow('Status', 'Hanya pembayaran lunas yang bisa dikembalikan'),
+          _infoRow('Status', 'Only paid transactions are eligible for refunds.'),
         ],
       ),
     );
@@ -164,19 +164,19 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
   Widget _buildAmountField() {
     return AppTextField(
       controller: _amountController,
-      label: 'Jumlah Refund (Rp)',
-      hintText: 'Masukkan nominal',
+      label: 'Refund Amount (IDR)',
+      hintText: 'Enter amount',
       keyboardType: TextInputType.number,
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'Nominal harus diisi';
+          return 'Amount is required';
         }
         final amount = int.tryParse(value.trim());
         if (amount == null || amount <= 0) {
-          return 'Nominal tidak valid';
+          return 'Enter a valid amount';
         }
         if (amount > widget.maxAmount) {
-          return 'Nominal melebihi maksimal refund';
+          return 'Amount exceeds the maximum refundable amount';
         }
         return null;
       },
@@ -186,15 +186,15 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
   Widget _buildReasonField() {
     return AppTextField(
       controller: _reasonController,
-      label: 'Alasan Refund',
-      hintText: 'Contoh: Barang tidak sesuai, salah kirim, dll',
+      label: 'Refund Reason',
+      hintText: 'e.g. Item not as described, incorrect delivery, etc.',
       maxLines: 3,
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'Alasan refund harus diisi';
+          return 'A refund reason is required';
         }
         if (value.trim().length < 10) {
-          return 'Alasan minimal 10 karakter';
+          return 'Reason must contain at least 10 characters.';
         }
         return null;
       },
@@ -204,7 +204,7 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
   Widget _buildSubmitButton() {
     return AppButtonBuilder(
       button: AppButtonBuilder.primary(
-        label: 'Kirim Permintaan Refund',
+        label: 'Submit Refund Request',
         onPressed: _isLoading ? null : _submitRefund,
         isLoading: _isLoading,
         size: AppButtonSize.lg,
@@ -231,7 +231,7 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
               Icon(Icons.info_outline, color: AppStyle.primary, size: 20),
               const SizedBox(width: AppStyle.space2),
               Text(
-                'Catatan Penting',
+                'Important Notes',
                 style: AppStyle.bodyMdEmphasis.copyWith(
                   color: AppStyle.primary,
                 ),
@@ -240,11 +240,11 @@ class _RefundRequestPageState extends State<RefundRequestPage> {
           ),
           const SizedBox(height: AppStyle.space2),
           Text(
-            '• Refund akan diproses melalui Midtrans ke metode pembayaran asli\n'
-            '• Proses biasanya memakan waktu 1-7 hari kerja tergantung bank/e-wallet\n'
-            '• Dana akan dikembalikan ke rekening/e-wallet yang digunakan bayar\n'
-            '• Supplier tidak terlibat dalam proses refund dana (Suplain mengelola dana)\n'
-            '• Riwayat refund dapat dilihat di menu Riwayat Refund',
+            '• Refunds are processed through Midtrans to the original payment method.\n'
+            '• Processing usually takes 1–7 business days, depending on the bank or e-wallet.\n'
+            '• Funds will be returned to the original bank account or e-wallet.\n'
+            '• The supplier is not involved in the refund process (Suplain manages the funds).\n'
+            '• Refund history is available in the Refund History section.',
             style: AppStyle.bodySm.copyWith(
               color: AppStyle.textSecondary,
               height: 1.5,

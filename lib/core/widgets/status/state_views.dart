@@ -108,7 +108,7 @@ class EmptyStates {
   static const EmptyState noProducts = EmptyState(
     icon: Icons.inventory_2_outlined,
     title: "No Products Yet",
-    message: 'Belum ada produk yang tersedia.',
+    message: 'No products are available yet.',
   );
 
   static const EmptyState noOrders = EmptyState(
@@ -120,25 +120,25 @@ class EmptyStates {
   static const EmptyState noNotifications = EmptyState(
     icon: Icons.notifications_none_rounded,
     title: "No Notifications Yet",
-    message: 'Kamu sudah tidak ada notifikasi baru.',
+    message: 'You have no new notifications.',
   );
 
   static const EmptyState noSearchResults = EmptyState(
     icon: Icons.search_off_outlined,
     title: "No Results",
-    message: 'Coba ubah kata kunci atau filter pencarianmu.',
+    message: 'Try changing your search term or filters.',
   );
 
   static const EmptyState noBusinessProfiles = EmptyState(
     icon: Icons.business_outlined,
     title: "No Business Profile Yet",
-    message: 'Belum ada profil bisnis supplier yang tersedia.',
+    message: 'No supplier business profile is available yet.',
   );
 
   static const EmptyState noConnection = EmptyState(
     icon: Icons.wifi_off_outlined,
     title: "No Internet Connection",
-    message: 'Periksa koneksi internetmu lalu coba lagi.',
+    message: 'Check your internet connection and try again.',
   );
 
   static EmptyState custom({
@@ -236,7 +236,7 @@ class ErrorStates {
 
   static const ErrorState network = ErrorState(
     title: "Connection Issue",
-    message: 'Tidak dapat terhubung ke server. Periksa koneksi internetmu.',
+    message: 'Unable to connect to the server. Check your internet connection.',
   );
 
   static const ErrorState unauthorized = ErrorState(
@@ -247,7 +247,7 @@ class ErrorStates {
 
   static const ErrorState notFound = ErrorState(
     title: "Not Found",
-    message: 'Halaman atau data yang diminta tidak ditemukan.',
+    message: 'The requested page or data could not be found.',
   );
 
   static ErrorState custom({

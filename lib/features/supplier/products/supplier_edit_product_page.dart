@@ -182,7 +182,10 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
   String? _validateRequired(String? value, String fieldName) {
     if (value == null || value.trim().isEmpty) {
-      return '$fieldName wajib diisi';
+      return '$fieldName is required';
+    }
+    if (fieldName == 'Product name' && value.trim().length > 150) {
+      return 'Product name cannot exceed 150 characters';
     }
     return null;
   }
@@ -193,7 +196,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
     }
 
     if (value.trim().length > 1000) {
-      return 'Description maximum 1000 characters';
+      return 'Description cannot exceed 1,000 characters';
     }
 
     return null;
@@ -221,7 +224,16 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
     final stock = _parseDecimal(value);
 
     if (stock == null || !stock.isFinite || stock < 0) {
-      return 'Masukkan angka stok yang valid';
+      return 'Enter a valid stock quantity';
+    }
+
+    final normalized = value.trim().replaceAll(',', '.');
+    if (normalized.contains('.') && normalized.split('.').last.length > 3) {
+      return 'Stock cannot have more than 3 decimal places';
+    }
+
+    if (stock > 999999999.999) {
+      return 'Stock exceeds the supported limit';
     }
 
     return null;
@@ -229,13 +241,22 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
   String? _validateMoq(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'MOQ wajib diisi';
+      return 'MOQ is required';
     }
 
     final moq = _parseDecimal(value);
 
     if (moq == null || !moq.isFinite || moq <= 0) {
-      return 'MOQ harus lebih dari 0';
+      return 'MOQ must be greater than zero';
+    }
+
+    final normalized = value.trim().replaceAll(',', '.');
+    if (normalized.contains('.') && normalized.split('.').last.length > 3) {
+      return 'MOQ cannot have more than 3 decimal places';
+    }
+
+    if (moq > 999999999.999) {
+      return 'MOQ exceeds the supported limit';
     }
 
     return null;
@@ -301,7 +322,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Produk berhasil diperbarui'),
+          content: const Text('Product updated successfully'),
           backgroundColor: AppStyle.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -419,7 +440,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Ketuk untuk mengunggah gambar produk',
+                    'Tap to upload a product image',
                     style: AppStyle.body.copyWith(
                       color: AppStyle.textSecondary,
                     ),
@@ -455,7 +476,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               AppTextField(
                 controller: _nameController,
                 label: 'Product Name',
-                hintText: 'Masukkan nama produk',
+                hintText: 'Enter product name',
                 validator: (v) => _validateRequired(v, 'Product name'),
                 prefixIcon: const Icon(Icons.inventory_2_outlined),
               ),
@@ -464,7 +485,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               AppTextField(
                 controller: _descriptionController,
                 label: "Description",
-                hintText: 'Masukkan deskripsi produk',
+                hintText: 'Enter product description',
                 maxLines: 4,
                 validator: _validateDescription,
                 prefixIcon: const Icon(Icons.description_outlined),
@@ -586,7 +607,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
               ),
               const SizedBox(height: 24),
 
-              AppSectionHeader(title: 'Ketersediaan'),
+              AppSectionHeader(title: 'Availability'),
               const SizedBox(height: 16),
 
               Container(
@@ -611,8 +632,8 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
                           const SizedBox(height: 4),
                           Text(
                             _isAvailable
-                                ? 'Produk tersedia untuk dibeli'
-                                : 'Produk disembunyikan dari katalog',
+                                ? 'Product is available for purchase'
+                                : 'Product is hidden from the catalog',
                             style: AppStyle.caption.copyWith(
                               color: AppStyle.textSecondary,
                             ),
@@ -648,7 +669,7 @@ class _SupplierEditProductPageState extends State<SupplierEditProductPage> {
 
               AppButtonBuilder(
                 button: AppButtonBuilder.primary(
-                  label: _isSubmitting ? 'Memperbarui...' : 'Perbarui Produk',
+                  label: _isSubmitting ? 'Updating...' : 'Update Product',
                   onPressed: _isSubmitting ? null : _submit,
                   isLoading: _isSubmitting,
                   width: double.infinity,

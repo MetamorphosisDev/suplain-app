@@ -108,7 +108,7 @@ class _SupplierOrderPageState extends State<SupplierOrderPage> {
 
   String _getStatusLabel(String? status) => getOrderStatusLabel(status);
 
-  String _formatDate(dynamic dateValue) => formatDateIndonesian(dateValue);
+  String _formatDate(dynamic dateValue) => formatDateDisplay(dateValue);
 
   List<dynamic> _filteredOrders() {
     if (selectedStatusFilter == 'all') {

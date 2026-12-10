@@ -69,7 +69,7 @@ class _PaymentProcessingPageState extends State<PaymentProcessingPage> {
             if (!mounted) return;
             if (error.description.contains('net::ERR_')) {
               setState(() {
-                _errorMessage = 'Koneksi ke halaman pembayaran gagal. Periksa internet Anda.';
+                _errorMessage = 'Could not connect to the payment page. Check your internet connection.';
               });
             }
           },
@@ -117,7 +117,7 @@ class _PaymentProcessingPageState extends State<PaymentProcessingPage> {
       }
 
       if (data == null) {
-        throw Exception('Data pembayaran tidak ditemukan.');
+        throw Exception('Payment data was not found.');
       }
 
       final paymentStatus = data['payment_status']?.toString() ?? 'pending';
@@ -199,12 +199,12 @@ class _PaymentProcessingPageState extends State<PaymentProcessingPage> {
             onPressed: () => _onBackPressed(),
             icon: const Icon(Icons.arrow_back),
           ),
-          title: Text('Proses Pembayaran', style: AppStyle.title),
+          title: Text('Payment Processing', style: AppStyle.title),
         ),
         body: SafeArea(
           child: _errorMessage != null
               ? ErrorState(
-                  title: 'Gagal Memuat Halaman Pembayaran',
+                  title: 'Unable to Load Payment Page',
                   message: _errorMessage!,
                   actionLabel: "Try Again",
                   onAction: _loadPaymentPage,
@@ -217,7 +217,7 @@ class _PaymentProcessingPageState extends State<PaymentProcessingPage> {
                         color: AppStyle.overlay,
                         child: const Center(
                           child: LoadingState(
-                            message: 'Memuat halaman pembayaran...',
+                            message: 'Loading payment page...',
                           ),
                         ),
                       ),

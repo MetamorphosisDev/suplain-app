@@ -5,7 +5,7 @@ class PaymentService {
   static Future<dynamic> createPayment({required String orderId}) async {
     final orderIdInt = parseInt(orderId);
     if (orderIdInt <= 0) {
-      throw Exception('ID pesanan tidak valid: $orderId');
+      throw Exception('Invalid order ID: $orderId');
     }
 
     return APIClient.post('/payments/$orderId', {});
@@ -18,7 +18,7 @@ class PaymentService {
   static Future<dynamic> checkPaymentStatus(String orderId) async {
     final orderIdInt = parseInt(orderId);
     if (orderIdInt <= 0) {
-      throw Exception('ID pesanan tidak valid: $orderId');
+      throw Exception('Invalid order ID: $orderId');
     }
     // POST bypasses the GET cache; backend queries Midtrans for the latest status.
     return APIClient.post(

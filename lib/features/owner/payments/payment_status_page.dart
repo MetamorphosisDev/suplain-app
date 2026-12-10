@@ -41,13 +41,13 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
   String _getStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'paid':
-        return 'Pembayaran Berhasil';
+        return 'Payment Successful';
       case 'pending':
         return "Awaiting Payment";
       case 'rejected':
-        return 'Pembayaran Ditolak';
+        return 'Payment Declined';
       case 'expired':
-        return 'Pembayaran Kadaluarsa';
+        return 'Payment Expired';
       default:
         return 'Status Tidak Diketahui';
     }
@@ -98,7 +98,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
       }
 
       if (data == null) {
-        throw Exception('Data pembayaran tidak ditemukan.');
+        throw Exception('Payment data was not found.');
       }
 
       if (!mounted) return;
@@ -149,11 +149,11 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
           elevation: 0,
           titleSpacing: 24,
           leading: IconButton(
-            tooltip: 'Kembali ke pesanan',
+            tooltip: 'Back to Orders',
             onPressed: _goToOrderDetail,
             icon: const Icon(Icons.arrow_back),
           ),
-          title: Text('Status Pembayaran', style: AppStyle.title),
+          title: Text('Payment Status', style: AppStyle.title),
         ),
         body: SafeArea(
           child: RefreshIndicator(
@@ -217,10 +217,10 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
           const SizedBox(height: AppStyle.space2),
           Text(
             isPaid
-                ? 'Pembayaran Anda telah dikonfirmasi. Terima kasih telah berbelanja.'
+                ? 'Your payment has been confirmed. Thank you for your purchase.'
                 : _paymentStatus.toLowerCase() == 'pending'
-                ? 'Pembayaran Anda sedang diproses. Silakan periksa kembali nanti.'
-                : 'Pembayaran tidak dapat diselesaikan. Silakan coba lagi atau hubungi dukungan.',
+                ? 'Your payment is being processed. Please check again later.'
+                : 'The payment could not be completed. Please try again or contact support.',
             style: AppStyle.bodyMd.copyWith(color: AppStyle.textSecondary),
             textAlign: TextAlign.center,
           ),
@@ -249,17 +249,17 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Detail Pembayaran', style: AppStyle.titleLg),
+            Text('Payment Details', style: AppStyle.titleLg),
             const SizedBox(height: AppStyle.itemGap),
-            _infoRow('Nomor Pesanan', widget.orderId),
+            _infoRow('Order Number', widget.orderId),
             _infoRow("Quantity", NumberFormat.rupiahFormat(amount)),
-            _infoRow('Metode', method),
+            _infoRow('Method', method),
             if (transactionId.isNotEmpty)
               _infoRow('ID Transaksi', transactionId),
             if (midtransOrderId.isNotEmpty)
               _infoRow('ID Midtrans', midtransOrderId),
             if (paidAt.isNotEmpty)
-              _infoRow('Waktu', formatDateTimeIndonesian(paidAt)),
+              _infoRow('Time', formatDateTimeDisplay(paidAt)),
           ],
         ),
       ),
@@ -308,7 +308,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
         const SizedBox(height: AppStyle.space3),
         AppButtonBuilder(
           button: AppButtonBuilder.outline(
-            label: 'Kembali ke Pesanan',
+            label: 'Back to Orders',
             onPressed: _goToOrderDetail,
             size: AppButtonSize.lg,
             borderColor: AppStyle.primary,
@@ -324,7 +324,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
         if (isPaid) ...[
           AppButtonBuilder(
             button: AppButtonBuilder.primary(
-              label: 'Lihat Detail Pesanan',
+              label: 'View Order Details',
               onPressed: _goToOrderDetail,
               size: AppButtonSize.lg,
               icon: Icons.receipt_long_rounded,
@@ -343,7 +343,7 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
         ] else ...[
           AppButtonBuilder(
             button: AppButtonBuilder.primary(
-              label: 'Kembali ke Pesanan',
+              label: 'Back to Orders',
               onPressed: _goToOrderDetail,
               size: AppButtonSize.lg,
               icon: Icons.add_shopping_cart_rounded,

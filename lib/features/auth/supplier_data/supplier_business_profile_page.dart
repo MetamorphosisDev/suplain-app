@@ -62,8 +62,21 @@ class _SupplierBusinessProfilePageState
   }
 
   String? _requiredValidator(String? value, String label) {
-    if (value == null || value.trim().isEmpty) {
-      return '$label wajib diisi.';
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return '$label is required.';
+
+    final limits = <String, int>{
+      'Business name': 150,
+      'Business description': 2000,
+      'Business category': 100,
+      'Phone number': 20,
+      'Business address': 1000,
+      'Village': 100,
+      'District': 100,
+    };
+    final limit = limits[label];
+    if (limit != null && text.length > limit) {
+      return '$label cannot exceed $limit characters.';
     }
     return null;
   }
@@ -74,7 +87,7 @@ class _SupplierBusinessProfilePageState
     if (_establishedDate == null) {
       CustomToast.show(
         context,
-        message: 'Tanggal berdiri usaha wajib dipilih.',
+        message: 'Please select the business establishment date.',
         icon: Icons.warning,
         color: AppStyle.accent,
       );
@@ -104,12 +117,12 @@ class _SupplierBusinessProfilePageState
       final data = response['data'];
 
       if (data == null || data is! Map || data['id'] == null) {
-        throw Exception('ID profil usaha tidak ditemukan pada response API.');
+        throw Exception('Business profile ID was not found in the API response.');
       }
 
       CustomToast.show(
         context,
-        message: 'Profil usaha berhasil disimpan.',
+        message: 'Business profile saved successfully.',
         icon: Icons.check_circle,
         color: AppStyle.success,
       );
@@ -206,7 +219,7 @@ class _SupplierBusinessProfilePageState
               ),
 
               const SizedBox(height: 12),
-              _sectionTitle('Kontak Usaha'),
+              _sectionTitle('Business Contact'),
               _field(
                 label: 'Email Usaha',
                 hint: 'business@example.com (Optional)',
@@ -217,7 +230,7 @@ class _SupplierBusinessProfilePageState
 
                   if (email.isEmpty) return null;
 
-                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                  if (email.length > 255 || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
                     return 'Invalid email format.';
                   }
 
@@ -233,7 +246,7 @@ class _SupplierBusinessProfilePageState
               ),
 
               const SizedBox(height: 12),
-              _sectionTitle('Lokasi Usaha'),
+              _sectionTitle('Business Location'),
               _field(
                 label: 'Full Address',
                 hint: 'Street name, building number, etc.',
@@ -341,7 +354,7 @@ class _SupplierBusinessProfilePageState
                   child: Text(
                     _establishedDate == null
                         ? 'Select business establishment date'
-                        : DateFormat('dd MMMM yyyy').format(_establishedDate!),
+                        : DateFormat('dd MMMM yyyy', 'en_US').format(_establishedDate!),
                     style: TextStyle(
                       color: _establishedDate == null
                           ? AppStyle.textSecondary

@@ -479,7 +479,7 @@ class AppStyle {
     }
   }
 
-  /// Get status label in Indonesian
+  /// Get the status display label
   static String getStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'pending':

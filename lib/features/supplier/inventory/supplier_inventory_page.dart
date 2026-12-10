@@ -1102,7 +1102,7 @@ class _SupplierInventoryPageState extends State<SupplierInventoryPage> {
                     Text('Inventaris', style: AppStyle.heading),
                     const SizedBox(height: 8),
                     Text(
-                      'Kelola stok dan riwayat pergerakan produk.',
+                      'Manage stock and product movement history.',
                       style: AppStyle.caption.copyWith(
                         color: AppStyle.textSecondary,
                       ),
